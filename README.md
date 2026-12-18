@@ -1,9 +1,26 @@
-# koh
+# koh: Personas by a6n
 
-Personas by a6n: hand-drawn line-and-halftone avatars. Build a face, an AI
-avatar or a tool, save it as PNG or SVG, or share a link that restores it.
-Live at https://koh.a6n.ai.
+Hand-drawn line-and-halftone avatars. Build a face, an AI mascot or a tool icon
+in a minute, save it as PNG (16 to 2048) or SVG, or share a link that restores
+it. Free, no sign-up, and AI agents can make avatars through an MCP server.
 
+**Live:** https://koh.a6n.ai  ·  **Editor:** https://koh.a6n.ai/create  ·  **For agents:** https://koh.a6n.ai/llms.txt
+
+## What you can make
+- **Faces:** skin, ears, eyes, brows, eyewear, nose, mouth, hair (with colour) and accessories, all kept clear of each other.
+- **AI avatars:** 25 shapes (including mathematical ones) with fill, colour or gradient, eyes, mouth, tops, sides and extras.
+- **Tool avatars:** 59 objects, 45 of them from Lucide icons, each with a face.
+- **Any colour:** a picker for AI fill and accent and tool accent, kept in the share link.
+
+## Use it from an AI agent
+```sh
+claude mcp add --transport http koh https://koh.a6n.ai/mcp
+```
+Tools: `list_parts`, `create_avatar`, `random_avatar`, `decode_avatar`. Details
+are in [`/llms.txt`](https://koh.a6n.ai/llms.txt) and the
+[server card](https://koh.a6n.ai/.well-known/mcp/server-card.json).
+
+## Build it yourself
 TanStack Start app (React, Vite, Cloudflare Workers).
 
 ```sh
