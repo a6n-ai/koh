@@ -80,6 +80,11 @@ one base-62 character per option in schema order. A category can hold at most
 All artwork is original to this repo, except the Lucide-derived tool bodies. It
 is not copied from Notion Faces or any other avatar library.
 
+## Licence
+The code is [AGPL-3.0-only](LICENSE), like Relay and Realm. Running a modified
+copy as a service means publishing your changes. Avatars you make with koh are
+yours to use anywhere. The Lucide-derived tool bodies come from Lucide (ISC).
+
 ## Hosting and deploys
 One Worker named `koh` with the custom domain `koh.a6n.ai` and a KV namespace
 `AVATARS` (created on first deploy).
