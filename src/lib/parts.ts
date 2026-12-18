@@ -1,41 +1,8 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>a6n faces — avatar generator</title>
-<style>
-*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,sans-serif;background:#faf9f7;color:#14102e}
-header{display:flex;justify-content:space-between;align-items:center;padding:22px 32px;max-width:1280px;margin:auto}
-.logo{font-weight:900;font-size:30px;letter-spacing:-.04em}.logo span{font-weight:500;font-size:15px;margin-left:12px;color:#555}
-main{display:grid;grid-template-columns:minmax(340px,1fr) 400px;gap:24px;padding:0 32px 32px;max-width:1280px;margin:auto}
-.stage{background:#fff;border:1.5px solid #e6e2da;border-radius:28px;min-height:600px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:28px}
-#preview{width:min(560px,88vw);aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:24px;overflow:hidden}
-#preview svg{width:100%;height:100%}
-.panel{background:#fff;border:1.5px solid #e6e2da;border-radius:28px;padding:22px;max-height:calc(100vh - 120px);overflow:auto}
-.panel h3{margin:22px 0 4px;font-size:17px}.panel h3:first-child{margin-top:6px}
-.tabs{display:flex;gap:8px;flex-wrap:wrap}.tabs button,.btn{border:1.5px solid #14102e;background:#fff;border-radius:999px;padding:9px 16px;font-weight:700;cursor:pointer;font:inherit}
-.tabs button.on{background:#14102e;color:#d7ff4a}.btn.primary{background:#3a1fc4;border-color:#3a1fc4;color:#fff}.btn.lime{background:#d7ff4a}
-.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
-label{display:block;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.09em;margin:15px 0 7px;color:#555}
-select,input[type=text]{width:100%;padding:10px 12px;border:1.5px solid #d8d3c8;border-radius:12px;background:#fff;font:inherit}
-.swatches{display:flex;gap:7px;flex-wrap:wrap}.sw{width:34px;height:34px;border-radius:50%;border:1.5px solid #14102e;cursor:pointer;padding:0}.sw.on{outline:3px solid #3a1fc4;outline-offset:2px}
-small{color:#777}.seed{display:flex;gap:8px}.seed input{flex:1}
-@media(max-width:880px){main{grid-template-columns:1fr}.panel{max-height:none}}
-</style></head><body>
-<header><div class="logo">a6n<span>faces — our AI can take any shape</span></div><small>human · AI · tool</small></header>
-<main>
-<section class="stage"><div id="preview"></div>
-<div class="row"><button class="btn lime" id="shuffle">↻ Shuffle</button>
-<button class="btn primary" id="png">Download PNG</button><button class="btn" id="svg">Download SVG</button>
-<button class="btn" id="copy">Copy config</button></div>
-<small id="meta"></small></section>
-<aside class="panel"><div class="tabs" id="tabs"></div><div id="controls"></div>
-<label>Seed</label><div class="seed"><input type="text" id="seed" value="a6n"><button class="btn" id="applySeed">Apply</button></div>
-<label>Background</label><div class="swatches" id="bgs"></div>
-<p><small>First-post style: halftone black-and-white humans, vibrant AI shapes with a slash nose and sticker, white tool objects on a vibrant circle. Trio mode exports the human + AI + tool row used in posts.</small></p>
-</aside></main>
-<script>
-const INK='#16121f';
-const VIBRANT=['#1e8cff','#ff7a00','#12c95c','#6a2bff','#00c8e0','#ff2e7e','#ffc400','#ff3b1f'];
-const SCHEMA={
+// @ts-nocheck
+// shortcut: parts ported verbatim from Muse's index.html and left untyped, type them when the parts change.
+export const INK='#16121f';
+export const VIBRANT=['#1e8cff','#ff7a00','#12c95c','#6a2bff','#00c8e0','#ff2e7e','#ffc400','#ff3b1f'];
+export const SCHEMA={
 human:{hair:['curly','spiky','bob','braids','bun','wavy','buzz','turban','bald'],
 eyes:['dot','closed','wink'],brows:['arched','bold','raised','none'],
 nose:['long','seven','diagonal'],mouth:['tiny','flat','open'],
@@ -46,25 +13,17 @@ color:VIBRANT,eyes:['dot','closed','wink'],
 accessory:['star','leaf','gear','bolt','heart','crown','moon','chat','none']},
 tool:{object:['chat','bell','checklist','book','box','star','calendar','envelope','search','clock','bag','pin','calculator'],
 color:VIBRANT,eyes:['dot','closed','wink']}};
-const DEFAULTS={human:{hair:'spiky',eyes:'dot',brows:'arched',nose:'long',mouth:'tiny',eyewear:'glasses',facialHair:'beard',accessory:'none'},
+export const DEFAULTS={human:{hair:'spiky',eyes:'dot',brows:'arched',nose:'long',mouth:'tiny',eyewear:'glasses',facialHair:'beard',accessory:'none'},
 ai:{shape:'arch',color:'#6a2bff',eyes:'dot',accessory:'bolt'},
 tool:{object:'bell',color:'#12c95c',eyes:'dot'}};
-let mode='trio',state=JSON.parse(JSON.stringify(DEFAULTS)),bg='transparent';
-const BGS=['transparent','#ffffff','#ffe3ec','#fff3d6','#e2f7e9','#e6e0ff','#3a1fc4','#14102e'];
-const DEFS=`<defs>
+export const BGS=['transparent','#ffffff','#ffe3ec','#fff3d6','#e2f7e9','#e6e0ff','#3a1fc4','#14102e'];
+export const DEFS=`<defs>
 <pattern id="ht" width="7.5" height="7.5" patternUnits="userSpaceOnUse" patternTransform="rotate(24)"><rect width="7.5" height="7.5" fill="#fff"/><circle cx="2.2" cy="2.2" r="2.3" fill="${INK}"/></pattern>
 <pattern id="htl" width="11" height="11" patternUnits="userSpaceOnUse" patternTransform="rotate(24)"><rect width="11" height="11" fill="#fff"/><circle cx="2.6" cy="2.6" r="1.7" fill="${INK}"/></pattern>
 </defs>`;
-function hash(s){let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
-function rng(seed){let a=hash(seed);return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-function pick(r,arr){return arr[Math.floor(r()*arr.length)]}
-function shuffle(seed){const r=rng(seed);for(const f in SCHEMA)for(const k in SCHEMA[f])state[f][k]=pick(r,SCHEMA[f][k]);
-const h=state.human;
-if(h.eyewear==='sunglasses')h.brows='none';
-if(h.facialHair==='moustache')h.mouth='tiny';
-/* keep the trio vibrant: AI and tool never share a colour */
-if(state.ai.color===state.tool.color)state.tool.color=VIBRANT[(VIBRANT.indexOf(state.tool.color)+3)%VIBRANT.length];
-render()}
+export function hash(s){let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
+export function rng(seed){let a=hash(seed);return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+export function pick(r,arr){return arr[Math.floor(r()*arr.length)]}
 /* ---- eyes: big dots like the first post ---- */
 function eyes(kind,cx,cy,gap,r){const x1=cx-gap,x2=cx+gap;
 if(kind==='closed')return `<path d="M${x1-r*1.7} ${cy-4} Q${x1} ${cy+r*1.5} ${x1+r*1.7} ${cy-4} M${x2-r*1.7} ${cy-4} Q${x2} ${cy+r*1.5} ${x2+r*1.7} ${cy-4}" fill="none" stroke="${INK}" stroke-width="${Math.max(6,r*.62)}" stroke-linecap="round"/>`;
@@ -97,7 +56,7 @@ turban:`<path d="M136 222 C142 96 370 96 376 222 Q256 166 136 222Z" fill="url(#h
 <circle cx="256" cy="150" r="13" fill="#fff" stroke="${INK}" stroke-width="6"/>`,
 bald:`<path d="M196 138 Q232 116 276 124 M222 118 Q252 104 284 110" fill="none" stroke="${INK}" stroke-width="6" stroke-linecap="round"/>`};
 return H[s.hair]}
-function humanSVG(s){const covered=['bob','braids'].includes(s.hair);
+export function humanSVG(s){const covered=['bob','braids'].includes(s.hair);
 const ears=covered?'':`<g fill="#fff" stroke="${INK}" stroke-width="7"><ellipse cx="120" cy="302" rx="33" ry="44"/><ellipse cx="392" cy="302" rx="33" ry="44"/></g>
 <path d="M112 284 Q132 300 114 324 M400 284 Q380 300 398 324" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>`;
 const face=`<path d="M256 112 C350 112 392 188 390 284 C388 372 332 438 254 438 C176 438 124 374 122 286 C120 190 162 112 256 112Z" fill="#fff" stroke="${INK}" stroke-width="7"/>`;
@@ -143,7 +102,7 @@ else if(kind==='gear'){let teeth='';for(let i=0;i<8;i++)teeth+=`<rect x="-11" y=
 inner=`<circle r="56" fill="#fff"/><g fill="#fff" stroke="${INK}" stroke-width="7">${teeth}<circle r="36"/></g><circle r="15" fill="#fff" stroke="${INK}" stroke-width="7"/>`}
 else{inner=`<circle r="54" fill="#fff"/><rect x="-38" y="-28" width="76" height="54" rx="16" fill="#fff" stroke="${INK}" stroke-width="7"/><path d="M-14 26 L-20 44 L10 26" fill="#fff" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/><g fill="${INK}"><circle cx="-16" cy="-1" r="5"/><circle cx="0" cy="-1" r="5"/><circle cx="16" cy="-1" r="5"/></g>`}
 return `<g transform="translate(406 100) rotate(8) scale(1.22)">${inner}</g>`}
-function aiSVG(s){const eyeY={pill:252,triangle:336,diamond:262}[s.shape]||282;
+export function aiSVG(s){const eyeY={pill:252,triangle:336,diamond:262}[s.shape]||282;
 const gap=s.shape==='triangle'?56:62;
 return `${shapePath(s.shape,s.color)}${eyes(s.eyes,256,eyeY,gap,17)}
 <path d="M266 ${eyeY-24} L238 ${eyeY+40}" stroke="${INK}" stroke-width="11" stroke-linecap="round"/>${sticker(s.accessory)}`}
@@ -167,45 +126,9 @@ bag:`<path d="M164 210 H348 L364 404 H148Z" ${w}/><path d="M206 210 C210 132 302
 pin:`<path d="M256 430 C152 312 146 252 146 220 C146 146 196 104 256 104 C316 104 366 146 366 220 C366 252 360 312 256 430Z" ${w}/><circle cx="256" cy="222" r="64" fill="#ffe3ec" stroke="${INK}" stroke-width="7"/>`,
 calculator:`<rect x="180" y="128" width="152" height="272" rx="22" ${w}/><rect x="204" y="152" width="104" height="46" rx="8" fill="#d7ff4a" stroke="${INK}" stroke-width="6"/><g fill="${INK}"><circle cx="222" cy="362" r="10"/><circle cx="256" cy="362" r="10"/><circle cx="290" cy="362" r="10"/></g>`};
 return O[o]}
-function toolSVG(s){const F={chat:[256,224],bell:[262,268],checklist:[290,270],book:[306,262],box:[282,304],
+export function toolSVG(s){const F={chat:[256,224],bell:[262,268],checklist:[290,270],book:[306,262],box:[282,304],
 star:[256,282],calendar:[256,282],envelope:[256,318],search:[234,232],clock:[256,248],bag:[256,296],
 pin:[256,216],calculator:[256,262]}[s.object];
 const tilt={chat:-3,bell:-7,checklist:7,book:-5,box:2,star:5,calendar:-4,envelope:4,search:0,clock:-3,bag:4,pin:-4,calculator:5}[s.object];
 return `<path d="M256 66 C362 64 444 150 446 256 C448 364 364 448 254 448 C146 448 66 366 66 258 C66 150 150 68 256 66Z" fill="${s.color}" stroke="${INK}" stroke-width="9"/>
 <g transform="rotate(${tilt} 256 262)">${toolObject(s.object)}${eyes(s.eyes,F[0],F[1],s.object==='checklist'?20:27,10)}</g>`}
-function avatarSVG(family){const inner=family==='human'?humanSVG(state.human):family==='ai'?aiSVG(state.ai):toolSVG(state.tool);
-const back=bg==='transparent'?'':`<rect width="512" height="512" fill="${bg}"/>`;
-return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">${DEFS}${back}${inner}</svg>`}
-function trioSVG(){const back=bg==='transparent'?'':`<rect width="1536" height="512" fill="${bg}"/>`;
-return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1536 512" width="1536" height="512">${DEFS}${back}<g>${humanSVG(state.human)}</g><g transform="translate(512 0)">${aiSVG(state.ai)}</g><g transform="translate(1024 0)">${toolSVG(state.tool)}</g></svg>`}
-function currentSVG(){return mode==='trio'?trioSVG():avatarSVG(mode)}
-function label(k){return k.replace(/([A-Z])/g,' $1').replace(/^./,c=>c.toUpperCase())}
-function render(){document.getElementById('preview').innerHTML=currentSVG();
-document.getElementById('preview').style.aspectRatio=mode==='trio'?'3/1':'1';
-document.getElementById('preview').style.background=bg==='transparent'?'repeating-conic-gradient(#f0ede6 0 25%,#fff 0 50%) 0 0/28px 28px':bg;
-document.getElementById('meta').textContent=mode==='trio'?'human + AI + tool · export 1536×512':'single avatar · export 1024×1024';
-renderTabs();renderControls();renderBgs()}
-function renderTabs(){const t=document.getElementById('tabs');t.innerHTML='';
-for(const m of['trio','human','ai','tool']){const b=document.createElement('button');b.textContent=m==='ai'?'AI':label(m);b.className=mode===m?'on':'';b.onclick=()=>{mode=m;render()};t.append(b)}}
-function renderControls(){const c=document.getElementById('controls');c.innerHTML='';
-const fams=mode==='trio'?['human','ai','tool']:[mode];
-for(const f of fams){const h=document.createElement('h3');h.textContent=f==='ai'?'AI':label(f);c.append(h);
-for(const k in SCHEMA[f]){const l=document.createElement('label');l.textContent=label(k);c.append(l);
-if(SCHEMA[f][k][0].startsWith('#')){const d=document.createElement('div');d.className='swatches';
-for(const v of SCHEMA[f][k]){const b=document.createElement('button');b.className='sw'+(state[f][k]===v?' on':'');b.style.background=v;b.title=v;b.onclick=()=>{state[f][k]=v;render()};d.append(b)}c.append(d)}
-else{const sel=document.createElement('select');for(const v of SCHEMA[f][k]){const o=document.createElement('option');o.value=o.textContent=v;sel.append(o)}
-sel.value=state[f][k];sel.onchange=()=>{state[f][k]=sel.value;render()};c.append(sel)}}}}
-function renderBgs(){const d=document.getElementById('bgs');d.innerHTML='';
-for(const v of BGS){const b=document.createElement('button');b.className='sw'+(bg===v?' on':'');b.title=v;
-b.style.background=v==='transparent'?'repeating-conic-gradient(#ddd 0 25%,#fff 0 50%) 0 0/12px 12px':v;
-b.onclick=()=>{bg=v;render()};d.append(b)}}
-function download(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
-document.getElementById('shuffle').onclick=()=>{const s=Math.random().toString(36).slice(2,9);document.getElementById('seed').value=s;shuffle(s)};
-document.getElementById('applySeed').onclick=()=>shuffle(document.getElementById('seed').value||'a6n');
-document.getElementById('svg').onclick=()=>download(`a6n-${mode}.svg`,new Blob([currentSVG()],{type:'image/svg+xml'}));
-document.getElementById('copy').onclick=async e=>{await navigator.clipboard.writeText(JSON.stringify({mode,bg,state},null,2));e.target.textContent='Copied';setTimeout(()=>e.target.textContent='Copy config',1200)};
-document.getElementById('png').onclick=()=>{const img=new Image(),url=URL.createObjectURL(new Blob([currentSVG()],{type:'image/svg+xml'}));
-img.onload=()=>{const cv=document.createElement('canvas');cv.width=mode==='trio'?1536:1024;cv.height=mode==='trio'?512:1024;
-cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);cv.toBlob(b=>download(`a6n-${mode}.png`,b));URL.revokeObjectURL(url)};img.src=url};
-render();
-</script></body></html>

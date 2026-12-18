@@ -1,0 +1,17 @@
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,sans-serif;background:#faf9f7;color:#14102e}
+header{display:flex;justify-content:space-between;align-items:center;padding:22px 32px;max-width:1280px;margin:auto}
+.logo{font-weight:900;font-size:30px;letter-spacing:-.04em}.logo span{font-weight:500;font-size:15px;margin-left:12px;color:#555}
+main{display:grid;grid-template-columns:minmax(340px,1fr) 400px;gap:24px;padding:0 32px 32px;max-width:1280px;margin:auto}
+.stage{background:#fff;border:1.5px solid #e6e2da;border-radius:28px;min-height:600px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:28px}
+#preview{width:min(560px,88vw);aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:24px;overflow:hidden}
+#preview svg{width:100%;height:100%}
+.panel{background:#fff;border:1.5px solid #e6e2da;border-radius:28px;padding:22px;max-height:calc(100vh - 120px);overflow:auto}
+.panel h3{margin:22px 0 4px;font-size:17px}.panel h3:first-child{margin-top:6px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}.tabs button,.btn{border:1.5px solid #14102e;background:#fff;border-radius:999px;padding:9px 16px;font-weight:700;cursor:pointer;font:inherit}
+.tabs button.on{background:#14102e;color:#d7ff4a}.btn.primary{background:#3a1fc4;border-color:#3a1fc4;color:#fff}.btn.lime{background:#d7ff4a}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+label{display:block;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.09em;margin:15px 0 7px;color:#555}
+select,input[type=text]{width:100%;padding:10px 12px;border:1.5px solid #d8d3c8;border-radius:12px;background:#fff;font:inherit}
+.swatches{display:flex;gap:7px;flex-wrap:wrap}.sw{width:34px;height:34px;border-radius:50%;border:1.5px solid #14102e;cursor:pointer;padding:0}.sw.on{outline:3px solid #3a1fc4;outline-offset:2px}
+small{color:#777}.seed{display:flex;gap:8px}.seed input{flex:1}
+@media(max-width:880px){main{grid-template-columns:1fr}.panel{max-height:none}}

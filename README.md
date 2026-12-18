@@ -7,12 +7,19 @@ Face changer: create avatars
 Local modular avatar generator — original a6n parts, system inspired by
 modular portrait makers (shuffle + customise + export), no copied artwork.
 
-Open `index.html` in a browser (no build, no server needed), or serve:
+TanStack Start app (React, Vite, Cloudflare Workers).
 
 ```sh
-python3 -m http.server 8765
-# http://localhost:8765
+pnpm install
+pnpm dev        # http://localhost:5173
+pnpm typecheck
+pnpm test
+pnpm build
 ```
+
+The avatar parts live in `src/lib/parts.ts` (ported unchanged from the first
+single-file version); `src/lib/avatar.ts` is the typed API; the UI is
+`src/routes/index.tsx`.
 
 ## Modes
 - **Trio** (default): human + AI + tool row for posts, export 1536×512.
@@ -39,5 +46,5 @@ transparent (alpha PNG), white, pastels, ultraviolet, ink. Copy config
 exports the JSON part selection for reuse in post scripts.
 
 ## Hosting
-Static single file, source in repo `a6n-ai/koh`. Next: Cloudflare
-Pages/Workers Static Assets + custom domain `avatar.a6n.ai`.
+`wrangler.jsonc` is set up for Cloudflare Workers; no route or custom domain
+yet (planned: `avatar.a6n.ai`).
