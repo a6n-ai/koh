@@ -504,7 +504,7 @@ export function humanLayers(s: Human) {
   };
 }
 
-export const TILT = "rotate(5 256 290)";
+export const TILT = "rotate(0)";
 
 export function humanSVG(s: Human): string {
   const l = humanLayers(s);
