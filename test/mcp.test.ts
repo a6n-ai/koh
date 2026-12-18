@@ -51,6 +51,15 @@ describe("mcp", () => {
     expect(make("human", "s1")).toEqual(make("human", "s1"));
   });
 
+  it("leaves a category empty only when none is sent", () => {
+    const o = body(call("create_avatar", { family: "human", options: { nose: "none", eyes: "none", ears: "none", mouth: "none" }, seed: "x" })).options;
+    expect([o.nose, o.eyes, o.ears, o.mouth]).toEqual(["none", "none", "none", "none"]);
+    const omitted = body(call("create_avatar", { family: "human", seed: "x" })).options;
+    expect([omitted.nose, omitted.eyes, omitted.mouth]).not.toContain("none");
+    const ai = body(call("create_avatar", { family: "ai", options: { eyes: "none", mouth: "none", top: "none" }, seed: "x" })).options;
+    expect([ai.eyes, ai.mouth, ai.top]).toEqual(["none", "none", "none"]);
+  });
+
   it("accepts any #rrggbb for colour categories only", () => {
     const ok = body(call("create_avatar", { family: "ai", options: { fill: "#123abc", accent: "#fedcba" } }));
     expect([ok.options.fill, ok.options.accent]).toEqual(["#123abc", "#fedcba"]);
