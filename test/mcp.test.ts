@@ -7,7 +7,7 @@ const body = (r: any) => JSON.parse(r.result.content[0].text);
 
 describe("mcp", () => {
   it("lists tools and ignores notifications", () => {
-    expect((handleMcp({ id: 1, method: "tools/list" }, "") as any).result.tools).toHaveLength(4);
+    expect((handleMcp({ id: 1, method: "tools/list" }, "") as any).result.tools).toHaveLength(6);
     expect(handleMcp({ method: "notifications/initialized" }, "")).toBeNull();
   });
 
@@ -96,5 +96,28 @@ describe("agent discovery", () => {
     }
     expect(card.remotes[0].url).toBe("https://koh.a6n.ai/mcp");
     expect(txt).toContain("/.well-known/mcp/server-card.json");
+  });
+});
+
+describe("edit and variants", () => {
+  it("edit_avatar changes only what is named", () => {
+    const made = body(call("create_avatar", { family: "human", options: { hair: "afroBig", nose: "tall" }, seed: "e1" }));
+    const edited = body(call("edit_avatar", { code: made.code, options: { eyewear: "round", skin: "#c08457" }, background: "#aabbcc" }));
+    expect(edited.options).toEqual({ ...made.options, eyewear: "round", skin: "#c08457" });
+    expect(edited.code).toContain(".aabbcc");
+  });
+
+  it("avatar_variants returns different avatars that share the given options", () => {
+    const out = body(call("avatar_variants", { family: "human", count: 6, options: { hairFill: "#5a3a22" }, seed: "v1" }));
+    expect(out.avatars).toHaveLength(6);
+    expect(out.avatars.every((a: any) => a.options.hairFill === "#5a3a22" && !("svg" in a))).toBe(true);
+    expect(new Set(out.avatars.map((a: any) => a.code)).size).toBe(6);
+    expect(body(call("avatar_variants", { family: "human", count: 6, options: { hairFill: "#5a3a22" }, seed: "v1" })).avatars.map((a: any) => a.code)).toEqual(out.avatars.map((a: any) => a.code));
+  });
+
+  it("rejects a bad count or background", () => {
+    const err = (name: string, args: object) => (handleMcp({ id: 1, method: "tools/call", params: { name, arguments: args } }, "") as any).result.isError;
+    expect(err("avatar_variants", { family: "ai", count: 99 })).toBe(true);
+    expect(err("create_avatar", { family: "ai", background: "red" })).toBe(true);
   });
 });

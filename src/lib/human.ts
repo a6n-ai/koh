@@ -2,10 +2,11 @@
 //   hair front  y <= 204      brows   y 204-228     eyes + eyewear  y 239-309
 //   nose        y 290-356     mouth   y 366-410     facial hair     y >= 360
 // Nothing here is traced from another product; the shapes are original.
+import { isDark, isHex } from "./color";
+
 export const INK = "#16121f";
 
 export type HairTag = "short" | "long" | "covered";
-export type HairFill = "black" | "grey" | "white";
 type Human = Record<string, string>;
 
 const EYE = { cx: 256, cy: 272, gap: 50 };
@@ -275,11 +276,13 @@ export const ACCESSORIES: Record<string, (covered: boolean) => string> = {
 };
 
 // ---------------------------------------------------------------- hair
-const FILLS: Record<HairFill, string> = { black: INK, grey: "#8d8c96", white: "#fff" };
-const fillOf = (f: HairFill) => FILLS[f] ?? INK;
-type HairCtx = { A: string; D: string; f: HairFill };
+const FILLS: Record<string, string> = { black: INK, grey: "#8d8c96", white: "#fff" };
+// Natural and playful hair colours offered next to the picker. A hex value is the colour itself.
+const HAIR_COLOURS = ["#5a3a22", "#9b3d23", "#e4c27a", "#d1672b", "#ff7aa8", "#59a5ff", "#8a5cf0", "#12c95c"];
+const fillOf = (f: string) => FILLS[f] ?? (isHex(f) ? f : INK);
+type HairCtx = { A: string; D: string; f: string };
 const detail = (c: HairCtx, d: string, w = 5) =>
-  `<path d="${d}" fill="none" stroke="${c.D}" stroke-width="${w}" stroke-linecap="round" ${c.f === "black" ? 'opacity=".6"' : ""}/>`;
+  `<path d="${d}" fill="none" stroke="${c.D}" stroke-width="${w}" stroke-linecap="round" ${c.D === "#fff" ? 'opacity=".6"' : ""}/>`;
 const shape = (c: HairCtx, d: string) => `<path d="${d}" ${c.A}/>`;
 // A dome over the head: peak y, centre hairline y.
 const cap = (peak: number, hl: number, x0 = 132, x1 = 380) => {
@@ -603,7 +606,13 @@ HAIR.pixieL = mirror(HAIR.pixie);
 export const HAIR_TAGS: Record<string, HairTag> = Object.fromEntries(Object.entries(HAIR).map(([k, v]) => [k, v.tag]));
 
 // ---------------------------------------------------------------- assembly
-export const SKINS: Record<string, string> = { light: "#fff", halftone: "url(#hs)", dense: "url(#ht)" };
+// Flat skin tones sit after the three line-art fills; a picked hex works too.
+export const SKINS: Record<string, string> = {
+  light: "#fff",
+  halftone: "url(#hs)",
+  dense: "url(#ht)",
+  ...Object.fromEntries(["#fbe3d0", "#f1c9a5", "#d9a273", "#b57a4d", "#8a5634", "#5a3622"].map((c) => [c, c])),
+};
 type Pt = [number, number];
 const bez = (p: Pt[], t: number): Pt => {
   const u = 1 - t;
@@ -624,7 +633,7 @@ const TOP: Pt[] = [[265, 112], [330, 110], [378, 170], [383, 238]];
 const SIDE: Pt[] = [[376, 338], [368, 392], [328, 446], [262, 452]];
 const HEAD_FILL = "M265 112 C330 110 378 170 383 238 C384 290 382 318 376 338 C368 392 328 446 262 452 C190 458 138 400 131 306 C125 220 160 138 214 120 C232 114 248 112 265 112Z";
 const HEAD_LEFT = "M262 452 C190 458 138 400 131 306 C125 220 160 138 214 120 C232 114 248 112 265 112";
-const fillOf2 = (skin: string) => SKINS[skin] ?? "#fff";
+const fillOf2 = (skin: string) => SKINS[skin] ?? (isHex(skin) ? skin : "#fff");
 // The right ear opens into the head, so that side of the outline is skipped unless the ear is hidden.
 const face = (skin: string, closed: boolean) =>
   `<path d="${HEAD_FILL}" fill="${fillOf2(skin)}" stroke="none"/>` +
@@ -662,7 +671,7 @@ export const SCHEMA_HUMAN: Record<string, string[]> = {
   nose: Object.keys(NOSES),
   mouth: Object.keys(MOUTHS),
   hair: Object.keys(HAIR),
-  hairFill: ["black", "grey", "white"],
+  hairFill: ["black", "grey", "white", ...HAIR_COLOURS],
   accessory: Object.keys(ACCESSORIES),
 };
 
@@ -671,8 +680,9 @@ export const DEFAULT_HUMAN: Human = {
 };
 
 export function hairCtx(fill: string): HairCtx {
-  const f = (fill as HairFill) ?? "black";
-  return { f, A: `fill="${fillOf(f)}" stroke="${INK}" stroke-width="7" stroke-linejoin="round"`, D: f === "black" ? "#fff" : INK };
+  const f = fill ?? "black";
+  const colour = fillOf(f);
+  return { f, A: `fill="${colour}" stroke="${INK}" stroke-width="7" stroke-linejoin="round"`, D: isDark(colour) ? "#fff" : INK };
 }
 
 export function humanLayers(s: Human) {

@@ -7,7 +7,7 @@ const noneFirst = (s: Record<string, string[]>) =>
   Object.fromEntries(Object.entries(s).map(([k, v]) => [k, v.includes("none") ? ["none", ...v.filter((o) => o !== "none")] : v]));
 export const SCHEMA = { human: noneFirst(SCHEMA_HUMAN), ai: noneFirst(SCHEMA_AI), tool: noneFirst(SCHEMA_TOOL) };
 export const DEFAULTS = { human: DEFAULT_HUMAN, ai: DEFAULT_AI, tool: DEFAULT_TOOL };
-export const BGS = ["transparent", "#ffffff", "#ffe3ec", "#fff3d6", "#e2f7e9", "#e6e0ff", "#3a1fc4", "#14102e"];
+export const BGS = ["transparent", "#ffffff", "#ffe3ec", "#fff3d6", "#e2f7e9", "#e6e0ff", "#3a1fc4", "#14102e", ...Array.from({ length: 8 }, (_, i) => `grad${i}`)];
 
 export const DEFS = `<defs>
 <pattern id="ht" width="7.5" height="7.5" patternUnits="userSpaceOnUse" patternTransform="rotate(24)"><rect width="7.5" height="7.5" fill="#fff"/><circle cx="2.2" cy="2.2" r="2.3" fill="${INK}"/></pattern>

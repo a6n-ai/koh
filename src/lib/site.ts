@@ -30,7 +30,7 @@ ${tools}
 
 ## Share codes
 
-A family letter (h, a or t), a background letter, then one character per option in schema order. A custom colour is "-" in that run with its six hex digits after a ".". Decode with decode_avatar, never by hand.
+A family letter (h, a or t), a background character, then one character per option in schema order. A custom colour (background, skin, hair, AI fill or accent, tool accent) is "-" in that run with its six hex digits after a ".", in the order they occur. To change a code, use edit_avatar; to read one, decode_avatar. Never edit a code by hand.
 
 ## What you can set
 

@@ -31,8 +31,13 @@ export const INSTRUCTIONS =
   "koh makes avatars (Personas by a6n). Three families: human (a face), ai (a mascot) and tool (an object with a face). " +
   "Call list_parts to see every category and value, then create_avatar with only the options you want; every other category is picked at random (pass seed to repeat one, or none to leave a category empty). " +
   "Each result has `code` (share code), `url` (editor link) and `imageUrl` (SVG, one of the sizes " + PNG_SIZES.join("/") + "). " +
-  "Colour categories (ai fill and accent, tool accent) also take any #rrggbb. random_avatar with a seed is repeatable. " +
+  "Colour categories (skin, hairFill, ai fill and accent, tool accent) and the background also take any #rrggbb. edit_avatar changes a few options on an existing code; avatar_variants makes up to 12 at once; random_avatar with a seed is repeatable. " +
   "Limit: 60 requests a minute per IP.";
+
+const bgProp = {
+  anyOf: [{ type: "string", enum: BGS }, { type: "string", pattern: "^#[0-9a-f]{6}$" }],
+  description: "background: transparent, a preset colour, grad0 to grad7 (gradients) or any #rrggbb. Default transparent",
+};
 
 const READ_ONLY = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
 
@@ -56,8 +61,41 @@ export const TOOLS = [
         family: familyProp,
         options: { type: "object", properties: optionProps, additionalProperties: false, description: "category -> option value; a value must belong to that family's list (list_parts shows it)" },
         seed: { type: "string", description: "fills the categories you leave out; the same seed and options give the same avatar. Default: a new random one each call" },
-        background: { type: "string", enum: BGS, description: "background colour, default transparent" },
+        background: bgProp,
         size: { type: "integer", enum: PNG_SIZES, description: "SVG width and height in pixels, default 512" },
+      },
+      required: ["family"],
+    },
+  },
+  {
+    name: "edit_avatar",
+    title: "Edit an avatar",
+    annotations: READ_ONLY,
+    description: "Change a few options on an existing avatar and keep everything else. Pass the share code and only what should change; \"none\" clears a category.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        code: { type: "string", description: "share code of the avatar to change" },
+        options: { type: "object", properties: optionProps, additionalProperties: false, description: "category -> new value" },
+        background: bgProp,
+        size: { type: "integer", enum: PNG_SIZES, description: "SVG width and height in pixels, default 512" },
+      },
+      required: ["code"],
+    },
+  },
+  {
+    name: "avatar_variants",
+    title: "Make several avatars",
+    annotations: READ_ONLY,
+    description: "Make 2 to 12 different avatars at once, for a team page or to choose from. Options you pass apply to all of them (for example one brand colour); everything else varies. Returns codes and links without the SVG.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        family: familyProp,
+        count: { type: "integer", minimum: 2, maximum: 12, description: "how many, default 6" },
+        options: { type: "object", properties: optionProps, additionalProperties: false, description: "category -> value shared by every avatar" },
+        background: bgProp,
+        seed: { type: "string", description: "repeat the same set; default a new random set" },
       },
       required: ["family"],
     },
@@ -92,6 +130,19 @@ function result(f: Family, state: AvatarState, bg: string, origin: string, size 
   return { family: f, code, url: `${origin}/create?face=${code}`, imageUrl: `${origin}/a/${code}?size=${size}&v=${ART_VERSION}`, options: state[f], svg };
 }
 
+const seedOf = (args: Json) => (typeof args.seed === "string" && args.seed ? args.seed : Math.random().toString(36).slice(2, 9));
+function apply(f: Family, state: AvatarState, options: unknown) {
+  for (const [k, v] of Object.entries((options ?? {}) as Record<string, unknown>)) {
+    if (!schema[f][k]) throw new ToolError(`unknown category "${k}" for ${f}; use one of ${Object.keys(schema[f]).join(", ")}`);
+    if (typeof v !== "string" || !(schema[f][k].includes(v) || (takesColor(f, k) && isHex(v)))) throw new ToolError(`"${String(v)}" is not valid for ${k}; use one of ${schema[f][k].join(", ")} (or any #rrggbb for colour categories)`);
+    state[f][k] = v;
+  }
+}
+function backgroundOf(v: unknown, fallback: string) {
+  if (v === undefined) return fallback;
+  if (typeof v !== "string" || !(BGS.includes(v) || isHex(v))) throw new ToolError(`background must be one of ${BGS.join(", ")} or any #rrggbb`);
+  return v;
+}
 function sizeOf(args: Json) {
   const n = args.size === undefined ? 512 : Number(args.size);
   if (!PNG_SIZES.includes(n)) throw new ToolError(`size must be one of ${PNG_SIZES.join(", ")}`);
@@ -105,17 +156,30 @@ function run(name: string, args: Json, origin: string): unknown {
   }
   if (name === "create_avatar") {
     const f = family(args);
-    const seed = typeof args.seed === "string" && args.seed ? args.seed : Math.random().toString(36).slice(2, 9);
+    const seed = seedOf(args);
     const state = shuffle(`${seed}-${f}`);
-    const given = (args.options ?? {}) as Record<string, unknown>;
-    for (const [k, v] of Object.entries(given)) {
-      if (!schema[f][k]) throw new ToolError(`unknown category "${k}" for ${f}; use one of ${Object.keys(schema[f]).join(", ")}`);
-      if (typeof v !== "string" || !(schema[f][k].includes(v) || (takesColor(f as Family, k) && isHex(v)))) throw new ToolError(`"${String(v)}" is not valid for ${k}; use one of ${schema[f][k].join(", ")}`);
-      state[f][k] = v;
-    }
-    const bg = args.background === undefined ? "transparent" : String(args.background);
-    if (!BGS.includes(bg)) throw new ToolError(`background must be one of ${BGS.join(", ")}`);
-    return { seed, ...result(f, state, bg, origin, sizeOf(args)) };
+    apply(f, state, args.options);
+    return { seed, ...result(f, state, backgroundOf(args.background, "transparent"), origin, sizeOf(args)) };
+  }
+  if (name === "edit_avatar") {
+    const d = decode(typeof args.code === "string" ? args.code : undefined);
+    if (!d) throw new ToolError("not a valid share code");
+    apply(d.family, d.state, args.options);
+    return result(d.family, d.state, backgroundOf(args.background, d.bg), origin, sizeOf(args));
+  }
+  if (name === "avatar_variants") {
+    const f = family(args);
+    const count = args.count === undefined ? 6 : Number(args.count);
+    if (!Number.isInteger(count) || count < 2 || count > 12) throw new ToolError("count must be a whole number from 2 to 12");
+    const seed = seedOf(args);
+    const bg = backgroundOf(args.background, "transparent");
+    const avatars = Array.from({ length: count }, (_, i) => {
+      const state = shuffle(`${seed}-${f}-${i}`);
+      apply(f, state, args.options);
+      const { svg: _svg, ...rest } = result(f, state, bg, origin);
+      return rest;
+    });
+    return { seed, family: f, avatars };
   }
   if (name === "random_avatar") {
     const f = family(args);

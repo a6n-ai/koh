@@ -69,3 +69,35 @@ describe("custom colours", () => {
     expect(decode(code.replace("123abc", "12zzbc"))).toBeNull();
   });
 });
+
+describe("skin, hair and background colours", () => {
+  it("round-trips picked skin, hair and background colours", () => {
+    const s = defaultState();
+    s.human.skin = "#c08457";
+    s.human.hairFill = "#223344";
+    const code = encode("human", s, "#aabbcc");
+    expect(code).toContain(".aabbcc");
+    const back = decode(code)!;
+    expect([back.bg, back.state.human.skin, back.state.human.hairFill]).toEqual(["#aabbcc", "#c08457", "#223344"]);
+  });
+
+  it("keeps preset and gradient backgrounds as one character", () => {
+    for (const bg of ["transparent", "#3a1fc4", "grad3"]) {
+      const code = encode("ai", defaultState(), bg);
+      expect(code).not.toContain(".");
+      expect(decode(code)!.bg).toBe(bg);
+    }
+  });
+
+  it("draws the picked colours", () => {
+    const s = defaultState();
+    s.human.skin = "#c08457";
+    s.human.hair = "bob";
+    s.human.hairFill = "#223344";
+    const svg = svgOf("human", s, "#aabbcc");
+    expect(svg).toContain('fill="#c08457"');
+    expect(svg).toContain('fill="#223344"');
+    expect(svg).toContain('fill="#aabbcc"');
+    expect(svgOf("human", s, "grad2")).toContain("url(#kg2)");
+  });
+});

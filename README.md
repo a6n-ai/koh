@@ -10,13 +10,14 @@ it. Free, no sign-up, and AI agents can make avatars through an MCP server.
 - **Faces:** skin, ears, eyes, brows, eyewear, nose, mouth, hair (with colour) and accessories, all kept clear of each other.
 - **AI avatars:** 25 shapes (including mathematical ones) with fill, colour or gradient, eyes, mouth, tops, sides and extras.
 - **Tool avatars:** 59 objects, 45 of them from Lucide icons, each with a face.
-- **Any colour:** a picker for AI fill and accent and tool accent, kept in the share link.
+- **Any colour:** pickers for skin, hair, AI fill and accent, tool accent and the background, with gradient backgrounds. Colours are kept in the share link.
 
 ## Use it from an AI agent
 ```sh
 claude mcp add --transport http koh https://koh.a6n.ai/mcp
 ```
-Tools: `list_parts`, `create_avatar`, `random_avatar`, `decode_avatar`. Details
+Tools: `list_parts`, `create_avatar`, `edit_avatar`, `avatar_variants`,
+`random_avatar`, `decode_avatar`. Details
 are in [`/llms.txt`](https://koh.a6n.ai/llms.txt) and the
 [server card](https://koh.a6n.ai/.well-known/mcp/server-card.json).
 
@@ -43,7 +44,8 @@ pnpm build
   namespace and by the browser. The cache key includes `ART_VERSION`, a hash of
   the part lists, so adding or reordering parts never serves an old drawing.
 - `/mcp` MCP server (stateless JSON-RPC over POST). Tools: `list_parts`,
-  `create_avatar`, `random_avatar`, `decode_avatar`.
+  `create_avatar`, `edit_avatar`, `avatar_variants`, `random_avatar`,
+  `decode_avatar`.
   `create_avatar` lists every category and value of every family in its schema.
   Limits: 60 requests a minute per IP (120 for `/a/`), bodies up to 16 KB,
   batches up to 10 messages. Over the limit answers 429 with `retry-after`. The

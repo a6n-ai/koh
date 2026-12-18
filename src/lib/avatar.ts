@@ -1,5 +1,6 @@
 import { TILT, humanLayers } from "./human";
-import { aiFace, toolFace } from "./mascot";
+import { isHex } from "./color";
+import { GRADIENTS, aiFace, toolFace } from "./mascot";
 import { BGS, DEFAULTS, DEFS, SCHEMA, aiSVG, humanSVG, pickRandom, rng, toolSVG } from "./parts";
 
 export type Mode = "trio" | "human" | "ai" | "tool";
@@ -27,6 +28,14 @@ export function shuffle(seed: string): AvatarState {
   return state;
 }
 
+// Backgrounds are a preset, a gradient name (grad0 to grad7, shared with the AI fills) or any picked #rrggbb.
+export const bgFill = (bg: string) => (/^grad[0-7]$/.test(bg) ? `url(#kg${bg.slice(4)})` : bg);
+export const bgCss = (bg: string) => {
+  if (bg === "transparent") return "#fff";
+  const g = /^grad([0-7])$/.exec(bg);
+  return g ? `linear-gradient(135deg, ${GRADIENTS[+g[1]][0]}, ${GRADIENTS[+g[1]][1]})` : bg;
+};
+
 const parts = { human: humanSVG, ai: aiSVG, tool: toolSVG } as const;
 
 // Long hair and hats reach the edge of the canvas; shrink the figure so it sits inside a round crop.
@@ -34,10 +43,10 @@ const FIT = (inner: string) => `<g transform="translate(256 262) scale(0.78) tra
 
 export function svgOf(mode: Mode, state: AvatarState, bg: string): string {
   if (mode !== "trio") {
-    const back = bg === "transparent" ? "" : `<rect width="512" height="512" fill="${bg}"/>`;
+    const back = bg === "transparent" ? "" : `<rect width="512" height="512" fill="${bgFill(bg)}"/>`;
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">${DEFS}${back}${FIT(parts[mode](state[mode]))}</svg>`;
   }
-  const back = bg === "transparent" ? "" : `<rect width="1536" height="512" fill="${bg}"/>`;
+  const back = bg === "transparent" ? "" : `<rect width="1536" height="512" fill="${bgFill(bg)}"/>`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1536 512" width="1536" height="512">${DEFS}${back}<g>${FIT(humanSVG(state.human))}</g><g transform="translate(512 0)">${FIT(aiSVG(state.ai))}</g><g transform="translate(1024 0)">${FIT(toolSVG(state.tool))}</g></svg>`;
 }
 
@@ -125,13 +134,14 @@ const DIGITS = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
 // Colour keys also take any #rrggbb from the picker. A custom colour is written as "-" in the option run and its six
 // hex digits are appended after a "." in the order they occur, so codes without custom colours keep their old shape.
-export const COLOR_KEYS: Record<string, string[]> = { ai: ["fill", "accent"], tool: ["accent"] };
-export const isHex = (v: unknown): v is string => typeof v === "string" && /^#[0-9a-f]{6}$/.test(v);
+export const COLOR_KEYS: Record<string, string[]> = { human: ["skin", "hairFill"], ai: ["fill", "accent"], tool: ["accent"] };
+export { isHex };
 export const takesColor = (f: Family, k: string) => !!COLOR_KEYS[f]?.includes(k);
 
 export function encode(family: Family, s: AvatarState, bg: string): string {
-  let out = family[0] + DIGITS[BGS.indexOf(bg)];
-  let custom = "";
+  const bgCustom = !BGS.includes(bg) && isHex(bg);
+  let out = family[0] + (bgCustom ? "-" : DIGITS[BGS.indexOf(bg)]);
+  let custom = bgCustom ? bg.slice(1) : "";
   for (const f of FAMILIES) {
     for (const k of Object.keys(schema[f])) {
       const i = schema[f][k].indexOf(s[f][k]);
@@ -148,10 +158,11 @@ export function decode(raw: string | undefined): { family: Family; state: Avatar
   const [code, custom = ""] = (raw ?? "").split(".");
   const total = FAMILIES.reduce((n, f) => n + Object.keys(schema[f]).length, 2);
   if (code.length !== total) return null;
-  let c = 0;
   const family = FAMILIES.find((f) => f[0] === code[0]);
-  const bg = BGS[DIGITS.indexOf(code[1])];
-  if (!family || bg === undefined) return null;
+  const bgCustom = code[1] === "-" ? `#${custom.slice(0, 6)}` : undefined;
+  let c = bgCustom ? 6 : 0;
+  const bg = bgCustom ?? BGS[DIGITS.indexOf(code[1])];
+  if (!family || bg === undefined || (bgCustom !== undefined && !isHex(bgCustom))) return null;
   const state = defaultState();
   let i = 2;
   for (const f of FAMILIES) {

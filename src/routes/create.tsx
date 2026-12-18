@@ -3,7 +3,9 @@ import { useEffect, useRef, useState } from "react";
 import { A6nMark } from "../components/brand";
 import { ICONS } from "../lib/icons";
 import {
+  BGS,
   HAIR_TAGS,
+  bgCss,
   decode,
   defaultState,
   PNG_SIZES,
@@ -44,6 +46,7 @@ const FILL_PREVIEW: Record<string, string> = {
 
 const PICKER_START: Record<Family, string> = { human: "#b99cff", ai: "#b99cff", tool: "#f2b632" };
 
+const BG = "__bg";
 type Snap = { state: AvatarState; bg: string };
 type History = { past: Snap[]; present: Snap; future: Snap[] };
 
@@ -80,19 +83,21 @@ function Koh() {
     setHist((h) => ({ past: [...h.past, h.present].slice(-100), present: next, future: [] }));
   const lastColor = useRef({ k: "", t: 0 });
   // The native picker fires on every drag step; fold a burst into one undo step.
-  const setColor = (k: string, v: string) => {
-    const quick = lastColor.current.k === `${family}.${k}` && Date.now() - lastColor.current.t < 900;
-    lastColor.current = { k: `${family}.${k}`, t: Date.now() };
-    const next = { state: { ...state, [family]: { ...state[family], [k]: v } }, bg };
+  const fold = (id: string, next: Snap) => {
+    const quick = lastColor.current.k === id && Date.now() - lastColor.current.t < 900;
+    lastColor.current = { k: id, t: Date.now() };
     if (quick) setHist((h) => ({ ...h, present: next }));
     else commit(next);
   };
+  const setColor = (k: string, v: string) => fold(`${family}.${k}`, { state: { ...state, [family]: { ...state[family], [k]: v } }, bg });
+  const setBg = (v: string) => fold("bg", { state, bg: v });
   const set = (k: string, v: string) => commit({ state: { ...state, [family]: { ...state[family], [k]: v } }, bg });
   const undo = () =>
     setHist((h) => (h.past.length ? { past: h.past.slice(0, -1), present: h.past.at(-1)!, future: [h.present, ...h.future] } : h));
   const redo = () =>
     setHist((h) => (h.future.length ? { past: [...h.past, h.present], present: h.future[0], future: h.future.slice(1) } : h));
 
+  const isBg = cat === BG;
   const keys = Object.keys(schema[family]).filter((k) => family !== "human" || !HIDDEN_KEYS.has(k));
   const isHair = family === "human" && cat === "hair";
   const pickFamily = (f: Family) => {
@@ -100,8 +105,9 @@ function Koh() {
     setCat(Object.keys(schema[f])[0]);
     setTag(null);
   };
-  const options = schema[family][cat].filter((v) => !isHair || !tag || v === "none" || HAIR_TAGS[v] === tag);
+  const options = (schema[family][cat] ?? []).filter((v) => !isHair || !tag || v === "none" || HAIR_TAGS[v] === tag);
   const current = state[family][cat];
+  const swatch = (v: string) => (isHex(v) ? v : FILL_PREVIEW[v] ?? v);
 
   const shuffleCategory = () => set(cat, randomOf(family, cat));
   const shuffleAll = () => commit({ state: shuffle(Math.random().toString(36).slice(2, 9)), bg });
@@ -137,14 +143,20 @@ function Koh() {
             {label(k)}
           </button>
         ))}
+        <button className={"cat" + (isBg ? " on" : "")} onClick={() => setCat(BG)}>
+          <span className="ico bgico" style={{ background: bgCss(bg) }} />
+          Background
+        </button>
       </nav>
 
       <section className="panel">
         <header>
-          <h2>{label(cat)}</h2>
-          <button className="icon-btn" title={`Shuffle ${label(cat)}`} onClick={shuffleCategory}>
-            <Icon d={SHUFFLE} />
-          </button>
+          <h2>{isBg ? "Background" : label(cat)}</h2>
+          {!isBg && (
+            <button className="icon-btn" title={`Shuffle ${label(cat)}`} onClick={shuffleCategory}>
+              <Icon d={SHUFFLE} />
+            </button>
+          )}
         </header>
         {isHair && (
           <>
@@ -155,11 +167,15 @@ function Koh() {
                   title={f}
                   aria-label={`${f} hair`}
                   className={"fill" + (state.human.hairFill === f ? " on" : "")}
-                  style={{ background: FILL_PREVIEW[f] }}
+                  style={{ background: swatch(f) }}
                   onClick={() => set("hairFill", f)}
                 />
               ))}
             </div>
+            <label className="picker">
+              <input type="color" value={isHex(state.human.hairFill) ? state.human.hairFill : "#5a3a22"} onChange={(e) => setColor("hairFill", e.target.value)} />
+              <span>{isHex(state.human.hairFill) ? state.human.hairFill : "Hair colour"}</span>
+            </label>
             <div className="chips">
               {TAGS.map((t) => (
                 <button key={t} className={"chip" + (tag === t ? " on" : "")} onClick={() => setTag(tag === t ? null : t)}>
@@ -169,13 +185,26 @@ function Koh() {
             </div>
           </>
         )}
-        {takesColor(family, cat) && (
+        {isBg && (
+          <>
+            <label className="picker">
+              <input type="color" value={isHex(bg) ? bg : "#e6e0ff"} onChange={(e) => setBg(e.target.value)} />
+              <span>{isHex(bg) ? bg : "Pick any colour"}</span>
+            </label>
+            <div className="bgs">
+              {BGS.map((b) => (
+                <button key={b} title={b} aria-label={`${b} background`} className={"bgdot" + (b === "transparent" ? " none" : "") + (bg === b ? " on" : "")} style={b === "transparent" ? undefined : { background: bgCss(b) }} onClick={() => commit({ state, bg: b })} />
+              ))}
+            </div>
+          </>
+        )}
+        {!isBg && takesColor(family, cat) && (
           <label className="picker">
             <input type="color" value={isHex(current) ? current : PICKER_START[family]} onChange={(e) => setColor(cat, e.target.value)} />
             <span>{isHex(current) ? current : "Pick any colour"}</span>
           </label>
         )}
-        <div className="grid">
+        {!isBg && <div className="grid">
           {options.map((v) => (
             <button
               key={v}
@@ -186,7 +215,7 @@ function Koh() {
               {...(v === "none" ? { children: "None" } : { dangerouslySetInnerHTML: { __html: tileSvg(family, cat, v, state) } })}
             />
           ))}
-        </div>
+        </div>}
       </section>
 
       <main className="stage">
@@ -213,7 +242,7 @@ function Koh() {
           )}
         </div>
         <div className="circle">
-          <div className="disc" style={{ background: bg === "transparent" ? "#fff" : bg }} />
+          <div className="disc" style={{ background: bgCss(bg) }} />
           <div className="art" dangerouslySetInnerHTML={{ __html: previewSvg(family, state) }} />
         </div>
         <div className="actions">
