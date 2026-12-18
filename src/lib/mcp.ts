@@ -1,4 +1,4 @@
-import { ART_VERSION, type AvatarState, type Family, BGS, PNG_SIZES, decode, defaultState, encode, schema, shuffle, svgOf } from "./avatar";
+import { ART_VERSION, type AvatarState, type Family, BGS, PNG_SIZES, decode, defaultState, encode, isHex, schema, shuffle, svgOf, takesColor } from "./avatar";
 
 type Json = Record<string, unknown>;
 type Rpc = { jsonrpc?: string; id?: string | number | null; method?: string; params?: Json };
@@ -13,11 +13,16 @@ const optionProps = Object.fromEntries(
     const owners = FAMILIES.filter((f) => schema[f][key]);
     return [
       key,
-      {
-        type: "string",
-        enum: [...new Set(owners.flatMap((f) => schema[f][key]))],
-        description: `${owners.join(" / ")}: ${key}`,
-      },
+      owners.some((f) => takesColor(f, key))
+        ? {
+            anyOf: [{ type: "string", enum: [...new Set(owners.flatMap((f) => schema[f][key]))] }, { type: "string", pattern: "^#[0-9a-f]{6}$" }],
+            description: `${owners.join(" / ")}: ${key}. Any #rrggbb colour works for ${owners.filter((f) => takesColor(f, key)).join(" and ")}.`,
+          }
+        : {
+            type: "string",
+            enum: [...new Set(owners.flatMap((f) => schema[f][key]))],
+            description: `${owners.join(" / ")}: ${key}`,
+          },
     ];
   }),
 );
@@ -94,7 +99,7 @@ function run(name: string, args: Json, origin: string): unknown {
     const given = (args.options ?? {}) as Record<string, unknown>;
     for (const [k, v] of Object.entries(given)) {
       if (!schema[f][k]) throw new ToolError(`unknown category "${k}" for ${f}; use one of ${Object.keys(schema[f]).join(", ")}`);
-      if (typeof v !== "string" || !schema[f][k].includes(v)) throw new ToolError(`"${String(v)}" is not valid for ${k}; use one of ${schema[f][k].join(", ")}`);
+      if (typeof v !== "string" || !(schema[f][k].includes(v) || (takesColor(f as Family, k) && isHex(v)))) throw new ToolError(`"${String(v)}" is not valid for ${k}; use one of ${schema[f][k].join(", ")}`);
       state[f][k] = v;
     }
     const bg = args.background === undefined ? "transparent" : String(args.background);

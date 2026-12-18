@@ -123,15 +123,32 @@ export const randomOf = (f: Family, key: string) => pickRandom(Math.random, key,
 const FAMILIES: Family[] = ["human", "ai", "tool"];
 const DIGITS = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
+// Colour keys also take any #rrggbb from the picker. A custom colour is written as "-" in the option run and its six
+// hex digits are appended after a "." in the order they occur, so codes without custom colours keep their old shape.
+export const COLOR_KEYS: Record<string, string[]> = { ai: ["fill", "accent"], tool: ["accent"] };
+export const isHex = (v: unknown): v is string => typeof v === "string" && /^#[0-9a-f]{6}$/.test(v);
+export const takesColor = (f: Family, k: string) => !!COLOR_KEYS[f]?.includes(k);
+
 export function encode(family: Family, s: AvatarState, bg: string): string {
   let out = family[0] + DIGITS[BGS.indexOf(bg)];
-  for (const f of FAMILIES) for (const k of Object.keys(schema[f])) out += DIGITS[schema[f][k].indexOf(s[f][k])];
-  return out;
+  let custom = "";
+  for (const f of FAMILIES) {
+    for (const k of Object.keys(schema[f])) {
+      const i = schema[f][k].indexOf(s[f][k]);
+      if (i < 0 && takesColor(f, k) && isHex(s[f][k])) {
+        out += "-";
+        custom += s[f][k].slice(1);
+      } else out += DIGITS[i];
+    }
+  }
+  return custom ? `${out}.${custom}` : out;
 }
 
-export function decode(code: string | undefined): { family: Family; state: AvatarState; bg: string } | null {
+export function decode(raw: string | undefined): { family: Family; state: AvatarState; bg: string } | null {
+  const [code, custom = ""] = (raw ?? "").split(".");
   const total = FAMILIES.reduce((n, f) => n + Object.keys(schema[f]).length, 2);
-  if (!code || code.length !== total) return null;
+  if (code.length !== total) return null;
+  let c = 0;
   const family = FAMILIES.find((f) => f[0] === code[0]);
   const bg = BGS[DIGITS.indexOf(code[1])];
   if (!family || bg === undefined) return null;
@@ -139,10 +156,16 @@ export function decode(code: string | undefined): { family: Family; state: Avata
   let i = 2;
   for (const f of FAMILIES) {
     for (const k of Object.keys(schema[f])) {
-      const v = schema[f][k][DIGITS.indexOf(code[i++])];
+      let v: string | undefined;
+      if (code[i++] === "-" && takesColor(f, k)) {
+        v = `#${custom.slice(c, c + 6)}`;
+        c += 6;
+        if (!isHex(v)) return null;
+      } else v = schema[f][k][DIGITS.indexOf(code[i - 1])];
       if (v === undefined) return null;
       state[f][k] = v;
     }
   }
+  if (c !== custom.length) return null;
   return { family, state, bg };
 }

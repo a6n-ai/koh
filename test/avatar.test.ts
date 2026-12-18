@@ -46,3 +46,26 @@ describe("svg", () => {
     for (const m of ["trio", "human", "ai", "tool"] as const) expect(svgOf(m, s, "transparent")).toContain("<svg");
   });
 });
+
+describe("custom colours", () => {
+  it("round-trips a picked colour through the share code", () => {
+    const s = defaultState();
+    s.ai.fill = "#123abc";
+    s.ai.accent = "#fedcba";
+    s.tool.accent = "#0a0b0c";
+    const code = encode("ai", s, "transparent");
+    expect(code).toContain(".123abcfedcba0a0b0c");
+    const back = decode(code)!;
+    expect([back.state.ai.fill, back.state.ai.accent, back.state.tool.accent]).toEqual(["#123abc", "#fedcba", "#0a0b0c"]);
+  });
+
+  it("keeps codes without custom colours unchanged and rejects broken ones", () => {
+    expect(encode("ai", defaultState(), "transparent")).not.toContain(".");
+    const s = defaultState();
+    s.ai.accent = "#123abc";
+    const code = encode("ai", s, "transparent");
+    expect(decode(code.slice(0, -2))).toBeNull();
+    expect(decode(`${code}ff`)).toBeNull();
+    expect(decode(code.replace("123abc", "12zzbc"))).toBeNull();
+  });
+});

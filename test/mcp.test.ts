@@ -36,6 +36,14 @@ describe("mcp", () => {
     expect(Object.keys(props)).toEqual(expect.arrayContaining(["skin", "eyes", "brows", "eyewear", "nose", "mouth", "hair", "hairFill", "accessory", "fill", "top", "side", "extra", "accent"]));
   });
 
+  it("accepts any #rrggbb for colour categories only", () => {
+    const ok = body(call("create_avatar", { family: "ai", options: { fill: "#123abc", accent: "#fedcba" } }));
+    expect([ok.options.fill, ok.options.accent]).toEqual(["#123abc", "#fedcba"]);
+    expect(ok.code).toContain(".123abcfedcba");
+    const bad = (handleMcp({ id: 1, method: "tools/call", params: { name: "create_avatar", arguments: { family: "ai", options: { shape: "#123abc" } } } }, "") as any).result;
+    expect(bad.isError).toBe(true);
+  });
+
   it("rejects bad values with the valid list", () => {
     const r = call("create_avatar", { family: "ai", options: { shape: "cube" } });
     expect(r.result.isError).toBe(true);

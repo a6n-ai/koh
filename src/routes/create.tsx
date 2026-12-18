@@ -1,5 +1,5 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { A6nMark } from "../components/brand";
 import { ICONS } from "../lib/icons";
 import {
@@ -10,6 +10,8 @@ import {
   downloadPng,
   downloadSvg,
   encode,
+  isHex,
+  takesColor,
   label,
   previewSvg,
   randomOf,
@@ -39,6 +41,8 @@ const FILL_PREVIEW: Record<string, string> = {
   grey: "#8d8c96",
   white: "#fff",
 };
+
+const PICKER_START: Record<Family, string> = { human: "#b99cff", ai: "#b99cff", tool: "#f2b632" };
 
 type Snap = { state: AvatarState; bg: string };
 type History = { past: Snap[]; present: Snap; future: Snap[] };
@@ -74,6 +78,15 @@ function Koh() {
 
   const commit = (next: Snap) =>
     setHist((h) => ({ past: [...h.past, h.present].slice(-100), present: next, future: [] }));
+  const lastColor = useRef({ k: "", t: 0 });
+  // The native picker fires on every drag step; fold a burst into one undo step.
+  const setColor = (k: string, v: string) => {
+    const quick = lastColor.current.k === `${family}.${k}` && Date.now() - lastColor.current.t < 900;
+    lastColor.current = { k: `${family}.${k}`, t: Date.now() };
+    const next = { state: { ...state, [family]: { ...state[family], [k]: v } }, bg };
+    if (quick) setHist((h) => ({ ...h, present: next }));
+    else commit(next);
+  };
   const set = (k: string, v: string) => commit({ state: { ...state, [family]: { ...state[family], [k]: v } }, bg });
   const undo = () =>
     setHist((h) => (h.past.length ? { past: h.past.slice(0, -1), present: h.past.at(-1)!, future: [h.present, ...h.future] } : h));
@@ -120,7 +133,7 @@ function Koh() {
         {keys.map((k) => (
           <button key={k} className={"cat" + (cat === k ? " on" : "")} onClick={() => setCat(k)}>
             <span className="ico" dangerouslySetInnerHTML={{ __html: ICONS[k] ?? "" }} />
-            {k === "accent" || (k === "fill" && state[family].fill?.startsWith("#")) ? <i className="swatch" style={{ background: state[family][k] }} /> : null}
+            {takesColor(family, k) && isHex(state[family][k]) ? <i className="swatch" style={{ background: state[family][k] }} /> : null}
             {label(k)}
           </button>
         ))}
@@ -155,6 +168,12 @@ function Koh() {
               ))}
             </div>
           </>
+        )}
+        {takesColor(family, cat) && (
+          <label className="picker">
+            <input type="color" value={isHex(current) ? current : PICKER_START[family]} onChange={(e) => setColor(cat, e.target.value)} />
+            <span>{isHex(current) ? current : "Pick any colour"}</span>
+          </label>
         )}
         <div className="grid">
           {options.map((v) => (
