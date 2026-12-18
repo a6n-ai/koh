@@ -1,5 +1,6 @@
 import { TILT, humanLayers } from "./human";
-import { BGS, DEFAULTS, DEFS, SCHEMA, VIBRANT, aiSVG, humanSVG, pick, rng, toolSVG } from "./parts";
+import { aiFace, toolFace } from "./mascot";
+import { BGS, DEFAULTS, DEFS, SCHEMA, aiSVG, humanSVG, pickRandom, rng, toolSVG } from "./parts";
 
 export type Mode = "trio" | "human" | "ai" | "tool";
 export type Family = Exclude<Mode, "trio">;
@@ -15,11 +16,7 @@ export function shuffle(seed: string): AvatarState {
   const r = rng(seed);
   const state = defaultState();
   for (const f of Object.keys(schema) as Family[]) {
-    for (const k of Object.keys(schema[f])) state[f][k] = pick(r, schema[f][k]);
-  }
-  // keep the trio vibrant: AI and tool never share a colour
-  if (state.ai.color === state.tool.color) {
-    state.tool.color = VIBRANT[(VIBRANT.indexOf(state.tool.color) + 3) % VIBRANT.length];
+    for (const k of Object.keys(schema[f])) state[f][k] = pickRandom(r, k, schema[f][k]);
   }
   return state;
 }
@@ -32,10 +29,10 @@ const FIT = (inner: string) => `<g transform="translate(256 262) scale(0.78) tra
 export function svgOf(mode: Mode, state: AvatarState, bg: string): string {
   if (mode !== "trio") {
     const back = bg === "transparent" ? "" : `<rect width="512" height="512" fill="${bg}"/>`;
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">${DEFS}${back}${mode === "human" ? FIT(parts.human(state.human)) : parts[mode](state[mode])}</svg>`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">${DEFS}${back}${FIT(parts[mode](state[mode]))}</svg>`;
   }
   const back = bg === "transparent" ? "" : `<rect width="1536" height="512" fill="${bg}"/>`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1536 512" width="1536" height="512">${DEFS}${back}<g>${FIT(humanSVG(state.human))}</g><g transform="translate(512 0)">${aiSVG(state.ai)}</g><g transform="translate(1024 0)">${toolSVG(state.tool)}</g></svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1536 512" width="1536" height="512">${DEFS}${back}<g>${FIT(humanSVG(state.human))}</g><g transform="translate(512 0)">${FIT(aiSVG(state.ai))}</g><g transform="translate(1024 0)">${FIT(toolSVG(state.tool))}</g></svg>`;
 }
 
 const LABELS: Record<string, string> = { skin: "Skin tone", accessory: "Accessories" };
@@ -53,24 +50,26 @@ function download(name: string, blob: Blob) {
 export const downloadSvg = (mode: Mode, svg: string) =>
   download(`a6n-${mode}.svg`, new Blob([svg], { type: "image/svg+xml" }));
 
-export function downloadPng(mode: Mode, svg: string) {
+export const PNG_SIZES = [16, 32, 64, 128, 256, 512, 1024, 2048];
+
+export function downloadPng(mode: Mode, svg: string, size = 1024) {
   const img = new Image();
   const url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
   img.onload = () => {
     const cv = document.createElement("canvas");
-    cv.width = mode === "trio" ? 1536 : 1024;
-    cv.height = mode === "trio" ? 512 : 1024;
+    cv.width = mode === "trio" ? size * 3 : size;
+    cv.height = size;
     cv.getContext("2d")!.drawImage(img, 0, 0, cv.width, cv.height);
-    cv.toBlob((b) => b && download(`a6n-${mode}.png`, b));
+    cv.toBlob((b) => b && download(`a6n-${mode}-${size}.png`, b));
     URL.revokeObjectURL(url);
   };
   img.src = url;
 }
 
-// shortcut: only human tiles are cropped; AI and tool tiles show the whole avatar. Crop them when tiles get hard to read.
 // Square crops around each feature's zone, so a tile shows the part on its own.
 const HUMAN_CROPS: Record<string, string> = {
   skin: "60 92 392 392",
+  ears: "30 100 452 452",
   eyes: "171 187 170 170",
   brows: "171 131 170 170",
   eyewear: "130 160 252 252",
@@ -81,6 +80,7 @@ const HUMAN_CROPS: Record<string, string> = {
 };
 const TILE_LAYERS: Record<string, ("hairBack" | "ears" | "face" | "hairFront" | "eyes" | "brows" | "eyewear" | "arms" | "nose" | "mouth" | "accessory")[]> = {
   skin: ["ears", "face"],
+  ears: ["ears", "face"],
   hair: ["hairBack", "ears", "face", "hairFront"],
   eyes: ["eyes"],
   brows: ["brows"],
@@ -90,7 +90,13 @@ const TILE_LAYERS: Record<string, ("hairBack" | "ears" | "face" | "hairFront" | 
   accessory: ["accessory"],
 };
 
-export const cropOf = (f: Family, key: string) => (f === "human" ? HUMAN_CROPS[key] : undefined);
+export function cropOf(f: Family, key: string, s: AvatarState): string | undefined {
+  if (f === "human") return HUMAN_CROPS[key];
+  const face = f === "ai" ? aiFace(s.ai) : toolFace(s.tool);
+  if (key === "eyes") return `${face.x - 90} ${face.ey - 90} 180 180`;
+  if (key === "mouth") return `${face.x - 90} ${face.my - 90} 180 180`;
+  return "30 30 452 452";
+}
 
 export function partSvg(f: Family, s: AvatarState, viewBox = "0 0 512 512"): string {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}">${DEFS}${parts[f](s[f])}</svg>`;
@@ -99,14 +105,14 @@ export function partSvg(f: Family, s: AvatarState, viewBox = "0 0 512 512"): str
 export function tileSvg(f: Family, key: string, value: string, s: AvatarState): string {
   const next = { ...s, [f]: { ...s[f], [key]: value } };
   const layers = f === "human" ? TILE_LAYERS[key] : undefined;
-  if (!layers) return partSvg(f, next, cropOf(f, key));
+  if (!layers) return partSvg(f, next, cropOf(f, key, next));
   const l = humanLayers(next.human);
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${cropOf(f, key)}">${DEFS}<g transform="${TILT}">${layers.map((k) => l[k]).join("")}</g></svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${cropOf(f, key, next)}">${DEFS}<g transform="${TILT}">${layers.map((k) => l[k]).join("")}</g></svg>`;
 }
 
 export const previewSvg = (f: Family, s: AvatarState) => svgOf(f, s, "transparent");
 
-export const randomOf = (f: Family, key: string) => pick(Math.random, schema[f][key]);
+export const randomOf = (f: Family, key: string) => pickRandom(Math.random, key, schema[f][key]);
 
 const FAMILIES: Family[] = ["human", "ai", "tool"];
 const DIGITS = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";

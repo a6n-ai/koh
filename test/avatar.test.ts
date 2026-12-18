@@ -2,12 +2,8 @@ import { describe, expect, it } from "vitest";
 import { BGS, decode, defaultState, encode, schema, shuffle, svgOf, type Family } from "../src/lib/avatar";
 
 describe("shuffle", () => {
-  it("is deterministic and keeps AI and tool colours apart", () => {
+  it("is deterministic", () => {
     expect(shuffle("koh")).toEqual(shuffle("koh"));
-    for (let i = 0; i < 200; i++) {
-      const s = shuffle(`s${i}`);
-      expect(s.ai.color).not.toBe(s.tool.color);
-    }
   });
 });
 

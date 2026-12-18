@@ -5,6 +5,7 @@ import {
   HAIR_TAGS,
   decode,
   defaultState,
+  PNG_SIZES,
   downloadPng,
   downloadSvg,
   encode,
@@ -25,7 +26,11 @@ export const Route = createFileRoute("/create")({
   component: Koh,
 });
 
-const family: Family = "human";
+const FAMILIES: { id: Family; name: string }[] = [
+  { id: "human", name: "Face" },
+  { id: "ai", name: "AI" },
+  { id: "tool", name: "Tool" },
+];
 const HIDDEN_KEYS = new Set(["hairFill"]);
 const TAGS: HairTag[] = ["short", "long", "covered"];
 const FILL_PREVIEW: Record<string, string> = {
@@ -49,7 +54,8 @@ const REDO = "m15 14 5-5-5-5M20 9H10a6 6 0 0 0 0 12h3";
 function Koh() {
   const { face } = Route.useSearch();
   const [init] = useState(() => decode(face));
-  const [cat, setCat] = useState<string>(Object.keys(schema.human)[0]);
+  const [family, setFamily] = useState<Family>(init?.family ?? "human");
+  const [cat, setCat] = useState<string>(Object.keys(schema[init?.family ?? "human"])[0]);
   const [hist, setHist] = useState<History>({
     past: [],
     present: { state: init?.state ?? defaultState(), bg: init?.bg ?? "transparent" },
@@ -73,9 +79,14 @@ function Koh() {
   const redo = () =>
     setHist((h) => (h.future.length ? { past: [...h.past, h.present], present: h.future[0], future: h.future.slice(1) } : h));
 
-  const keys = Object.keys(schema[family]).filter((k) => !HIDDEN_KEYS.has(k));
-  const isHair = cat === "hair";
-  const options = schema[family][cat].filter((v) => !isHair || !tag || v === "bald" || HAIR_TAGS[v] === tag);
+  const keys = Object.keys(schema[family]).filter((k) => family !== "human" || !HIDDEN_KEYS.has(k));
+  const isHair = family === "human" && cat === "hair";
+  const pickFamily = (f: Family) => {
+    setFamily(f);
+    setCat(Object.keys(schema[f])[0]);
+    setTag(null);
+  };
+  const options = schema[family][cat].filter((v) => !isHair || !tag || v === "none" || HAIR_TAGS[v] === tag);
   const current = state[family][cat];
 
   const shuffleCategory = () => set(cat, randomOf(family, cat));
@@ -84,7 +95,7 @@ function Koh() {
 
   const exportSvg = (f: Family) => svgOf(f, state, bg);
   const copyLink = async () => {
-    await navigator.clipboard.writeText(`${location.origin}/?face=${code}`);
+    await navigator.clipboard.writeText(`${location.origin}/create?face=${code}`);
     setCopied(true);
     setTimeout(() => setCopied(false), 1200);
   };
@@ -92,10 +103,23 @@ function Koh() {
   return (
     <div className="app">
       <nav className="rail">
-        <div className="logo">koh</div>
+        <Link to="/" className="brand" aria-label="a6n koh home">
+          <img src="/a6n.svg" alt="" width="26" height="26" />
+          <span className="brand-name">a6n</span>
+          <span className="brand-sep" />
+          <span className="brand-product">koh</span>
+        </Link>
+        <div className="family" role="tablist">
+          {FAMILIES.map((f) => (
+            <button key={f.id} role="tab" aria-selected={family === f.id} className={family === f.id ? "on" : ""} onClick={() => pickFamily(f.id)}>
+              {f.name}
+            </button>
+          ))}
+        </div>
         {keys.map((k) => (
           <button key={k} className={"cat" + (cat === k ? " on" : "")} onClick={() => setCat(k)}>
             <span className="ico" dangerouslySetInnerHTML={{ __html: ICONS[k] ?? "" }} />
+            {k === "accent" ? <i className="swatch" style={{ background: state[family].accent }} /> : null}
             {label(k)}
           </button>
         ))}
@@ -155,7 +179,14 @@ function Koh() {
           </button>
           {menu && (
             <div className="menu" onClick={() => setMenu(false)}>
-              <button onClick={() => downloadPng(family, exportSvg(family))}>Download PNG</button>
+              <div className="menu-label">PNG</div>
+              <div className="sizes">
+                {PNG_SIZES.map((n) => (
+                  <button key={n} onClick={() => downloadPng(family, exportSvg(family), n)}>
+                    {n}
+                  </button>
+                ))}
+              </div>
               <button onClick={() => downloadSvg(family, exportSvg(family))}>Download SVG</button>
               <button onClick={copyLink}>{copied ? "Copied" : "Copy link"}</button>
             </div>
@@ -166,7 +197,7 @@ function Koh() {
           <div className="art" dangerouslySetInnerHTML={{ __html: previewSvg(family, state) }} />
         </div>
         <div className="actions">
-          <button className="btn round" title="Shuffle all" onClick={shuffleAll}>
+          <button className="btn round" title="Shuffle all" aria-label="Shuffle all" onClick={shuffleAll}>
             <Icon d={SHUFFLE} />
           </button>
           <button className="btn primary" onClick={reset}>

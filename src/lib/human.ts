@@ -35,6 +35,7 @@ const spiral = (x: number) => {
 };
 
 export const EYES: Record<string, () => string> = {
+  none: () => "",
   spiral: () => eyePair((x) => spiral(x)),
   drop: () => eyePair((x) => `<ellipse cx="${x}" cy="${EYE.cy + 4}" rx="10" ry="14" transform="rotate(-10 ${x} ${EYE.cy + 4})" fill="${INK}"/>`),
   lid: () => eyePair((x, s) => lidPath(x, s, 0, 6.5) + pupil(x, s, 7)),
@@ -291,7 +292,7 @@ const tail = (c: HairCtx, x: number, y0: number, n: number) =>
 
 type HairDef = { tag: HairTag; ears?: boolean; back?: (c: HairCtx) => string; front?: (c: HairCtx) => string };
 export const HAIR: Record<string, HairDef> = {
-  bald: { tag: "short" },
+  none: { tag: "short" },
   buzz: { tag: "short", front: (c) => shape(c, cap(106, 176)) },
   crop: { tag: "short", front: (c) => shape(c, cap(98, 160)) + detail(c, "M186 140 L206 118 M300 128 L326 114 M240 126 L252 108") },
   spiky: {
@@ -631,13 +632,30 @@ const face = (skin: string, closed: boolean) =>
   taper(TOP, 6.5, 13) +
   taper(SIDE, 11, 6.5) +
   (closed ? `<path d="M383 238 C384 290 382 318 376 338" fill="none" stroke="${INK}" stroke-width="10" stroke-linecap="round"/>` : "");
-const ears = (skin: string) =>
+const classicEars = (skin: string) =>
   `<path d="M131 262 C106 258 88 284 92 306 C95 322 105 331 117 336" fill="none" stroke="${INK}" stroke-width="6.5" stroke-linecap="round"/>` +
   `<path d="M379 254 C412 238 430 262 428 292 C426 318 402 334 376 338Z" fill="${fillOf2(skin)}" stroke="none"/>` +
   `<path d="M379 254 C412 238 430 262 428 292 C426 318 402 334 376 338" fill="none" stroke="${INK}" stroke-width="7" stroke-linecap="round"/>`;
 
+// Both ears are filled so the head outline can run behind them; a pair is the same ear mirrored across the head.
+const pairOf = (right: string, left: string, inner = "") => (skin: string) => {
+  const fill = fillOf2(skin);
+  const one = (d: string) => `<path d="${d}Z" fill="${fill}" stroke="none"/><path d="${d}" fill="none" stroke="${INK}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`;
+  return one(right) + one(left) + inner;
+};
+const EARS: Record<string, (skin: string) => string> = {
+  classic: classicEars,
+  round: pairOf("M379 254 C412 238 430 262 428 292 C426 318 402 334 376 338", "M132 254 C99 238 81 262 83 292 C85 318 109 334 135 338"),
+  small: pairOf("M379 268 C400 258 414 272 412 292 C410 310 394 322 378 326", "M132 268 C111 258 97 272 99 292 C101 310 117 322 133 326"),
+  big: pairOf("M379 236 C430 214 456 254 452 296 C448 336 414 350 374 352", "M132 236 C81 214 55 254 59 296 C63 336 97 350 137 352"),
+  pointy: pairOf("M379 262 C400 250 432 210 458 190 C456 236 450 290 430 310 C412 326 396 334 376 338", "M132 262 C111 250 79 210 53 190 C55 236 61 290 81 310 C99 326 115 334 135 338"),
+  flat: pairOf("M379 262 C392 256 402 270 400 292 C398 312 388 326 376 332", "M132 262 C119 256 109 270 111 292 C113 312 123 326 135 332"),
+  none: () => "",
+};
+
 export const SCHEMA_HUMAN: Record<string, string[]> = {
   skin: Object.keys(SKINS),
+  ears: Object.keys(EARS),
   eyes: Object.keys(EYES),
   brows: Object.keys(BROWS),
   eyewear: Object.keys(EYEWEAR),
@@ -649,7 +667,7 @@ export const SCHEMA_HUMAN: Record<string, string[]> = {
 };
 
 export const DEFAULT_HUMAN: Human = {
-  skin: "halftone", hair: "bald", hairFill: "black", eyes: "drop", brows: "arched", eyewear: "none", nose: "tall", mouth: "slant", accessory: "none",
+  skin: "halftone", ears: "none", hair: "none", hairFill: "black", eyes: "none", brows: "none", eyewear: "none", nose: "none", mouth: "none", accessory: "none",
 };
 
 export function hairCtx(fill: string): HairCtx {
@@ -658,13 +676,13 @@ export function hairCtx(fill: string): HairCtx {
 }
 
 export function humanLayers(s: Human) {
-  const hair = HAIR[s.hair] ?? HAIR.bald;
+  const hair = HAIR[s.hair] ?? HAIR.none;
   const c = hairCtx(s.hairFill);
   const sun = SOLID_LENS.has(s.eyewear);
   return {
     hairBack: hair.back?.(c) ?? "",
-    ears: hair.ears ? "" : ears(s.skin),
-    face: face(s.skin, !!hair.ears),
+    ears: hair.ears ? "" : (EARS[s.ears] ?? classicEars)(s.skin),
+    face: face(s.skin, !!hair.ears || s.ears === "none"),
     hairFront: hair.front?.(c) ?? "",
     brows: BROWS[s.brows](),
     eyes: sun ? "" : EYES[s.eyes](),

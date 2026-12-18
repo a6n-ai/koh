@@ -5,5 +5,7 @@
   "compatibility_flags": ["nodejs_compat"],
   "main": "@tanstack/react-start/server-entry",
   "observability": { "enabled": true },
-  "workers_dev": false
+  "workers_dev": false,
+  "kv_namespaces": [{ "binding": "AVATARS" }],
+  "routes": [{ "pattern": "koh.a6n.ai", "custom_domain": true }]
 }

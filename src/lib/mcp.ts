@@ -1,0 +1,118 @@
+import { type AvatarState, type Family, BGS, decode, defaultState, encode, schema, shuffle, svgOf } from "./avatar";
+
+type Json = Record<string, unknown>;
+type Rpc = { jsonrpc?: string; id?: string | number | null; method?: string; params?: Json };
+
+const FAMILIES = Object.keys(schema) as Family[];
+const familyProp = { type: "string", enum: FAMILIES, description: "human = face, ai = AI assistant, tool = tool or object" };
+
+export const TOOLS = [
+  {
+    name: "list_parts",
+    description: "List the categories and option values you can use for a family of avatar.",
+    inputSchema: { type: "object", properties: { family: familyProp }, required: ["family"] },
+  },
+  {
+    name: "create_avatar",
+    description:
+      "Build an avatar. Pass only the options you want; the rest use defaults. Returns a share code, an editor link and the SVG. Use list_parts to see valid values.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        family: familyProp,
+        options: { type: "object", additionalProperties: { type: "string" }, description: "category -> option value" },
+        background: { type: "string", enum: BGS, description: "background colour, default transparent" },
+        size: { type: "integer", minimum: 16, maximum: 2048, description: "SVG width and height in pixels, default 512" },
+      },
+      required: ["family"],
+    },
+  },
+  {
+    name: "random_avatar",
+    description: "Make a random avatar. The same seed gives the same avatar.",
+    inputSchema: { type: "object", properties: { family: familyProp, seed: { type: "string" }, size: { type: "integer", minimum: 16, maximum: 2048 } }, required: ["family"] },
+  },
+  {
+    name: "decode_avatar",
+    description: "Read a share code (the ?face= value) and return its options and SVG.",
+    inputSchema: { type: "object", properties: { code: { type: "string" } }, required: ["code"] },
+  },
+];
+
+class ToolError extends Error {}
+
+function family(args: Json): Family {
+  const f = args.family;
+  if (typeof f !== "string" || !FAMILIES.includes(f as Family)) throw new ToolError(`family must be one of ${FAMILIES.join(", ")}`);
+  return f as Family;
+}
+
+function result(f: Family, state: AvatarState, bg: string, origin: string, size = 512) {
+  const code = encode(f, state, bg);
+  const svg = svgOf(f, state, bg).replace('width="512" height="512"', `width="${size}" height="${size}"`);
+  return { family: f, code, url: `${origin}/create?face=${code}`, imageUrl: `${origin}/a/${code}?size=${size}`, options: state[f], svg };
+}
+
+function sizeOf(args: Json) {
+  const n = args.size === undefined ? 512 : Number(args.size);
+  if (!Number.isInteger(n) || n < 16 || n > 2048) throw new ToolError("size must be a whole number from 16 to 2048");
+  return n;
+}
+
+function run(name: string, args: Json, origin: string): unknown {
+  if (name === "list_parts") {
+    const f = family(args);
+    return { family: f, categories: schema[f] };
+  }
+  if (name === "create_avatar") {
+    const f = family(args);
+    const state = defaultState();
+    const given = (args.options ?? {}) as Record<string, unknown>;
+    for (const [k, v] of Object.entries(given)) {
+      if (!schema[f][k]) throw new ToolError(`unknown category "${k}" for ${f}; use one of ${Object.keys(schema[f]).join(", ")}`);
+      if (typeof v !== "string" || !schema[f][k].includes(v)) throw new ToolError(`"${String(v)}" is not valid for ${k}; use one of ${schema[f][k].join(", ")}`);
+      state[f][k] = v;
+    }
+    const bg = args.background === undefined ? "transparent" : String(args.background);
+    if (!BGS.includes(bg)) throw new ToolError(`background must be one of ${BGS.join(", ")}`);
+    return result(f, state, bg, origin, sizeOf(args));
+  }
+  if (name === "random_avatar") {
+    const f = family(args);
+    const seed = typeof args.seed === "string" && args.seed ? args.seed : Math.random().toString(36).slice(2, 9);
+    return { seed, ...result(f, shuffle(seed), "transparent", origin, sizeOf(args)) };
+  }
+  if (name === "decode_avatar") {
+    const d = decode(typeof args.code === "string" ? args.code : undefined);
+    if (!d) throw new ToolError("not a valid share code");
+    return result(d.family, d.state, d.bg, origin, sizeOf(args));
+  }
+  throw new ToolError(`unknown tool ${name}`);
+}
+
+export function handleMcp(msg: Rpc, origin: string): Json | null {
+  const id = msg.id ?? null;
+  const ok = (r: unknown) => ({ jsonrpc: "2.0", id, result: r });
+  const fail = (code: number, message: string) => ({ jsonrpc: "2.0", id, error: { code, message } });
+  if (msg.id === undefined) return null;
+  switch (msg.method) {
+    case "initialize":
+      return ok({ protocolVersion: "2025-03-26", capabilities: { tools: {} }, serverInfo: { name: "koh", version: "0.1.0" } });
+    case "ping":
+      return ok({});
+    case "tools/list":
+      return ok({ tools: TOOLS });
+    case "tools/call": {
+      const p = msg.params ?? {};
+      try {
+        const out = run(String(p.name), (p.arguments ?? {}) as Json, origin);
+        return ok({ content: [{ type: "text", text: JSON.stringify(out) }] });
+      } catch (e) {
+        if (e instanceof ToolError) return ok({ isError: true, content: [{ type: "text", text: e.message }] });
+        throw e;
+      }
+    }
+    default:
+      return fail(-32601, `method not found: ${msg.method}`);
+  }
+}

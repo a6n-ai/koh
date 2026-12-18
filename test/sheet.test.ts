@@ -23,9 +23,9 @@ it.skipIf(!OUT)("sheets", () => {
   writeFileSync(`${OUT}/hair-halftone.png`, sheet("hair", H.hair, { hairFill: "grey", eyewear: "none", brows: "arched", nose: "long", mouth: "smile" }, 7, 200, true));
   writeFileSync(`${OUT}/hair-outline.png`, sheet("hair", H.hair, { hairFill: "white", eyewear: "round", brows: "arched", nose: "long", mouth: "smile" }, 7, 200, true));
   writeFileSync(`${OUT}/nose.png`, sheet("nose", H.nose, { eyewear: "round" }, 9, 130));
-  writeFileSync(`${OUT}/mouth.png`, sheet("mouth", H.mouth, { hair: "bald" }, 8, 190, true));
+  writeFileSync(`${OUT}/mouth.png`, sheet("mouth", H.mouth, { hair: "none" }, 8, 190, true));
   writeFileSync(`${OUT}/eyes.png`, sheet("eyes", H.eyes, { eyewear: "none" }, 6, 190));
   writeFileSync(`${OUT}/brows.png`, sheet("brows", H.brows, { eyewear: "round" }, 5, 190));
   writeFileSync(`${OUT}/eyewear.png`, sheet("eyewear", H.eyewear, { brows: "arched" }, 4, 220));
-  writeFileSync(`${OUT}/accessory.png`, sheet("accessory", H.accessory, { eyewear: "round", hair: "bald" }, 4, 220));
+  writeFileSync(`${OUT}/accessory.png`, sheet("accessory", H.accessory, { eyewear: "round", hair: "none" }, 4, 220));
 });
