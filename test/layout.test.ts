@@ -61,10 +61,10 @@ function get(layer: Layer, v: string) {
 const options = (l: Layer) => SCHEMA_HUMAN[KEY[l]];
 
 const SLOTS: Partial<Record<Layer, [number, number, number, number]>> = {
-  brows: [170, 200, 342, 232],
-  eyes: [180, 250, 332, 296],
+  brows: [160, 196, 352, 232],
+  eyes: [176, 244, 336, 300],
   eyewear: [165, 234, 347, 312],
-  nose: [236, 312, 292, 360],
+  nose: [220, 274, 292, 360],
 };
 
 describe("every part stays in its zone", () => {
