@@ -29,9 +29,9 @@ const family: Family = "human";
 const HIDDEN_KEYS = new Set(["hairFill"]);
 const TAGS: HairTag[] = ["short", "long", "covered"];
 const FILL_PREVIEW: Record<string, string> = {
-  solid: "#16121f",
-  halftone: "radial-gradient(#16121f 28%,#fff 30%) 0 0/5px 5px",
-  outline: "#fff",
+  black: "#16121f",
+  grey: "#8d8c96",
+  white: "#fff",
 };
 
 type Snap = { state: AvatarState; bg: string };

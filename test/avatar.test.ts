@@ -12,10 +12,10 @@ describe("shuffle", () => {
 });
 
 describe("schema", () => {
-  it("every key fits one base-36 character", () => {
+  it("every key fits one base-62 character", () => {
     for (const f of Object.keys(schema) as Family[]) {
       for (const [k, opts] of Object.entries(schema[f])) {
-        expect(opts.length, `${f}.${k}`).toBeLessThanOrEqual(36);
+        expect(opts.length, `${f}.${k}`).toBeLessThanOrEqual(62);
         expect(new Set(opts).size, `${f}.${k} duplicates`).toBe(opts.length);
       }
     }

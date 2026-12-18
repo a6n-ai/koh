@@ -19,9 +19,9 @@ function sheet(key: string, opts: string[], over: Record<string, string> = {}, c
 }
 it.skipIf(!OUT)("sheets", () => {
   const H = SCHEMA_HUMAN;
-  writeFileSync(`${OUT}/hair-solid.png`, sheet("hair", H.hair, { hairFill: "solid", eyewear: "none", nose: "none", mouth: "none", brows: "none", eyes: "dot" }, 7, 200, true));
-  writeFileSync(`${OUT}/hair-halftone.png`, sheet("hair", H.hair, { hairFill: "halftone", eyewear: "none", brows: "arched", nose: "long", mouth: "smile" }, 7, 200, true));
-  writeFileSync(`${OUT}/hair-outline.png`, sheet("hair", H.hair, { hairFill: "outline", eyewear: "round", brows: "arched", nose: "long", mouth: "smile" }, 7, 200, true));
+  writeFileSync(`${OUT}/hair-solid.png`, sheet("hair", H.hair, { hairFill: "black", eyewear: "none", nose: "none", mouth: "none", brows: "none", eyes: "dot" }, 7, 200, true));
+  writeFileSync(`${OUT}/hair-halftone.png`, sheet("hair", H.hair, { hairFill: "grey", eyewear: "none", brows: "arched", nose: "long", mouth: "smile" }, 7, 200, true));
+  writeFileSync(`${OUT}/hair-outline.png`, sheet("hair", H.hair, { hairFill: "white", eyewear: "round", brows: "arched", nose: "long", mouth: "smile" }, 7, 200, true));
   writeFileSync(`${OUT}/nose.png`, sheet("nose", H.nose, { eyewear: "round" }, 9, 130));
   writeFileSync(`${OUT}/mouth.png`, sheet("mouth", H.mouth, { hair: "bald" }, 8, 190, true));
   writeFileSync(`${OUT}/eyes.png`, sheet("eyes", H.eyes, { eyewear: "none" }, 6, 190));

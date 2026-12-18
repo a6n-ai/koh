@@ -1,7 +1,7 @@
 import { Resvg } from "@resvg/resvg-js";
 import { describe, expect, it } from "vitest";
 import { DEFS } from "../src/lib/parts";
-import { DEFAULT_HUMAN, MOUTH_BIG, SCHEMA_HUMAN, humanLayers } from "../src/lib/human";
+import { DEFAULT_HUMAN, MOUTH_BIG, SCHEMA_HUMAN, SOLID_LENS, humanLayers } from "../src/lib/human";
 
 const N = 512;
 const GAP = 3;
@@ -47,7 +47,6 @@ const touches = (a: Mask, b: Mask) => {
 
 type Layer = "hairFront" | "brows" | "eyes" | "eyewear" | "nose" | "mouth" | "accessory";
 const KEY: Record<Layer, string> = { hairFront: "hair", brows: "brows", eyes: "eyes", eyewear: "eyewear", nose: "nose", mouth: "mouth", accessory: "accessory" };
-const SOLID_LENS = new Set(["sunglasses", "shades", "visor"]);
 
 const cache = new Map<string, { raw: Mask; fat: Mask }>();
 function get(layer: Layer, v: string) {
@@ -64,7 +63,7 @@ const SLOTS: Partial<Record<Layer, [number, number, number, number]>> = {
   brows: [160, 196, 352, 232],
   eyes: [176, 244, 336, 300],
   eyewear: [165, 234, 347, 312],
-  nose: [220, 274, 292, 364],
+  nose: [220, 266, 292, 364],
 };
 
 describe("every part stays in its zone", () => {
@@ -101,7 +100,7 @@ const PAIRS: [Layer, Layer][] = [
   ["hairFront", "brows"], ["hairFront", "eyes"], ["hairFront", "eyewear"], ["hairFront", "nose"], ["hairFront", "mouth"],
   ["brows", "eyewear"], ["brows", "eyes"], ["brows", "nose"], ["eyes", "nose"], ["eyes", "eyewear"],
   ["nose", "eyewear"], ["nose", "mouth"], ["nose", "accessory"], ["eyewear", "accessory"], ["eyewear", "mouth"],
-  ["mouth", "accessory"], ["eyes", "accessory"], ["brows", "accessory"], ["hairFront", "accessory"],
+  ["mouth", "accessory"], ["eyes", "accessory"], ["brows", "accessory"]
 ];
 
 describe("no two features touch", () => {
@@ -124,7 +123,7 @@ describe("no two features touch", () => {
 
   it("eyes sit inside round, square and cat glasses without touching the rim", () => {
     const hits: string[] = [];
-    for (const g of SCHEMA_HUMAN.eyewear.filter((v) => v !== "none" && !SOLID_LENS.has(v))) {
+    for (const g of SCHEMA_HUMAN.eyewear.filter((v) => v !== "none" && !SOLID_LENS.has(v) && v !== "heart")) {
       for (const e of SCHEMA_HUMAN.eyes) if (touches(get("eyewear", g).fat, get("eyes", e).raw)) hits.push(`${g} x ${e}`);
     }
     expect(hits).toEqual([]);

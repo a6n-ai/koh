@@ -1,4 +1,4 @@
-import { humanLayers } from "./human";
+import { TILT, humanLayers } from "./human";
 import { BGS, DEFAULTS, DEFS, SCHEMA, VIBRANT, aiSVG, humanSVG, pick, rng, toolSVG } from "./parts";
 
 export type Mode = "trio" | "human" | "ai" | "tool";
@@ -74,7 +74,7 @@ const HUMAN_CROPS: Record<string, string> = {
   nose: "208 278 104 104",
   mouth: "140 290 220 220",
   hair: "20 10 472 472",
-  accessory: "70 250 392 232",
+  accessory: "20 10 472 472",
 };
 const TILE_LAYERS: Record<string, ("hairBack" | "ears" | "face" | "hairFront" | "eyes" | "brows" | "eyewear" | "arms" | "nose" | "mouth" | "accessory")[]> = {
   skin: ["ears", "face"],
@@ -98,7 +98,7 @@ export function tileSvg(f: Family, key: string, value: string, s: AvatarState): 
   const layers = f === "human" ? TILE_LAYERS[key] : undefined;
   if (!layers) return partSvg(f, next, cropOf(f, key));
   const l = humanLayers(next.human);
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${cropOf(f, key)}">${DEFS}${layers.map((k) => l[k]).join("")}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${cropOf(f, key)}">${DEFS}<g transform="${TILT}">${layers.map((k) => l[k]).join("")}</g></svg>`;
 }
 
 export const previewSvg = (f: Family, s: AvatarState) => svgOf(f, s, "transparent");
@@ -106,7 +106,7 @@ export const previewSvg = (f: Family, s: AvatarState) => svgOf(f, s, "transparen
 export const randomOf = (f: Family, key: string) => pick(Math.random, schema[f][key]);
 
 const FAMILIES: Family[] = ["human", "ai", "tool"];
-const DIGITS = "0123456789abcdefghijklmnopqrstuvwxyz";
+const DIGITS = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
 export function encode(family: Family, s: AvatarState, bg: string): string {
   let out = family[0] + DIGITS[BGS.indexOf(bg)];
