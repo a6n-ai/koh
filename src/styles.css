@@ -46,3 +46,23 @@ button{font:inherit;color:inherit;cursor:pointer}
 .logo,.family{display:none}.cat{flex-direction:column;gap:4px;font-size:12px;flex:none}
 .panel{order:3;border-right:0}
 }
+
+.close-btn{position:absolute;top:18px;left:22px;width:40px;height:40px;border-radius:50%;background:#fff;box-shadow:0 1px 6px #0002;display:grid;place-items:center;font-size:26px;line-height:1;color:#14102e;text-decoration:none}
+.close-btn:hover{background:#f6f5f1}
+.land{min-height:100vh;background:#fff;color:#14102e}
+.land-head{display:flex;justify-content:space-between;align-items:center;padding:18px 32px}
+.land-head .logo{font-weight:800;font-size:26px;letter-spacing:-.02em}
+.hero{text-align:center;padding:40px 20px 28px;max-width:720px;margin:0 auto}
+.hero h1{font-size:clamp(44px,7vw,84px);line-height:1;letter-spacing:-.03em;margin:0 0 14px}
+.hero p{font-size:18px;line-height:1.5;color:#55516b;margin:0 0 24px}
+.btn.big{padding:14px 26px;font-size:17px;display:inline-block;text-decoration:none}
+a.btn{text-decoration:none;display:inline-block}
+.wall{display:grid;grid-template-columns:repeat(11,1fr);gap:10px;max-width:1280px;margin:0 auto;padding:20px 24px 80px}
+.cell{display:block;aspect-ratio:1;border-radius:18px}
+.cell.face,.cell.tool{background:#f4f3f0;animation:pop .5s both cubic-bezier(.2,.8,.2,1)}
+.cell.face{transition:transform .2s}.cell.face:hover{transform:scale(1.06)}
+.cell.tool{display:grid;place-items:center;background:transparent}.cell.tool svg{width:70%;height:70%}
+.cell svg{width:100%;height:100%;display:block}
+@keyframes pop{from{opacity:0;transform:scale(.88)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.cell.face,.cell.tool{animation:none}}
+@media (max-width:800px){.wall{grid-template-columns:repeat(5,1fr);gap:8px;padding:12px}.wall>*:nth-child(n+36){display:none}.land-head{padding:14px 16px}}
