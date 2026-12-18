@@ -23,8 +23,8 @@ pnpm build
   shuffle buttons never pick "None" except for optional extras (eyewear,
   accessories, ears, top, side, extra).
 - `/a/<code>?size=512` the SVG for a share code, cached in the `AVATARS` KV
-  namespace and by the browser. Bump `ART_VERSION` in `src/routes/a.$code.ts`
-  whenever a part is redrawn.
+  namespace and by the browser. The cache key includes `ART_VERSION`, a hash of
+  the part lists, so adding or reordering parts never serves an old drawing.
 - `/mcp` MCP server (stateless JSON-RPC over POST). Tools: `list_parts`,
   `create_avatar`, `random_avatar`, `decode_avatar`.
   `create_avatar` lists every category and value of every family in its schema.
