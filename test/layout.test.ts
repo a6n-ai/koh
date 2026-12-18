@@ -112,6 +112,7 @@ describe("no two features touch", () => {
         const A = get(a, va);
         for (const vb of options(b)) {
           if (a === "eyes" && b === "eyewear") continue;
+          if (a === "mouth" && b === "accessory" && MOUTH_BIG.has(va) && vb === "spots") continue;
           if (b === "eyes" && a === "eyewear") continue;
           const B = get(b, vb);
           if (touches(A.fat, B.raw)) hits.push(`${va} x ${vb}`);

@@ -25,7 +25,17 @@ const lidPath = (x: number, s: number, tail: number, w: number) =>
   `<path d="M${x - s * 18} ${EYE.cy - 3} Q${x} ${EYE.cy - 11} ${x + s * (18 + tail)} ${EYE.cy - 3 - tail * 0.4}" ${stroke(w)}/>`;
 const pupil = (x: number, s: number, r: number) => `<circle cx="${x - s}" cy="${EYE.cy + 3}" r="${r}" fill="${INK}"/>`;
 
+const spiral = (x: number) => {
+  const pts: string[] = [];
+  for (let i = 0; i <= 44; i++) {
+    const a = (i / 44) * 3.8 * Math.PI, r = 1.5 + (i / 44) * 10.5;
+    pts.push(`${(x + Math.cos(a) * r).toFixed(1)} ${(EYE.cy + 2 + Math.sin(a) * r).toFixed(1)}`);
+  }
+  return `<path d="M${pts.join("L")}" ${stroke(4.5)}/>`;
+};
+
 export const EYES: Record<string, () => string> = {
+  spiral: () => eyePair((x) => spiral(x)),
   drop: () => eyePair((x) => `<ellipse cx="${x}" cy="${EYE.cy + 4}" rx="10" ry="14" transform="rotate(-10 ${x} ${EYE.cy + 4})" fill="${INK}"/>`),
   lid: () => eyePair((x, s) => lidPath(x, s, 0, 6.5) + pupil(x, s, 7)),
   lidTail: () => eyePair((x, s) => lidPath(x, s, 2, 6) + pupil(x, s, 7)),
@@ -148,6 +158,7 @@ export const MOUTHS: Record<string, () => string> = {
   open: () => M(`<ellipse rx="12" ry="14" fill="${INK}"/>`),
   openSmile: () => inkShape("M-22 -6 H22 Q20 16 0 16 Q-20 16 -22 -6Z"),
   laugh: () => inkShape("M-24 -8 H24 Q22 20 0 20 Q-22 20 -24 -8Z") + M(`<rect x="-18" y="-6" width="36" height="8" rx="3" fill="#fff"/>`),
+  toothy: () => M(`<path d="M-24 0 Q0 -14 24 0 Q20 16 0 17 Q-20 16 -24 0Z" fill="#fff" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/><g fill="${INK}"><circle cx="-9" cy="5" r="2.6"/><circle cx="0" cy="7" r="2.6"/><circle cx="9" cy="5" r="2.6"/></g>`),
   lips: () => inkShape("M-20 0 Q-9 -10 0 -4 Q9 -10 20 0 Q9 12 -20 0Z"),
   pout: () => inkShape("M0 9 Q-14 1 -10 -8 Q-4 -10 0 -4 Q4 -10 10 -8 Q14 1 0 9Z"),
   tongue: () => ms("M-22 -4 Q0 14 22 -4") + M(`<path d="M-4 8 Q4 24 14 10" fill="#fff" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>`),
@@ -174,6 +185,7 @@ export const ACCESSORIES: Record<string, (covered: boolean) => string> = {
   freckles: () => `<g fill="${INK}"><circle cx="182" cy="322" r="3.4"/><circle cx="200" cy="332" r="3.4"/><circle cx="314" cy="332" r="3.4"/><circle cx="332" cy="322" r="3.4"/></g>`,
   both: (c) => ACCESSORIES.freckles(c) + ACCESSORIES.earring(c),
   blush: () => `<g stroke="${INK}" stroke-width="4" stroke-linecap="round"><path d="M176 326 l8 -8 M188 330 l8 -8 M200 334 l8 -8 M304 334 l8 -8 M316 330 l8 -8 M328 326 l8 -8"/></g>`,
+  spots: () => `<g fill="${INK}"><circle cx="160" cy="350" r="6"/><circle cx="182" cy="372" r="8"/><circle cx="168" cy="396" r="5"/><circle cx="350" cy="352" r="6"/><circle cx="330" cy="374" r="8"/><circle cx="344" cy="398" r="5"/></g>`,
   mole: () => `<circle cx="318" cy="342" r="5" fill="${INK}"/>`,
   plaster: () => `<g transform="rotate(-28 320 330)"><rect x="296" y="320" width="48" height="20" rx="8" fill="#fff" stroke="${INK}" stroke-width="5"/><path d="M314 322 V338 M326 322 V338" ${stroke(3)}/></g>`,
   scar: () => `<path d="M184 318 l22 18 M190 332 l8 -8 M200 340 l8 -8" ${stroke(4.5)}/>`,
@@ -253,6 +265,17 @@ export const HAIR: Record<string, HairDef> = {
     tag: "short",
     back: (c) => circ(c, [[132, 224, 52], [118, 158, 54], [156, 100, 56], [230, 70, 58], [302, 70, 58], [356, 100, 56], [394, 158, 54], [380, 224, 52], [256, 96, 66]]),
     front: (c) => shape(c, cap(100, 174)),
+  },
+  cloud: {
+    tag: "long",
+    back: (c) => shape(c, "M74 300 C38 200 78 84 170 70 C222 42 300 42 352 70 C444 84 474 200 438 300 C428 344 398 356 384 326 L130 326 C114 356 84 344 74 300Z"),
+    front: (c) => shape(c, "M140 198 C150 130 260 112 352 148 C344 180 300 164 256 156 C204 148 170 172 140 198Z"),
+  },
+  beret: {
+    tag: "covered",
+    front: (c) =>
+      shape(c, "M150 190 C150 120 362 120 362 190 Q256 172 150 190Z") +
+      `<path d="M140 150 C132 62 380 62 372 150 Q256 126 140 150Z" fill="${INK}" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/><path d="M262 76 Q268 52 284 44" ${stroke(8)}/>`,
   },
   longStraight: {
     tag: "long",
