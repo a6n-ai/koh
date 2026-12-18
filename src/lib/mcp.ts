@@ -29,7 +29,7 @@ const optionProps = Object.fromEntries(
 
 export const INSTRUCTIONS =
   "koh makes avatars (Personas by a6n). Three families: human (a face), ai (a mascot) and tool (an object with a face). " +
-  "Call list_parts to see every category and value, then create_avatar with only the options you want; unset categories stay none. " +
+  "Call list_parts to see every category and value, then create_avatar with only the options you want; every other category is picked at random (pass seed to repeat one, or "none" to leave a category empty). " +
   "Each result has `code` (share code), `url` (editor link) and `imageUrl` (SVG, one of the sizes " + PNG_SIZES.join("/") + "). " +
   "Colour categories (ai fill and accent, tool accent) also take any #rrggbb. random_avatar with a seed is repeatable. " +
   "Limit: 60 requests a minute per IP.";
