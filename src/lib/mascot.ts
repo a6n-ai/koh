@@ -3,9 +3,22 @@ import { LUCIDE } from "./lucide-tools";
 
 type Opts = Record<string, string>;
 
-export const ACCENTS = ["#f2b632", "#e8553a", "#59a5ff", "#12c95c", "#ff7aa8", "#00c8e0", "#ff9a3c", "#b99cff"];
+export const ACCENTS = ["#f2b632", "#e8553a", "#59a5ff", "#12c95c", "#ff7aa8", "#00c8e0", "#ff9a3c", "#b99cff", "#c4f000", "#7ee081", "#ffb3c7", "#a0e7e5"];
 
-const FILLS: Record<string, string> = { white: "#fff", halftone: "url(#hs)", dense: "url(#ht)" };
+// Light-to-light pairs so the ink face stays readable on every gradient.
+export const GRADIENTS: [string, string][] = [
+  ["#b99cff", "#ff7aa8"], ["#ffd84f", "#ff7aa8"], ["#a0e7e5", "#59a5ff"], ["#d7ff4a", "#a0e7e5"],
+  ["#ffd1a8", "#ff9a3c"], ["#7ee081", "#00c8e0"], ["#b99cff", "#a0e7e5"], ["#f2b632", "#ff7aa8"],
+];
+export const GRADIENT_KEYS = GRADIENTS.map((_, i) => `grad${i}`);
+export const GRAD_DEFS = GRADIENTS.map(([a, b], i) => `<linearGradient id="kg${i}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`).join("");
+
+const FILLS: Record<string, string> = {
+  white: "#fff",
+  halftone: "url(#hs)",
+  dense: "url(#ht)",
+  ...Object.fromEntries(GRADIENT_KEYS.map((k, i) => [k, `url(#kg${i})`])),
+};
 const line = (w = 8) => `fill="none" stroke="${INK}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"`;
 const solid = (fill: string, w = 8) => `fill="${fill}" stroke="${INK}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
 
@@ -161,7 +174,7 @@ const blush = (cx: number, ey: number, gap: number) =>
 export const AI_EXTRAS = ["none", "blush", "sparks", "hearts", "sweat", "bubble", "question"];
 export const SCHEMA_AI: Record<string, string[]> = {
   shape: Object.keys(SHAPES),
-  fill: Object.keys(FILLS),
+  fill: [...Object.keys(FILLS), ...ACCENTS],
   eyes: EYE_KEYS,
   mouth: MOUTH_KEYS,
   top: TOP_KEYS,
@@ -173,7 +186,7 @@ export const DEFAULT_AI: Opts = { shape: "arch", fill: "halftone", eyes: "none",
 
 export function aiLayers(s: Opts) {
   const sh = SHAPES[s.shape];
-  const body = sh.path(`${solid(FILLS[s.fill], ST)}`);
+  const body = sh.path(`${solid(FILLS[s.fill] ?? s.fill, ST)}`);
   const extra = s.extra === "blush" ? blush(256, sh.ey, sh.gap) : FLOATS[s.extra]?.(s.accent) ?? "";
   return {
     top: TOPS[s.top](sh.top, sh.spread, s.accent),
@@ -228,11 +241,12 @@ export const TOOL_EXTRAS = ["none", "blush", "sparkle", "sweat", "shadow", "hear
 export const SCHEMA_TOOL: Record<string, string[]> = {
   object: OBJECT_KEYS,
   accent: ACCENTS,
+  fill: ["accent", ...GRADIENT_KEYS],
   eyes: EYE_KEYS,
   mouth: MOUTH_KEYS,
   extra: TOOL_EXTRAS,
 };
-export const DEFAULT_TOOL: Opts = { object: "bell", accent: "#f2b632", eyes: "none", mouth: "none", extra: "none" };
+export const DEFAULT_TOOL: Opts = { object: "bell", accent: "#f2b632", fill: "accent", eyes: "none", mouth: "none", extra: "none" };
 
 export function toolLayers(s: Opts) {
   const o = OBJECTS[s.object];
@@ -244,7 +258,7 @@ export function toolLayers(s: Opts) {
   else if (s.extra === "hearts") extra = FLOATS.hearts(s.accent);
   else extra = FLOATS[s.extra]?.(s.accent) ?? "";
   return {
-    body: o.body(s.accent),
+    body: o.body(FILLS[s.fill] ?? s.accent),
     eyes: eyePair(s.eyes, fx, o.ey, o.gap),
     mouth: MOUTHS[s.mouth](fx, o.ey + (o.dy ?? 50)),
     extra,

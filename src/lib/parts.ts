@@ -1,5 +1,5 @@
 import { DEFAULT_HUMAN, INK, SCHEMA_HUMAN, humanSVG } from "./human";
-import { DEFAULT_AI, DEFAULT_TOOL, SCHEMA_AI, SCHEMA_TOOL, aiSVG, toolSVG } from "./mascot";
+import { DEFAULT_AI, DEFAULT_TOOL, GRAD_DEFS, SCHEMA_AI, SCHEMA_TOOL, aiSVG, toolSVG } from "./mascot";
 
 export { humanSVG, aiSVG, toolSVG };
 
@@ -13,7 +13,7 @@ export const DEFS = `<defs>
 <pattern id="ht" width="7.5" height="7.5" patternUnits="userSpaceOnUse" patternTransform="rotate(24)"><rect width="7.5" height="7.5" fill="#fff"/><circle cx="2.2" cy="2.2" r="2.3" fill="${INK}"/></pattern>
 <pattern id="hs" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(24)"><rect width="5" height="5" fill="#fff"/><circle cx="1.5" cy="1.5" r="1.15" fill="${INK}"/></pattern>
 <pattern id="htl" width="11" height="11" patternUnits="userSpaceOnUse" patternTransform="rotate(24)"><rect width="11" height="11" fill="#fff"/><circle cx="2.6" cy="2.6" r="1.7" fill="${INK}"/></pattern>
-</defs>`;
+${GRAD_DEFS}</defs>`;
 
 export function hash(s: string) {
   let h = 2166136261;

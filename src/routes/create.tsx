@@ -120,7 +120,7 @@ function Koh() {
         {keys.map((k) => (
           <button key={k} className={"cat" + (cat === k ? " on" : "")} onClick={() => setCat(k)}>
             <span className="ico" dangerouslySetInnerHTML={{ __html: ICONS[k] ?? "" }} />
-            {k === "accent" ? <i className="swatch" style={{ background: state[family].accent }} /> : null}
+            {k === "accent" || (k === "fill" && state[family].fill?.startsWith("#")) ? <i className="swatch" style={{ background: state[family][k] }} /> : null}
             {label(k)}
           </button>
         ))}
