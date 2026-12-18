@@ -6,6 +6,10 @@
   "main": "@tanstack/react-start/server-entry",
   "observability": { "enabled": true },
   "workers_dev": false,
+  "ratelimits": [
+    { "name": "MCP_LIMIT", "namespace_id": "7101", "simple": { "limit": 60, "period": 60 } },
+    { "name": "RENDER_LIMIT", "namespace_id": "7102", "simple": { "limit": 120, "period": 60 } }
+  ],
   "kv_namespaces": [{ "binding": "AVATARS", "id": "181a6a01c9224bf6b2e77a71048f05f3" }],
   "routes": [{ "pattern": "koh.a6n.ai", "custom_domain": true }]
 }

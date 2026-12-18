@@ -6,6 +6,22 @@ type Rpc = { jsonrpc?: string; id?: string | number | null; method?: string; par
 const FAMILIES = Object.keys(schema) as Family[];
 const familyProp = { type: "string", enum: FAMILIES, description: "human = face, ai = AI assistant, tool = tool or object" };
 
+// Every category of every family, so an agent sees all variables and their values without calling list_parts first.
+// A key used by several families (eyes, mouth, accent, extra) lists the union of values and says which family has which.
+const optionProps = Object.fromEntries(
+  [...new Set(FAMILIES.flatMap((f) => Object.keys(schema[f])))].map((key) => {
+    const owners = FAMILIES.filter((f) => schema[f][key]);
+    return [
+      key,
+      {
+        type: "string",
+        enum: [...new Set(owners.flatMap((f) => schema[f][key]))],
+        description: `${owners.join(" / ")}: ${key}`,
+      },
+    ];
+  }),
+);
+
 export const TOOLS = [
   {
     name: "list_parts",
@@ -20,7 +36,7 @@ export const TOOLS = [
       type: "object",
       properties: {
         family: familyProp,
-        options: { type: "object", additionalProperties: { type: "string" }, description: "category -> option value" },
+        options: { type: "object", properties: optionProps, additionalProperties: false, description: "category -> option value; a value must belong to that family's list (list_parts shows it)" },
         background: { type: "string", enum: BGS, description: "background colour, default transparent" },
         size: { type: "integer", enum: PNG_SIZES, description: "SVG width and height in pixels, default 512" },
       },

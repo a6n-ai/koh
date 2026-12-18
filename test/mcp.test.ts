@@ -26,6 +26,16 @@ describe("mcp", () => {
     expect([t.eyes, t.mouth]).not.toContain("none");
   });
 
+  it("lists every category and value of every family in the create_avatar schema", () => {
+    const tools = (handleMcp({ id: 1, method: "tools/list" }, "") as any).result.tools;
+    const props = tools.find((t: any) => t.name === "create_avatar").inputSchema.properties.options.properties;
+    expect(props.hair.enum).toContain("afroBig");
+    expect(props.ears.enum).toContain("pointy");
+    expect(props.shape.enum).toContain("heart");
+    expect(props.object.enum).toContain("bell");
+    expect(Object.keys(props)).toEqual(expect.arrayContaining(["skin", "eyes", "brows", "eyewear", "nose", "mouth", "hair", "hairFill", "accessory", "fill", "top", "side", "extra", "accent"]));
+  });
+
   it("rejects bad values with the valid list", () => {
     const r = call("create_avatar", { family: "ai", options: { shape: "cube" } });
     expect(r.result.isError).toBe(true);

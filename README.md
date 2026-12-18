@@ -27,6 +27,10 @@ pnpm build
   whenever a part is redrawn.
 - `/mcp` MCP server (stateless JSON-RPC over POST). Tools: `list_parts`,
   `create_avatar`, `random_avatar`, `decode_avatar`.
+  `create_avatar` lists every category and value of every family in its schema.
+  Limits: 60 requests a minute per IP (120 for `/a/`), bodies up to 16 KB,
+  batches up to 10 messages. Over the limit answers 429 with `retry-after`. The
+  Cloudflare rate limit binding counts per data centre, so it is a coarse guard.
 
 ## Share codes
 `?face=<code>` stores every choice: a family letter, a background letter, then
