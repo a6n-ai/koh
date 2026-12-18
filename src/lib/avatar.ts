@@ -26,13 +26,16 @@ export function shuffle(seed: string): AvatarState {
 
 const parts = { human: humanSVG, ai: aiSVG, tool: toolSVG } as const;
 
+// Long hair and hats reach the edge of the canvas; shrink the figure so it sits inside a round crop.
+const FIT = (inner: string) => `<g transform="translate(256 258) scale(0.9) translate(-256 -272)">${inner}</g>`;
+
 export function svgOf(mode: Mode, state: AvatarState, bg: string): string {
   if (mode !== "trio") {
     const back = bg === "transparent" ? "" : `<rect width="512" height="512" fill="${bg}"/>`;
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">${DEFS}${back}${parts[mode](state[mode])}</svg>`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">${DEFS}${back}${mode === "human" ? FIT(parts.human(state.human)) : parts[mode](state[mode])}</svg>`;
   }
   const back = bg === "transparent" ? "" : `<rect width="1536" height="512" fill="${bg}"/>`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1536 512" width="1536" height="512">${DEFS}${back}<g>${humanSVG(state.human)}</g><g transform="translate(512 0)">${aiSVG(state.ai)}</g><g transform="translate(1024 0)">${toolSVG(state.tool)}</g></svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1536 512" width="1536" height="512">${DEFS}${back}<g>${FIT(humanSVG(state.human))}</g><g transform="translate(512 0)">${aiSVG(state.ai)}</g><g transform="translate(1024 0)">${toolSVG(state.tool)}</g></svg>`;
 }
 
 const LABELS: Record<string, string> = { skin: "Skin tone", accessory: "Accessories" };
