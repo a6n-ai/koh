@@ -27,14 +27,27 @@ const optionProps = Object.fromEntries(
   }),
 );
 
+export const INSTRUCTIONS =
+  "koh makes avatars (Personas by a6n). Three families: human (a face), ai (a mascot) and tool (an object with a face). " +
+  "Call list_parts to see every category and value, then create_avatar with only the options you want; unset categories stay none. " +
+  "Each result has `code` (share code), `url` (editor link) and `imageUrl` (SVG, one of the sizes " + PNG_SIZES.join("/") + "). " +
+  "Colour categories (ai fill and accent, tool accent) also take any #rrggbb. random_avatar with a seed is repeatable. " +
+  "Limit: 60 requests a minute per IP.";
+
+const READ_ONLY = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
+
 export const TOOLS = [
   {
     name: "list_parts",
+    title: "List avatar parts",
+    annotations: READ_ONLY,
     description: "List the categories and option values you can use for a family of avatar.",
     inputSchema: { type: "object", properties: { family: familyProp }, required: ["family"] },
   },
   {
     name: "create_avatar",
+    title: "Create an avatar",
+    annotations: READ_ONLY,
     description:
       "Build an avatar. Pass only the options you want; the rest use defaults. Returns a share code, an editor link and the SVG. Use list_parts to see valid values.",
     inputSchema: {
@@ -50,11 +63,15 @@ export const TOOLS = [
   },
   {
     name: "random_avatar",
+    title: "Random avatar",
+    annotations: READ_ONLY,
     description: "Make a random avatar. The same seed gives the same avatar.",
     inputSchema: { type: "object", properties: { family: familyProp, seed: { type: "string" }, size: { type: "integer", enum: PNG_SIZES } }, required: ["family"] },
   },
   {
     name: "decode_avatar",
+    title: "Read a share code",
+    annotations: READ_ONLY,
     description: "Read a share code (the ?face= value) and return its options and SVG.",
     inputSchema: { type: "object", properties: { code: { type: "string" } }, required: ["code"] },
   },
@@ -126,7 +143,7 @@ export function handleMcp(msg: Rpc, origin: string): Json | null {
   if (msg.id === undefined) return null;
   switch (msg.method) {
     case "initialize":
-      return ok({ protocolVersion: "2025-03-26", capabilities: { tools: {} }, serverInfo: { name: "koh", version: "0.1.0" } });
+      return ok({ protocolVersion: "2025-03-26", capabilities: { tools: {} }, serverInfo: { name: "koh", title: "koh: Personas by a6n", version: "0.1.0" }, instructions: INSTRUCTIONS });
     case "ping":
       return ok({});
     case "tools/list":

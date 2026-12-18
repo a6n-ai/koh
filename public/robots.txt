@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /mcp
+
+Sitemap: https://koh.a6n.ai/sitemap.xml

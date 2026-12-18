@@ -1,3 +1,4 @@
+import { llmsTxt, serverCard } from "../src/lib/site";
 import { describe, expect, it } from "vitest";
 import { handleMcp } from "../src/lib/mcp";
 
@@ -52,5 +53,25 @@ describe("mcp", () => {
 
   it("is deterministic for a seed", () => {
     expect(body(call("random_avatar", { family: "tool", seed: "a" })).code).toBe(body(call("random_avatar", { family: "tool", seed: "a" })).code);
+  });
+});
+
+describe("agent discovery", () => {
+  it("initialize carries instructions; tools are annotated read-only", () => {
+    const init = (handleMcp({ id: 1, method: "initialize" }, "") as any).result;
+    expect(init.instructions).toContain("create_avatar");
+    const tools = (handleMcp({ id: 2, method: "tools/list" }, "") as any).result.tools;
+    expect(tools.every((t: any) => t.annotations.readOnlyHint && t.title)).toBe(true);
+  });
+
+  it("llms.txt and the server card name every tool and the endpoint", () => {
+    const txt = llmsTxt();
+    const card = serverCard();
+    for (const n of ["list_parts", "create_avatar", "random_avatar", "decode_avatar"]) {
+      expect(txt).toContain(n);
+      expect(card.tools.map((t) => t.name)).toContain(n);
+    }
+    expect(card.remotes[0].url).toBe("https://koh.a6n.ai/mcp");
+    expect(txt).toContain("/.well-known/mcp/server-card.json");
   });
 });

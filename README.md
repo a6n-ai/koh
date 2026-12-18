@@ -31,6 +31,12 @@ pnpm build
   Limits: 60 requests a minute per IP (120 for `/a/`), bodies up to 16 KB,
   batches up to 10 messages. Over the limit answers 429 with `retry-after`. The
   Cloudflare rate limit binding counts per data centre, so it is a coarse guard.
+- For AI agents: `/llms.txt` (what the site does, every tool, URL forms, limits,
+  built from the code so it stays current), `/.well-known/mcp/server-card.json`
+  (MCP server card), `/robots.txt`, `/sitemap.xml`, and JSON-LD plus an
+  `mcp-server` link in every page head. Tools carry titles and read-only
+  annotations, and `initialize` returns usage instructions.
+  Add it to Claude Code with `claude mcp add --transport http koh https://koh.a6n.ai/mcp`.
 
 ## Share codes
 `?face=<code>` stores every choice: a family letter, a background letter, then
