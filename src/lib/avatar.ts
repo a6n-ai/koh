@@ -10,6 +10,12 @@ export const schema = SCHEMA as Record<Family, Record<string, string[]>>;
 export { BGS };
 export { HAIR_TAGS, type HairTag } from "./human";
 
+import { hash } from "./parts";
+
+// Share codes are option indexes in schema order, so any schema change can change what a stored code draws.
+// Cached renders (KV, browsers) are keyed by this, so they cannot outlive the drawing they were made from.
+export const ART_VERSION = hash(JSON.stringify(SCHEMA)).toString(36);
+
 export const defaultState = (): AvatarState => structuredClone(DEFAULTS);
 
 export function shuffle(seed: string): AvatarState {

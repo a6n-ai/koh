@@ -1,5 +1,6 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { A6nMark } from "../components/brand";
 import { ICONS } from "../lib/icons";
 import {
   HAIR_TAGS,
@@ -104,7 +105,7 @@ function Koh() {
     <div className="app">
       <nav className="rail">
         <Link to="/" className="brand" aria-label="a6n koh home">
-          <img src="/a6n.svg" alt="" width="26" height="26" />
+          <A6nMark size={26} />
           <span className="brand-name">a6n</span>
           <span className="brand-sep" />
           <span className="brand-product">koh</span>

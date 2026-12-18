@@ -15,7 +15,7 @@ export const DEFS = `<defs>
 <pattern id="htl" width="11" height="11" patternUnits="userSpaceOnUse" patternTransform="rotate(24)"><rect width="11" height="11" fill="#fff"/><circle cx="2.6" cy="2.6" r="1.7" fill="${INK}"/></pattern>
 </defs>`;
 
-function hash(s: string) {
+export function hash(s: string) {
   let h = 2166136261;
   for (const c of s) {
     h ^= c.charCodeAt(0);

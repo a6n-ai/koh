@@ -1,4 +1,4 @@
-import { type AvatarState, type Family, BGS, decode, defaultState, encode, schema, shuffle, svgOf } from "./avatar";
+import { ART_VERSION, type AvatarState, type Family, BGS, PNG_SIZES, decode, defaultState, encode, schema, shuffle, svgOf } from "./avatar";
 
 type Json = Record<string, unknown>;
 type Rpc = { jsonrpc?: string; id?: string | number | null; method?: string; params?: Json };
@@ -22,7 +22,7 @@ export const TOOLS = [
         family: familyProp,
         options: { type: "object", additionalProperties: { type: "string" }, description: "category -> option value" },
         background: { type: "string", enum: BGS, description: "background colour, default transparent" },
-        size: { type: "integer", minimum: 16, maximum: 2048, description: "SVG width and height in pixels, default 512" },
+        size: { type: "integer", enum: PNG_SIZES, description: "SVG width and height in pixels, default 512" },
       },
       required: ["family"],
     },
@@ -30,7 +30,7 @@ export const TOOLS = [
   {
     name: "random_avatar",
     description: "Make a random avatar. The same seed gives the same avatar.",
-    inputSchema: { type: "object", properties: { family: familyProp, seed: { type: "string" }, size: { type: "integer", minimum: 16, maximum: 2048 } }, required: ["family"] },
+    inputSchema: { type: "object", properties: { family: familyProp, seed: { type: "string" }, size: { type: "integer", enum: PNG_SIZES } }, required: ["family"] },
   },
   {
     name: "decode_avatar",
@@ -38,6 +38,13 @@ export const TOOLS = [
     inputSchema: { type: "object", properties: { code: { type: "string" } }, required: ["code"] },
   },
 ];
+
+// The editor starts blank, but an agent that names only a hair should still get a face, so fill the basics first.
+const STARTER: Record<Family, Record<string, string>> = {
+  human: { ears: "classic", eyes: "drop", brows: "arched", nose: "tall", mouth: "slant" },
+  ai: { eyes: "dot", mouth: "smile" },
+  tool: { eyes: "dot", mouth: "smile" },
+};
 
 class ToolError extends Error {}
 
@@ -50,12 +57,12 @@ function family(args: Json): Family {
 function result(f: Family, state: AvatarState, bg: string, origin: string, size = 512) {
   const code = encode(f, state, bg);
   const svg = svgOf(f, state, bg).replace('width="512" height="512"', `width="${size}" height="${size}"`);
-  return { family: f, code, url: `${origin}/create?face=${code}`, imageUrl: `${origin}/a/${code}?size=${size}`, options: state[f], svg };
+  return { family: f, code, url: `${origin}/create?face=${code}`, imageUrl: `${origin}/a/${code}?size=${size}&v=${ART_VERSION}`, options: state[f], svg };
 }
 
 function sizeOf(args: Json) {
   const n = args.size === undefined ? 512 : Number(args.size);
-  if (!Number.isInteger(n) || n < 16 || n > 2048) throw new ToolError("size must be a whole number from 16 to 2048");
+  if (!PNG_SIZES.includes(n)) throw new ToolError(`size must be one of ${PNG_SIZES.join(", ")}`);
   return n;
 }
 
@@ -67,6 +74,7 @@ function run(name: string, args: Json, origin: string): unknown {
   if (name === "create_avatar") {
     const f = family(args);
     const state = defaultState();
+    Object.assign(state[f], STARTER[f]);
     const given = (args.options ?? {}) as Record<string, unknown>;
     for (const [k, v] of Object.entries(given)) {
       if (!schema[f][k]) throw new ToolError(`unknown category "${k}" for ${f}; use one of ${Object.keys(schema[f]).join(", ")}`);

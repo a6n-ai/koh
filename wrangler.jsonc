@@ -6,6 +6,6 @@
   "main": "@tanstack/react-start/server-entry",
   "observability": { "enabled": true },
   "workers_dev": false,
-  "kv_namespaces": [{ "binding": "AVATARS" }],
+  "kv_namespaces": [{ "binding": "AVATARS", "id": "181a6a01c9224bf6b2e77a71048f05f3" }],
   "routes": [{ "pattern": "koh.a6n.ai", "custom_domain": true }]
 }

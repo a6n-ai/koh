@@ -1,9 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { env } from "cloudflare:workers";
-import { decode, svgOf } from "../lib/avatar";
-
-// Bump when any part is redrawn: the cached SVG for a share code is only valid for one drawing of the parts.
-const ART_VERSION = "v1";
+import { ART_VERSION, PNG_SIZES, decode, svgOf } from "../lib/avatar";
 
 type Kv = { get(key: string): Promise<string | null>; put(key: string, value: string): Promise<void> };
 
@@ -13,7 +10,7 @@ export const Route = createFileRoute("/a/$code")({
       GET: async ({ request, params }) => {
         const code = params.code.replace(/\.svg$/, "");
         const size = Number(new URL(request.url).searchParams.get("size") ?? 512);
-        if (!Number.isInteger(size) || size < 16 || size > 2048) return new Response("size must be 16 to 2048", { status: 400 });
+        if (!PNG_SIZES.includes(size)) return new Response(`size must be one of ${PNG_SIZES.join(", ")}`, { status: 400 });
         const key = `${ART_VERSION}:${code}:${size}`;
         const kv = (env as { AVATARS?: Kv }).AVATARS;
         let svg = (await kv?.get(key)) ?? null;

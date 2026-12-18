@@ -1,5 +1,6 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { type CSSProperties, useEffect, useMemo, useState } from "react";
+import { A6nMark } from "../components/brand";
 import { previewSvg } from "../lib/avatar";
 import { mascotStates, randomState, sampleCode, sampleStates, wall } from "../lib/samples";
 
@@ -44,7 +45,7 @@ function Landing() {
     <div className="land">
       <header className="land-head">
         <a className="brand" href="https://a6n.ai" aria-label="a6n">
-          <img src="/a6n.svg" alt="" width="28" height="28" />
+          <A6nMark />
           <span className="brand-name">a6n</span>
           <span className="brand-sep" />
           <span className="brand-product">koh</span>
@@ -69,7 +70,7 @@ function Landing() {
         })}
       </div>
       <footer className="land-foot">
-        <img src="/a6n.svg" alt="" width="20" height="20" />
+        <A6nMark size={18} />
         <span>Made by a6n</span>
       </footer>
     </div>

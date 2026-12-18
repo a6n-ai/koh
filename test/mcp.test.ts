@@ -19,6 +19,13 @@ describe("mcp", () => {
     expect(made.url).toBe(`https://x.test/create?face=${made.code}`);
   });
 
+  it("gives a finished face when only some options are named", () => {
+    const o = body(call("create_avatar", { family: "human", options: { hair: "afroBig" } })).options;
+    expect([o.eyes, o.nose, o.mouth, o.brows]).not.toContain("none");
+    const t = body(call("create_avatar", { family: "tool", options: { object: "bell" } })).options;
+    expect([t.eyes, t.mouth]).not.toContain("none");
+  });
+
   it("rejects bad values with the valid list", () => {
     const r = call("create_avatar", { family: "ai", options: { shape: "cube" } });
     expect(r.result.isError).toBe(true);
