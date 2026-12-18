@@ -337,11 +337,20 @@ export const HAIR_TAGS: Record<string, HairTag> = Object.fromEntries(Object.entr
 
 // ---------------------------------------------------------------- assembly
 export const SKINS: Record<string, string> = { light: "#fff", halftone: "url(#hs)", dense: "url(#ht)" };
-const HEAD = "M236 112 C332 108 392 184 392 286 C392 388 336 452 252 452 C170 452 122 392 122 290 C122 188 160 116 236 112Z";
-const face = (skin: string) =>
-  `<path d="${HEAD}" fill="${SKINS[skin] ?? "#fff"}" stroke="${INK}" stroke-width="7"/><path d="M236 112 C332 108 392 184 392 286" fill="none" stroke="${INK}" stroke-width="12" stroke-linecap="round"/>`;
+const HEAD_TOP = "M252 112 C336 112 388 176 386 244";
+const HEAD_SIDE = "M386 244 C386 300 382 340 372 366";
+const HEAD_REST = "C358 420 316 452 252 452 C176 452 124 396 122 296 C120 190 170 112 252 112";
+const fillOf2 = (skin: string) => SKINS[skin] ?? "#fff";
+// The right ear opens into the head, so the head outline skips that side unless the ear is hidden.
+const face = (skin: string, closed: boolean) =>
+  `<path d="${HEAD_TOP} ${HEAD_SIDE} ${HEAD_REST}Z" fill="${fillOf2(skin)}" stroke="none"/>` +
+  `<path d="M372 366 ${HEAD_REST} ${HEAD_TOP.replace("M252 112 ", "")}" fill="none" stroke="${INK}" stroke-width="7" stroke-linecap="round"/>` +
+  (closed ? `<path d="${HEAD_SIDE}" fill="none" stroke="${INK}" stroke-width="7" stroke-linecap="round"/>` : "") +
+  `<path d="${HEAD_TOP}" fill="none" stroke="${INK}" stroke-width="12" stroke-linecap="round"/>`;
 const ears = (skin: string) =>
-  `<path d="M120 256 C84 250 74 314 108 352" fill="none" stroke="${INK}" stroke-width="7" stroke-linecap="round"/><path d="M388 258 C438 242 462 294 442 332 C432 354 412 362 388 372Z" fill="${SKINS[skin] ?? "#fff"}" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/>`;
+  `<path d="M124 258 C86 250 70 316 106 356" fill="none" stroke="${INK}" stroke-width="7" stroke-linecap="round"/>` +
+  `<path d="M384 252 C440 232 466 286 446 326 C436 346 410 360 372 368Z" fill="${fillOf2(skin)}" stroke="none"/>` +
+  `<path d="M384 252 C440 232 466 286 446 326 C436 346 410 360 372 368" fill="none" stroke="${INK}" stroke-width="7" stroke-linecap="round"/>`;
 
 export const SCHEMA_HUMAN: Record<string, string[]> = {
   skin: Object.keys(SKINS),
@@ -371,7 +380,7 @@ export function humanLayers(s: Human) {
   return {
     hairBack: hair.back?.(c) ?? "",
     ears: hair.ears ? "" : ears(s.skin),
-    face: face(s.skin),
+    face: face(s.skin, !!hair.ears),
     hairFront: hair.front?.(c) ?? "",
     brows: BROWS[s.brows](),
     eyes: sun ? "" : EYES[s.eyes](),
