@@ -88,13 +88,16 @@ export const EYEWEAR: Record<string, () => string> = {
 };
 
 // ---------------------------------------------------------------- nose (zone y 316-356, x 240-286), local origin (262,336)
-const noseStroke = (d: string) => at(262, 336, `<path d="${d}" ${stroke(6.5)}/>`);
-const noseDots = (pts: number[][], r: number) => at(262, 336, pts.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${INK}"/>`).join(""));
+// Shapes are drawn small in local units and scaled up so every nose reads as large as the tall one.
+const NOSE_K = 1.5;
+const noseStroke = (d: string, k = NOSE_K) =>
+  `<g transform="translate(${k === 1 ? 262 : 258} ${k === 1 ? 336 : 334}) scale(${k})"><path d="${d}" ${stroke(6.5 / k)}/></g>`;
+const noseDots = (pts: number[][], r: number) => at(258, 334, `<g transform="scale(${NOSE_K})">` + pts.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${INK}"/>`).join("") + "</g>");
 export const NOSES: Record<string, () => string> = {
   none: () => "",
-  tall: () => noseStroke("M-7 -54 L-20 12 H0"),
+  tall: () => noseStroke("M-7 -54 L-20 12 H0", 1),
   long: () => noseStroke("M8 -18 L-8 14 H10"),
-  seven: () => noseStroke("M-14 -16 H8 L-6 16 H10"),
+  seven: () => noseStroke("M-6 -16 H8 L-6 16 H10"),
   diagonal: () => noseStroke("M10 -14 L-8 14 H8"),
   bracketL: () => noseStroke("M6 -18 C-8 -8 -8 6 4 16"),
   bracketR: () => noseStroke("M-4 -18 C10 -8 10 6 -2 16"),

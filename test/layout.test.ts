@@ -64,7 +64,7 @@ const SLOTS: Partial<Record<Layer, [number, number, number, number]>> = {
   brows: [160, 196, 352, 232],
   eyes: [176, 244, 336, 300],
   eyewear: [165, 234, 347, 312],
-  nose: [220, 274, 292, 360],
+  nose: [220, 274, 292, 364],
 };
 
 describe("every part stays in its zone", () => {

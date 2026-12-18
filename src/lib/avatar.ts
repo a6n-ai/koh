@@ -71,7 +71,7 @@ const HUMAN_CROPS: Record<string, string> = {
   eyes: "171 187 170 170",
   brows: "171 131 170 170",
   eyewear: "130 160 252 252",
-  nose: "202 276 120 120",
+  nose: "208 278 104 104",
   mouth: "140 290 220 220",
   hair: "20 10 472 472",
   accessory: "70 250 392 232",
