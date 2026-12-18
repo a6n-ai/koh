@@ -137,9 +137,9 @@ function Koh() {
               key={v}
               title={v}
               aria-label={v}
-              className={"tile" + (current === v ? " on" : "")}
+              className={"tile" + (v === "none" ? " none" : "") + (current === v ? " on" : "")}
               onClick={() => set(cat, v)}
-              dangerouslySetInnerHTML={{ __html: tileSvg(family, cat, v, state) }}
+              {...(v === "none" ? { children: "None" } : { dangerouslySetInnerHTML: { __html: tileSvg(family, cat, v, state) } })}
             />
           ))}
         </div>

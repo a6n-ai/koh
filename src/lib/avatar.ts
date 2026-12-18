@@ -1,3 +1,4 @@
+import { humanLayers } from "./human";
 import { BGS, DEFAULTS, DEFS, SCHEMA, VIBRANT, aiSVG, humanSVG, pick, rng, toolSVG } from "./parts";
 
 export type Mode = "trio" | "human" | "ai" | "tool";
@@ -34,7 +35,8 @@ export function svgOf(mode: Mode, state: AvatarState, bg: string): string {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1536 512" width="1536" height="512">${DEFS}${back}<g>${humanSVG(state.human)}</g><g transform="translate(512 0)">${aiSVG(state.ai)}</g><g transform="translate(1024 0)">${toolSVG(state.tool)}</g></svg>`;
 }
 
-export const label = (k: string) => k.replace(/([A-Z])/g, " $1").replace(/^./, (c) => c.toUpperCase());
+const LABELS: Record<string, string> = { skin: "Skin tone", accessory: "Accessories" };
+export const label = (k: string) => LABELS[k] ?? k.replace(/([A-Z])/g, " $1").replace(/^./, (c) => c.toUpperCase());
 export const familyLabel = (f: string) => (f === "ai" ? "AI" : label(f));
 
 function download(name: string, blob: Blob) {
@@ -63,15 +65,26 @@ export function downloadPng(mode: Mode, svg: string) {
 }
 
 // shortcut: only human tiles are cropped; AI and tool tiles show the whole avatar. Crop them when tiles get hard to read.
+// Square crops around each feature's zone, so a tile shows the part on its own.
 const HUMAN_CROPS: Record<string, string> = {
   skin: "60 92 392 392",
-  eyes: "136 156 240 240",
-  brows: "136 140 240 240",
-  eyewear: "126 152 260 260",
-  nose: "176 236 172 172",
-  mouth: "130 290 252 252",
+  eyes: "171 187 170 170",
+  brows: "171 131 170 170",
+  eyewear: "130 160 252 252",
+  nose: "202 276 120 120",
+  mouth: "140 290 220 220",
   hair: "20 10 472 472",
-  accessory: "90 250 332 332",
+  accessory: "70 250 392 232",
+};
+const TILE_LAYERS: Record<string, ("hairBack" | "ears" | "face" | "hairFront" | "eyes" | "brows" | "eyewear" | "arms" | "nose" | "mouth" | "accessory")[]> = {
+  skin: ["ears", "face"],
+  hair: ["hairBack", "ears", "face", "hairFront"],
+  eyes: ["eyes"],
+  brows: ["brows"],
+  eyewear: ["eyewear", "arms"],
+  nose: ["nose"],
+  mouth: ["mouth"],
+  accessory: ["accessory"],
 };
 
 export const cropOf = (f: Family, key: string) => (f === "human" ? HUMAN_CROPS[key] : undefined);
@@ -81,7 +94,11 @@ export function partSvg(f: Family, s: AvatarState, viewBox = "0 0 512 512"): str
 }
 
 export function tileSvg(f: Family, key: string, value: string, s: AvatarState): string {
-  return partSvg(f, { ...s, [f]: { ...s[f], [key]: value } }, cropOf(f, key));
+  const next = { ...s, [f]: { ...s[f], [key]: value } };
+  const layers = f === "human" ? TILE_LAYERS[key] : undefined;
+  if (!layers) return partSvg(f, next, cropOf(f, key));
+  const l = humanLayers(next.human);
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${cropOf(f, key)}">${DEFS}${layers.map((k) => l[k]).join("")}</svg>`;
 }
 
 export const previewSvg = (f: Family, s: AvatarState) => svgOf(f, s, "transparent");
