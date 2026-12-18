@@ -37,6 +37,20 @@ describe("mcp", () => {
     expect(Object.keys(props)).toEqual(expect.arrayContaining(["skin", "eyes", "brows", "eyewear", "nose", "mouth", "hair", "hairFill", "accessory", "fill", "top", "side", "extra", "accent"]));
   });
 
+  it("varies what it fills in, and repeats with a seed", () => {
+    const make = (family: string, seed?: string) => body(call("create_avatar", { family, options: family === "human" ? { hair: "afroBig" } : {}, seed })).options;
+    const faces = Array.from({ length: 8 }, () => make("human"));
+    expect(new Set(faces.map((o) => o.nose)).size).toBeGreaterThan(2);
+    expect(new Set(faces.map((o) => o.ears)).size).toBeGreaterThan(2);
+    expect(faces.every((o) => o.hair === "afroBig" && o.eyes !== "none" && o.mouth !== "none")).toBe(true);
+    for (const f of ["ai", "tool"]) {
+      const a = Array.from({ length: 8 }, () => make(f));
+      expect(a.every((o) => o.eyes !== "none" && o.mouth !== "none")).toBe(true);
+      expect(new Set(a.map((o) => o.eyes + o.mouth)).size).toBeGreaterThan(2);
+    }
+    expect(make("human", "s1")).toEqual(make("human", "s1"));
+  });
+
   it("accepts any #rrggbb for colour categories only", () => {
     const ok = body(call("create_avatar", { family: "ai", options: { fill: "#123abc", accent: "#fedcba" } }));
     expect([ok.options.fill, ok.options.accent]).toEqual(["#123abc", "#fedcba"]);

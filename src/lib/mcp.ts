@@ -1,4 +1,4 @@
-import { ART_VERSION, type AvatarState, type Family, BGS, PNG_SIZES, decode, defaultState, encode, isHex, schema, shuffle, svgOf, takesColor } from "./avatar";
+import { ART_VERSION, type AvatarState, type Family, BGS, PNG_SIZES, decode, encode, isHex, schema, shuffle, svgOf, takesColor } from "./avatar";
 
 type Json = Record<string, unknown>;
 type Rpc = { jsonrpc?: string; id?: string | number | null; method?: string; params?: Json };
@@ -49,12 +49,13 @@ export const TOOLS = [
     title: "Create an avatar",
     annotations: READ_ONLY,
     description:
-      "Build an avatar. Pass only the options you want; the rest use defaults. Returns a share code, an editor link and the SVG. Use list_parts to see valid values.",
+      "Build an avatar. Pass only the options you want; every other category is picked at random (a face always gets eyes, nose and mouth, an AI or tool avatar always gets eyes and mouth), so repeated calls give different avatars. Pass `seed` to repeat one, or \"none\" to leave a category empty. Returns a share code, an editor link and the SVG. Use list_parts to see valid values.",
     inputSchema: {
       type: "object",
       properties: {
         family: familyProp,
         options: { type: "object", properties: optionProps, additionalProperties: false, description: "category -> option value; a value must belong to that family's list (list_parts shows it)" },
+        seed: { type: "string", description: "fills the categories you leave out; the same seed and options give the same avatar. Default: a new random one each call" },
         background: { type: "string", enum: BGS, description: "background colour, default transparent" },
         size: { type: "integer", enum: PNG_SIZES, description: "SVG width and height in pixels, default 512" },
       },
@@ -76,13 +77,6 @@ export const TOOLS = [
     inputSchema: { type: "object", properties: { code: { type: "string" } }, required: ["code"] },
   },
 ];
-
-// The editor starts blank, but an agent that names only a hair should still get a face, so fill the basics first.
-const STARTER: Record<Family, Record<string, string>> = {
-  human: { ears: "classic", eyes: "drop", brows: "arched", nose: "tall", mouth: "slant" },
-  ai: { eyes: "dot", mouth: "smile" },
-  tool: { eyes: "dot", mouth: "smile" },
-};
 
 class ToolError extends Error {}
 
@@ -111,8 +105,8 @@ function run(name: string, args: Json, origin: string): unknown {
   }
   if (name === "create_avatar") {
     const f = family(args);
-    const state = defaultState();
-    Object.assign(state[f], STARTER[f]);
+    const seed = typeof args.seed === "string" && args.seed ? args.seed : Math.random().toString(36).slice(2, 9);
+    const state = shuffle(`${seed}-${f}`);
     const given = (args.options ?? {}) as Record<string, unknown>;
     for (const [k, v] of Object.entries(given)) {
       if (!schema[f][k]) throw new ToolError(`unknown category "${k}" for ${f}; use one of ${Object.keys(schema[f]).join(", ")}`);
@@ -121,7 +115,7 @@ function run(name: string, args: Json, origin: string): unknown {
     }
     const bg = args.background === undefined ? "transparent" : String(args.background);
     if (!BGS.includes(bg)) throw new ToolError(`background must be one of ${BGS.join(", ")}`);
-    return result(f, state, bg, origin, sizeOf(args));
+    return { seed, ...result(f, state, bg, origin, sizeOf(args)) };
   }
   if (name === "random_avatar") {
     const f = family(args);
