@@ -6,6 +6,7 @@ export type AvatarState = Record<Family, Record<string, string>>;
 
 export const schema = SCHEMA as Record<Family, Record<string, string[]>>;
 export { BGS };
+export { HAIR_TAGS, type HairTag } from "./human";
 
 export const defaultState = (): AvatarState => structuredClone(DEFAULTS);
 
@@ -15,9 +16,6 @@ export function shuffle(seed: string): AvatarState {
   for (const f of Object.keys(schema) as Family[]) {
     for (const k of Object.keys(schema[f])) state[f][k] = pick(r, schema[f][k]);
   }
-  const h = state.human;
-  if (h.eyewear === "sunglasses") h.brows = "none";
-  if (h.facialHair === "moustache") h.mouth = "tiny";
   // keep the trio vibrant: AI and tool never share a colour
   if (state.ai.color === state.tool.color) {
     state.tool.color = VIBRANT[(VIBRANT.indexOf(state.tool.color) + 3) % VIBRANT.length];
@@ -66,14 +64,14 @@ export function downloadPng(mode: Mode, svg: string) {
 
 // shortcut: only human tiles are cropped; AI and tool tiles show the whole avatar. Crop them when tiles get hard to read.
 const HUMAN_CROPS: Record<string, string> = {
-  hair: "80 10 352 330",
-  eyes: "150 215 212 100",
-  brows: "150 185 212 100",
-  eyewear: "130 215 252 100",
-  nose: "200 225 112 140",
-  mouth: "170 350 172 80",
-  facialHair: "110 300 292 180",
-  accessory: "100 280 312 100",
+  skin: "60 92 392 392",
+  eyes: "136 156 240 240",
+  brows: "136 140 240 240",
+  eyewear: "126 152 260 260",
+  nose: "176 236 172 172",
+  mouth: "130 290 252 252",
+  hair: "20 10 472 472",
+  accessory: "90 250 332 332",
 };
 
 export const cropOf = (f: Family, key: string) => (f === "human" ? HUMAN_CROPS[key] : undefined);

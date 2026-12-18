@@ -1,24 +1,23 @@
 // @ts-nocheck
 // shortcut: parts ported verbatim from Muse's index.html and left untyped, type them when the parts change.
-export const INK='#16121f';
+import { DEFAULT_HUMAN, INK as HUMAN_INK, SCHEMA_HUMAN, humanSVG } from './human';
+export { humanSVG };
+export const INK=HUMAN_INK;
 export const VIBRANT=['#1e8cff','#ff7a00','#12c95c','#6a2bff','#00c8e0','#ff2e7e','#ffc400','#ff3b1f'];
 export const SCHEMA={
-human:{hair:['curly','spiky','bob','braids','bun','wavy','buzz','turban','bald'],
-eyes:['dot','closed','wink'],brows:['arched','bold','raised','none'],
-nose:['long','seven','diagonal'],mouth:['tiny','flat','open'],
-eyewear:['none','glasses','sunglasses'],facialHair:['none','beard','moustache'],
-accessory:['none','earring','freckles','both']},
+human:SCHEMA_HUMAN,
 ai:{shape:['square','arch','blob','hexagon','pill','triangle','circle','diamond'],
 color:VIBRANT,eyes:['dot','closed','wink'],
 accessory:['star','leaf','gear','bolt','heart','crown','moon','chat','none']},
 tool:{object:['chat','bell','checklist','book','box','star','calendar','envelope','search','clock','bag','pin','calculator'],
 color:VIBRANT,eyes:['dot','closed','wink']}};
-export const DEFAULTS={human:{hair:'spiky',eyes:'dot',brows:'arched',nose:'long',mouth:'tiny',eyewear:'glasses',facialHair:'beard',accessory:'none'},
+export const DEFAULTS={human:DEFAULT_HUMAN,
 ai:{shape:'arch',color:'#6a2bff',eyes:'dot',accessory:'bolt'},
 tool:{object:'bell',color:'#12c95c',eyes:'dot'}};
 export const BGS=['transparent','#ffffff','#ffe3ec','#fff3d6','#e2f7e9','#e6e0ff','#3a1fc4','#14102e'];
 export const DEFS=`<defs>
 <pattern id="ht" width="7.5" height="7.5" patternUnits="userSpaceOnUse" patternTransform="rotate(24)"><rect width="7.5" height="7.5" fill="#fff"/><circle cx="2.2" cy="2.2" r="2.3" fill="${INK}"/></pattern>
+<pattern id="hs" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(24)"><rect width="5" height="5" fill="#fff"/><circle cx="1.5" cy="1.5" r="1.15" fill="${INK}"/></pattern>
 <pattern id="htl" width="11" height="11" patternUnits="userSpaceOnUse" patternTransform="rotate(24)"><rect width="11" height="11" fill="#fff"/><circle cx="2.6" cy="2.6" r="1.7" fill="${INK}"/></pattern>
 </defs>`;
 export function hash(s){let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
@@ -29,53 +28,6 @@ function eyes(kind,cx,cy,gap,r){const x1=cx-gap,x2=cx+gap;
 if(kind==='closed')return `<path d="M${x1-r*1.7} ${cy-4} Q${x1} ${cy+r*1.5} ${x1+r*1.7} ${cy-4} M${x2-r*1.7} ${cy-4} Q${x2} ${cy+r*1.5} ${x2+r*1.7} ${cy-4}" fill="none" stroke="${INK}" stroke-width="${Math.max(6,r*.62)}" stroke-linecap="round"/>`;
 if(kind==='wink')return `<circle cx="${x1}" cy="${cy}" r="${r}" fill="${INK}"/><path d="M${x2-r*1.7} ${cy-2} Q${x2} ${cy+r*1.3} ${x2+r*1.7} ${cy-2}" fill="none" stroke="${INK}" stroke-width="${Math.max(6,r*.62)}" stroke-linecap="round"/>`;
 return `<circle cx="${x1}" cy="${cy}" r="${r}" fill="${INK}"/><circle cx="${x2}" cy="${cy}" r="${r}" fill="${INK}"/>`}
-/* ---- human: halftone black & white, big ears, long diagonal nose, tiny mouth ---- */
-function hairBack(s){
-if(s.hair==='bob')return `<path d="M104 396 C86 190 140 80 256 80 C372 80 426 190 408 396 L340 364 C372 272 366 182 330 142 L182 142 C146 182 140 272 172 364Z" fill="${INK}"/>`;
-return ''
-return ''}
-function hairTop(s){const cap=`M140 216 C148 112 364 112 372 216 Q256 162 140 216Z`,H={
-curly:(()=>{let g='';const cs=[[140,184,48],[168,130,56],[224,100,60],[288,98,60],[344,128,56],[374,184,48],[196,148,52],[316,148,52],[256,128,56]];
-for(const[x,y,r]of cs)g+=`<circle cx="${x}" cy="${y}" r="${r}" fill="url(#ht)" stroke="${INK}" stroke-width="7"/>`;
-for(const[x,y]of[[196,128],[262,104],[326,132],[160,182],[352,182]])g+=`<path d="M${x-16} ${y} a16 13 0 1 1 16 13 a9 7 0 1 0 -9 -7" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>`;
-return g})(),
-spiky:`<path d="M116 266 L112 158 L150 196 L166 112 L210 164 L238 96 L270 156 L308 102 L328 168 L376 124 L388 176 L400 148 L396 266 L340 202 Q256 160 172 204Z" fill="${INK}"/>
-<path d="M176 168 L206 128 M300 140 L330 112 M232 150 L252 116" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".55"/>`,
-bob:`<path d="M134 226 C142 104 370 104 378 226 Q322 178 256 186 Q190 178 134 226Z" fill="${INK}"/><path d="M196 150 Q210 182 204 204 M256 140 V182 M316 150 Q302 182 308 204" fill="none" stroke="#fff" stroke-width="5" opacity=".5" stroke-linecap="round"/>`,
-braids:(()=>{let g=`<path d="M132 232 C138 88 374 88 380 232 Q256 166 132 228Z" fill="${INK}"/><path d="M256 100 V170" stroke="#fff" stroke-width="5" opacity=".6"/>`;
-for(const x of[122,390])for(let i=0;i<4;i++)g+=`<ellipse cx="${x+(i%2?9:-9)}" cy="${248+i*50}" rx="25" ry="31" fill="url(#ht)" stroke="${INK}" stroke-width="6"/>`;
-return g})(),
-bun:`<circle cx="262" cy="76" r="64" fill="url(#htl)" stroke="${INK}" stroke-width="7"/>
-<path d="M226 74 a34 26 0 1 1 40 24 a20 15 0 1 0 -22 -14" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>
-<path d="M138 224 C146 122 366 122 374 224 Q330 176 288 190 Q256 168 220 190 Q176 178 138 224Z" fill="url(#htl)" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>`,
-wavy:`<path d="M136 238 C128 120 200 84 256 84 C330 84 388 132 376 238 Q344 188 312 214 Q282 182 250 210 Q216 182 186 214 Q156 192 136 238Z" fill="url(#htl)" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/>
-<path d="M176 150 Q216 122 258 146 M286 128 Q326 142 344 178" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>`,
-buzz:`<path d="M142 222 C152 116 360 116 370 222 Q256 166 142 222Z" fill="url(#ht)" stroke="${INK}" stroke-width="6"/>`,
-turban:`<path d="M136 222 C142 96 370 96 376 222 Q256 166 136 222Z" fill="url(#htl)" stroke="${INK}" stroke-width="7"/>
-<path d="M164 176 Q256 124 348 176 M196 128 Q256 100 316 128 M256 96 Q236 140 244 176" fill="none" stroke="${INK}" stroke-width="6" stroke-linecap="round"/>
-<circle cx="256" cy="150" r="13" fill="#fff" stroke="${INK}" stroke-width="6"/>`,
-bald:`<path d="M196 138 Q232 116 276 124 M222 118 Q252 104 284 110" fill="none" stroke="${INK}" stroke-width="6" stroke-linecap="round"/>`};
-return H[s.hair]}
-export function humanSVG(s){const covered=['bob','braids'].includes(s.hair);
-const ears=covered?'':`<g fill="#fff" stroke="${INK}" stroke-width="7"><ellipse cx="120" cy="302" rx="33" ry="44"/><ellipse cx="392" cy="302" rx="33" ry="44"/></g>
-<path d="M112 284 Q132 300 114 324 M400 284 Q380 300 398 324" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>`;
-const face=`<path d="M256 112 C350 112 392 188 390 284 C388 372 332 438 254 438 C176 438 124 374 122 286 C120 190 162 112 256 112Z" fill="#fff" stroke="${INK}" stroke-width="7"/>`;
-const beard=s.facialHair==='beard'?`<path d="M128 288 C134 406 192 462 256 462 C322 462 378 406 384 288 C354 352 314 392 256 392 C198 392 156 352 128 288Z" fill="url(#ht)" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>`:'';
-const moustache=s.facialHair==='moustache'?`<path d="M206 362 Q232 344 256 358 Q280 344 306 362 Q284 382 256 372 Q228 382 206 362Z" fill="url(#ht)" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>`:'';
-const browW=s.brows==='bold'?11:8,browY=s.brows==='raised'?216:230;
-const brows=(s.brows==='none'||s.eyewear==='sunglasses')?'':`<path d="M176 ${browY+6} Q204 ${browY-14} 234 ${browY+2} M280 ${browY} Q308 ${browY-16} 338 ${browY+4}" fill="none" stroke="${INK}" stroke-width="${browW}" stroke-linecap="round"/>`;
-const nose=s.nose==='seven'?`<path d="M238 246 H288 L242 344 H278" fill="none" stroke="${INK}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>`
-:s.nose==='diagonal'?`<path d="M276 252 L240 336 L272 336" fill="none" stroke="${INK}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>`
-:`<path d="M284 238 L238 344 L276 344" fill="none" stroke="${INK}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>`;
-const mouthBack=s.facialHair==='beard'?`<ellipse cx="222" cy="394" rx="34" ry="20" fill="#fff"/>`:'';
-const mouth=s.mouth==='flat'?`<path d="M206 396 H238" stroke="${INK}" stroke-width="7" stroke-linecap="round"/>`
-:s.mouth==='open'?`<ellipse cx="222" cy="396" rx="11" ry="14" fill="${INK}"/>`
-:`<path d="M204 390 Q221 402 240 392" fill="none" stroke="${INK}" stroke-width="7" stroke-linecap="round"/>`;
-const glasses=s.eyewear==='glasses'?`<g fill="none" stroke="${INK}" stroke-width="7"><circle cx="206" cy="264" r="47"/><circle cx="306" cy="264" r="47"/><path d="M253 254 Q256 246 259 254 M159 252 L134 242 M353 252 L378 242"/></g>`
-:s.eyewear==='sunglasses'?`<g fill="${INK}"><path d="M156 238 H252 L244 300 Q202 316 166 298Z"/><path d="M260 238 H356 L346 298 Q310 316 268 300Z"/><rect x="248" y="248" width="16" height="9"/></g>`:'';
-const freckles=(s.accessory==='freckles'||s.accessory==='both')?`<g fill="${INK}"><circle cx="182" cy="312" r="3.4"/><circle cx="200" cy="322" r="3.4"/><circle cx="314" cy="322" r="3.4"/><circle cx="332" cy="312" r="3.4"/></g>`:'';
-const earring=(!covered&&(s.accessory==='earring'||s.accessory==='both'))?`<circle cx="124" cy="348" r="12" fill="none" stroke="${INK}" stroke-width="6"/>`:'';
-return `${hairBack(s)}${ears}${face}${beard}${hairTop(s)}${brows}${s.eyewear==='sunglasses'?'':eyes(s.eyes,256,262,50,10)}${nose}${moustache}${mouthBack}${mouth}${glasses}${freckles}${earring}`}
 /* ---- AI: vibrant shape, big dot eyes, slash nose, no mouth, sticker on the corner ---- */
 function shapePath(shape,color){const a=`fill="${color}" stroke="${INK}" stroke-width="11" stroke-linejoin="round"`,S={
 square:`<rect x="94" y="120" width="324" height="318" rx="54" ${a}/>`,

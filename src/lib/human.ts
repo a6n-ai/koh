@@ -1,0 +1,389 @@
+// Human face parts. Every feature draws inside its own zone so none can overlap another:
+//   hair front  y <= 204      brows   y 204-228     eyes + eyewear  y 239-309
+//   nose        y 316-356     mouth   y 366-410     facial hair     y >= 360
+// Nothing here is traced from another product; the shapes are original.
+export const INK = "#16121f";
+
+export type HairTag = "short" | "long" | "covered";
+export type HairFill = "outline" | "halftone" | "solid";
+type Human = Record<string, string>;
+
+const EYE = { cx: 256, cy: 272, gap: 50 };
+const stroke = (w = 7) => `fill="none" stroke="${INK}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"`;
+const at = (x: number, y: number, inner: string) => `<g transform="translate(${x} ${y})">${inner}</g>`;
+
+// ---------------------------------------------------------------- eyes
+const E1 = EYE.cx - EYE.gap;
+const E2 = EYE.cx + EYE.gap;
+const eyePair = (fn: (x: number, side: number) => string) => fn(E1, -1) + fn(E2, 1);
+const dotEye = (r: number) => eyePair((x) => `<circle cx="${x}" cy="${EYE.cy}" r="${r}" fill="${INK}"/>`);
+const arc = (x: number, up: boolean, w = 17, h = 11) =>
+  `<path d="M${x - w} ${EYE.cy + (up ? 5 : -5)} Q${x} ${EYE.cy + (up ? -h : h)} ${x + w} ${EYE.cy + (up ? 5 : -5)}" ${stroke(6)}/>`;
+
+// s is -1 for the left eye and 1 for the right one; the outer side is x + s.
+const lidPath = (x: number, s: number, tail: number, w: number) =>
+  `<path d="M${x - s * 16} ${EYE.cy - 3} Q${x} ${EYE.cy - 13} ${x + s * (16 + tail)} ${EYE.cy - 3 - tail * 0.4}" ${stroke(w)}/>`;
+const pupil = (x: number, s: number, r: number) => `<circle cx="${x - s}" cy="${EYE.cy + 3}" r="${r}" fill="${INK}"/>`;
+
+export const EYES: Record<string, () => string> = {
+  lid: () => eyePair((x, s) => lidPath(x, s, 0, 6.5) + pupil(x, s, 6.5)),
+  lidTail: () => eyePair((x, s) => lidPath(x, s, 4, 6) + pupil(x, s, 6)),
+  lidBold: () => eyePair((x, s) => lidPath(x, s, 0, 9) + pupil(x, s, 8)),
+  lidDown: () => eyePair((x, s) => `<path d="M${x - s * 16} ${EYE.cy - 8} Q${x} ${EYE.cy - 8} ${x + s * 16} ${EYE.cy + 2}" ${stroke(6.5)}/>${pupil(x, s, 6)}`),
+  lidUp: () => eyePair((x, s) => `<path d="M${x - s * 16} ${EYE.cy} Q${x} ${EYE.cy - 10} ${x + s * 16} ${EYE.cy - 10}" ${stroke(6.5)}/>${pupil(x, s, 6)}`),
+  dot: () => dotEye(10),
+  big: () => dotEye(14),
+  small: () => dotEye(6),
+  oval: () => eyePair((x) => `<ellipse cx="${x}" cy="${EYE.cy}" rx="7" ry="13" fill="${INK}"/>`),
+  closed: () => eyePair((x) => arc(x, false)),
+  happy: () => eyePair((x) => arc(x, true)),
+  wink: () => `<circle cx="${E1}" cy="${EYE.cy}" r="10" fill="${INK}"/>${arc(E2, false)}`,
+  ring: () => eyePair((x) => `<circle cx="${x}" cy="${EYE.cy}" r="14" fill="#fff" stroke="${INK}" stroke-width="6"/><circle cx="${x + 2}" cy="${EYE.cy + 1}" r="6" fill="${INK}"/>`),
+  sleepy: () => eyePair((x) => `<path d="M${x - 16} ${EYE.cy - 3} H${x + 16}" ${stroke(6)}/><path d="M${x - 10} ${EYE.cy + 6} H${x + 10}" ${stroke(4)}/>`),
+  lashes: () => eyePair((x, s) => `${arc(x, false, 15, 9)}<path d="M${x + s * 15} ${EYE.cy - 5} l${s * 5} -6 M${x + s * 9} ${EYE.cy - 1} l${s * 11} -3" ${stroke(4.5)}/>`),
+  almond: () => eyePair((x) => `<path d="M${x - 17} ${EYE.cy} Q${x} ${EYE.cy - 16} ${x + 17} ${EYE.cy} Q${x} ${EYE.cy + 14} ${x - 17} ${EYE.cy}Z" fill="#fff" stroke="${INK}" stroke-width="6"/><circle cx="${x}" cy="${EYE.cy}" r="6" fill="${INK}"/>`),
+  slit: () => eyePair((x) => `<path d="M${x - 14} ${EYE.cy} Q${x} ${EYE.cy - 7} ${x + 14} ${EYE.cy}" ${stroke(7)}/>`),
+  arrows: () => eyePair((x) => `<path d="M${x - 9} ${EYE.cy + 9} L${x} ${EYE.cy - 7} L${x + 9} ${EYE.cy + 9} M${x} ${EYE.cy - 7} V${EYE.cy + 11}" ${stroke(5)}/>`),
+  chevrons: () => eyePair((x, s) => `<path d="M${x + s * 9} ${EYE.cy - 9} L${x - s * 9} ${EYE.cy} L${x + s * 9} ${EYE.cy + 9}" ${stroke(6)}/>`),
+};
+
+// ---------------------------------------------------------------- brows (band y 204-228)
+const browPair = (l: string, r: string, w: number) =>
+  `<path d="${l} ${r}" ${stroke(w)}/>`;
+export const BROWS: Record<string, () => string> = {
+  none: () => "",
+  arched: () => browPair("M176 224 Q204 204 234 220", "M278 220 Q308 204 336 224", 8),
+  bold: () => browPair("M176 222 Q204 207 234 220", "M278 220 Q308 207 336 222", 12),
+  straight: () => browPair("M176 218 H234", "M278 218 H336", 8),
+  thin: () => browPair("M176 222 Q206 210 234 218", "M278 218 Q306 210 336 222", 5),
+  angry: () => browPair("M180 212 L234 226", "M332 212 L278 226", 9),
+  worried: () => browPair("M180 226 L234 212", "M332 226 L278 212", 8),
+  short: () => browPair("M190 218 H228", "M284 218 H322", 9),
+  lifted: () => browPair("M176 222 Q204 208 234 220", "M280 214 Q308 200 336 214", 8),
+  tapered: () => browPair("M176 222 Q210 204 238 216", "M274 216 Q302 204 336 222", 7),
+};
+
+// ---------------------------------------------------------------- eyewear (lens y 239-309), arms separate
+const lens = (cx: number, r: number) => `<circle cx="${cx}" cy="${EYE.cy}" r="${r}"/>`;
+const arms = `<path d="M175 262 L136 250 M337 262 L376 250" ${stroke(6)}/>`;
+export const EYEWEAR: Record<string, () => string> = {
+  none: () => "",
+  round: () => `<g ${stroke(7)}>${lens(206, 33)}${lens(306, 33)}<path d="M239 262 Q256 252 273 262"/></g>`,
+  square: () => `<g ${stroke(7)}><rect x="172" y="242" width="68" height="60" rx="14"/><rect x="272" y="242" width="68" height="60" rx="14"/><path d="M240 258 H272"/></g>`,
+  cat: () => `<g ${stroke(7)}><path d="M172 256 Q176 244 200 244 H236 Q242 280 226 298 H200 Q176 296 172 256Z"/><path d="M340 256 Q336 244 312 244 H276 Q270 280 286 298 H312 Q336 296 340 256Z"/><path d="M240 258 Q256 250 272 258"/></g>`,
+  sunglasses: () => `<g fill="${INK}"><path d="M172 244 H240 L234 292 Q206 310 178 292Z"/><path d="M340 244 H272 L278 292 Q306 310 334 292Z"/><rect x="238" y="250" width="36" height="9"/></g>`,
+  shades: () => `<g fill="${INK}"><rect x="170" y="246" width="72" height="44" rx="10"/><rect x="270" y="246" width="72" height="44" rx="10"/><rect x="240" y="252" width="32" height="8"/></g>`,
+  visor: () => `<g fill="${INK}"><path d="M168 250 Q256 236 344 250 L338 290 Q256 280 174 290Z"/></g>`,
+};
+
+// ---------------------------------------------------------------- nose (zone y 316-356, x 240-286), local origin (262,336)
+const noseStroke = (d: string) => at(262, 336, `<path d="${d}" ${stroke(7)}/>`);
+const noseDots = (pts: number[][], r: number) => at(262, 336, pts.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${INK}"/>`).join(""));
+export const NOSES: Record<string, () => string> = {
+  none: () => "",
+  long: () => noseStroke("M8 -18 L-8 14 H10"),
+  seven: () => noseStroke("M-14 -16 H8 L-6 16 H10"),
+  diagonal: () => noseStroke("M10 -14 L-8 14 H8"),
+  bracketL: () => noseStroke("M6 -18 C-8 -8 -8 6 4 16"),
+  bracketR: () => noseStroke("M-4 -18 C10 -8 10 6 -2 16"),
+  corner: () => noseStroke("M0 -14 V10 H14"),
+  tick: () => noseStroke("M0 -8 Q-4 4 4 12"),
+  curl: () => noseStroke("M4 -16 C-10 -4 -6 10 6 8"),
+  wave: () => noseStroke("M-4 -16 C8 -8 -8 4 2 16"),
+  dot: () => noseDots([[0, 6]], 4.5),
+  button: () => noseDots([[0, 4]], 8),
+  nostrils: () => noseDots([[-8, 8], [8, 8]], 3.5),
+  caret: () => noseStroke("M-9 8 L0 -8 L9 8"),
+  cup: () => noseStroke("M-10 0 Q0 16 10 0"),
+  line: () => noseStroke("M0 -18 V14"),
+  lineFoot: () => noseStroke("M4 -18 V10 Q0 16 -8 14"),
+  hook: () => noseStroke("M-2 -16 V8 Q2 16 10 12"),
+  triangle: () => noseStroke("M0 -14 L-11 12 H11Z"),
+  arcs: () => noseStroke("M-12 6 Q-12 16 0 12 Q12 16 12 6"),
+  sprout: () => noseStroke("M0 14 V-6 Q-2 -14 6 -16"),
+  swoosh: () => noseStroke("M-6 -14 Q10 -2 -2 6 Q-6 10 4 14"),
+  step: () => noseStroke("M-4 -18 V12 H16"),
+  angle: () => noseStroke("M10 -16 L-6 8 L4 13"),
+  comma: () => noseStroke("M2 -4 Q8 4 -2 12"),
+};
+
+// ---------------------------------------------------------------- mouth + facial hair (local origin (250,388))
+const M = (inner: string) => at(250, 388, inner);
+const ms = (d: string, w = 7) => M(`<path d="${d}" ${stroke(w)}/>`);
+const inkShape = (d: string) => M(`<path d="${d}" fill="${INK}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>`);
+const hairShape = (d: string, w = 5) => `<path d="${d}" fill="url(#ht)" stroke="${INK}" stroke-width="${w}" stroke-linejoin="round"/>`;
+const smallMouth = `<path d="M-16 14 Q1 24 18 14" ${stroke(6)}/>`;
+const stubble = () => {
+  let r = 7;
+  const rnd = () => ((r = (r * 16807) % 2147483647) / 2147483647);
+  let g = "";
+  for (let i = 0; i < 400 && g.length < 4200; i++) {
+    const x = 140 + rnd() * 232, y = 372 + rnd() * 76;
+    const inFace = ((x - 256) / 120) ** 2 + ((y - 312) / 138) ** 2 < 0.9;
+    const nearMouth = Math.abs(x - 250) < 40 && y < 410;
+    if (inFace && !nearMouth) g += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.6" fill="${INK}"/>`;
+  }
+  return g;
+};
+
+export const MOUTH_BIG = new Set(["beard", "beardLong", "goatee", "stubble", "soulPatch"]);
+
+export const MOUTHS: Record<string, () => string> = {
+  none: () => "",
+  slant: () => ms("M-18 4 L18 -3", 7),
+  tiny: () => ms("M-16 -2 Q1 10 20 0", 7),
+  smile: () => ms("M-22 -2 Q0 14 22 -2"),
+  grin: () => ms("M-12 0 Q0 8 12 0"),
+  flat: () => ms("M-18 0 H18"),
+  smirk: () => ms("M-16 4 Q0 6 16 -6"),
+  smirkR: () => ms("M-16 -6 Q0 6 16 4"),
+  frown: () => ms("M-18 6 Q0 -8 18 6"),
+  wavy: () => ms("M-22 0 Q-11 -9 0 0 T22 0", 6),
+  cat: () => ms("M-20 -2 Q-10 10 0 0 Q10 10 20 -2", 6),
+  dash: () => ms("M-8 0 H8", 10),
+  dot: () => M(`<circle r="5" fill="${INK}"/>`),
+  o: () => M(`<ellipse rx="9" ry="12" fill="${INK}"/>`),
+  open: () => M(`<ellipse rx="12" ry="14" fill="${INK}"/>`),
+  openSmile: () => inkShape("M-22 -6 H22 Q20 16 0 16 Q-20 16 -22 -6Z"),
+  laugh: () => inkShape("M-24 -8 H24 Q22 20 0 20 Q-22 20 -24 -8Z") + M(`<rect x="-18" y="-6" width="36" height="8" rx="3" fill="#fff"/>`),
+  lips: () => inkShape("M-20 0 Q-9 -10 0 -4 Q9 -10 20 0 Q9 12 -20 0Z"),
+  pout: () => inkShape("M0 9 Q-14 1 -10 -8 Q-4 -10 0 -4 Q4 -10 10 -8 Q14 1 0 9Z"),
+  tongue: () => ms("M-22 -4 Q0 14 22 -4") + M(`<path d="M-4 8 Q4 24 14 10" fill="#fff" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>`),
+  teeth: () => M(`<rect x="-20" y="-9" width="40" height="18" rx="7" fill="#fff" stroke="${INK}" stroke-width="6"/><path d="M-7 -9 V9 M7 -9 V9" ${stroke(4)}/>`),
+  grimace: () => M(`<rect x="-22" y="-8" width="44" height="16" rx="5" fill="#fff" stroke="${INK}" stroke-width="6"/><path d="M-22 0 H22 M-8 -8 V8 M8 -8 V8" ${stroke(4)}/>`),
+  whistle: () => M(`<circle r="8" fill="#fff" stroke="${INK}" stroke-width="6"/>`),
+  kiss: () => M(`<path d="M-14 0 Q0 -12 14 0 Q0 12 -14 0Z" fill="${INK}"/>`),
+  halfline: () => ms("M-14 -2 H14 M-8 8 H8", 6),
+  moustache: () => `<g>${at(250, 388, hairShape("M-36 0 Q-18 -18 0 -6 Q18 -18 36 0 Q20 12 0 4 Q-20 12 -36 0Z"))}${M(smallMouth)}</g>`,
+  handlebar: () => `<g>${at(250, 388, hairShape("M-44 -10 Q-40 2 -26 2 Q-10 -12 0 -4 Q10 -12 26 2 Q40 2 44 -10 Q36 10 22 10 Q8 4 0 8 Q-8 4 -22 10 Q-36 10 -44 -10Z"))}${M(smallMouth)}</g>`,
+  soulPatch: () => `${M(`<path d="M-16 -2 Q1 10 20 0" ${stroke(7)}/>`)}${at(250, 388, hairShape("M-9 16 Q0 12 9 16 Q8 28 0 30 Q-8 28 -9 16Z"))}`,
+  goatee: () => `${at(250, 388, hairShape("M-34 -2 Q-18 -14 0 -4 Q18 -14 34 -2 Q30 40 0 46 Q-30 40 -34 -2Z", 5))}${M(`<ellipse cy="10" rx="16" ry="8" fill="#fff"/>${smallMouth}`)}`,
+  stubble: () => `<g>${stubble()}</g>${M(`<path d="M-16 -2 Q1 10 20 0" ${stroke(7)}/>`)}`,
+  beard: () =>
+    `<path d="M128 292 C134 406 192 462 256 462 C322 462 378 406 384 292 C354 352 314 392 256 392 C198 392 156 352 128 292Z" fill="url(#ht)" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/><ellipse cx="248" cy="404" rx="34" ry="20" fill="#fff"/>${at(250, 392, smallMouth)}`,
+  beardLong: () =>
+    `<path d="M126 292 C124 420 176 490 256 498 C336 490 388 420 386 292 C354 352 314 392 256 392 C198 392 158 352 126 292Z" fill="url(#ht)" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/><path d="M200 420 V470 M256 424 V488 M312 420 V470" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round"/><ellipse cx="248" cy="404" rx="34" ry="20" fill="#fff"/>${at(250, 392, smallMouth)}`,
+};
+
+// ---------------------------------------------------------------- accessories
+export const ACCESSORIES: Record<string, (covered: boolean) => string> = {
+  none: () => "",
+  earring: (c) => (c ? "" : `<circle cx="418" cy="380" r="9" ${stroke(5.5)}/>`),
+  freckles: () => `<g fill="${INK}"><circle cx="182" cy="322" r="3.4"/><circle cx="200" cy="332" r="3.4"/><circle cx="314" cy="332" r="3.4"/><circle cx="332" cy="322" r="3.4"/></g>`,
+  both: (c) => ACCESSORIES.freckles(c) + ACCESSORIES.earring(c),
+  blush: () => `<g stroke="${INK}" stroke-width="4" stroke-linecap="round"><path d="M176 326 l8 -8 M188 330 l8 -8 M200 334 l8 -8 M304 334 l8 -8 M316 330 l8 -8 M328 326 l8 -8"/></g>`,
+  mole: () => `<circle cx="318" cy="342" r="5" fill="${INK}"/>`,
+  plaster: () => `<g transform="rotate(-28 320 330)"><rect x="296" y="320" width="48" height="20" rx="8" fill="#fff" stroke="${INK}" stroke-width="5"/><path d="M314 322 V338 M326 322 V338" ${stroke(3)}/></g>`,
+  scar: () => `<path d="M184 318 l22 18 M190 332 l8 -8 M200 340 l8 -8" ${stroke(4.5)}/>`,
+};
+
+// ---------------------------------------------------------------- hair
+const fillOf = (f: HairFill) => (f === "solid" ? INK : f === "halftone" ? "url(#ht)" : "#fff");
+type HairCtx = { A: string; D: string; f: HairFill };
+const detail = (c: HairCtx, d: string, w = 5) =>
+  `<path d="${d}" fill="none" stroke="${c.D}" stroke-width="${w}" stroke-linecap="round" ${c.f === "solid" ? 'opacity=".6"' : ""}/>`;
+const shape = (c: HairCtx, d: string) => `<path d="${d}" ${c.A}/>`;
+// A dome over the head: peak y, centre hairline y.
+const cap = (peak: number, hl: number, x0 = 132, x1 = 380) => {
+  const t = 212 - (212 - peak) / 0.75;
+  return `M${x0} 208 C${x0} ${t} ${x1} ${t} ${x1} 208 Q256 ${hl} ${x0} 208Z`;
+};
+const circ = (c: HairCtx, list: number[][]) => list.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" ${c.A}/>`).join("");
+const tail = (c: HairCtx, x: number, y0: number, n: number) =>
+  Array.from({ length: n }, (_, i) => `<ellipse cx="${x + (i % 2 ? 8 : -8)}" cy="${y0 + i * 44}" rx="24" ry="28" ${c.A}/>`).join("");
+
+type HairDef = { tag: HairTag; ears?: boolean; back?: (c: HairCtx) => string; front?: (c: HairCtx) => string };
+export const HAIR: Record<string, HairDef> = {
+  bald: { tag: "short" },
+  buzz: { tag: "short", front: (c) => shape(c, cap(106, 176)) },
+  crop: { tag: "short", front: (c) => shape(c, cap(98, 160)) + detail(c, "M186 140 L206 118 M300 128 L326 114 M240 126 L252 108") },
+  spiky: {
+    tag: "short",
+    front: (c) =>
+      shape(c, cap(110, 164)) +
+      shape(c, "M118 228 L112 158 L150 196 L166 112 L210 164 L238 96 L270 156 L308 102 L328 168 L376 124 L388 176 L400 148 L396 214 L356 194 Q256 154 172 194Z") +
+      detail(c, "M176 168 L206 128 M300 140 L330 112 M232 150 L252 116"),
+  },
+  quiff: {
+    tag: "short",
+    front: (c) =>
+      shape(c, "M134 208 C118 118 196 66 292 80 C372 92 396 150 380 208 Q340 178 300 172 C262 166 196 170 134 208Z") + detail(c, "M190 120 Q250 84 320 104 M170 156 Q230 110 300 126"),
+  },
+  sidePart: {
+    tag: "short",
+    front: (c) => shape(c, cap(98, 164)) + detail(c, "M196 118 Q214 148 216 178 M178 168 Q200 138 214 126"),
+  },
+  bowl: {
+    tag: "short",
+    front: (c) => shape(c, "M128 190 C124 88 388 88 384 190 Q358 198 332 190 Q304 198 276 190 Q248 198 220 190 Q192 198 164 190 Q146 196 128 190Z") + detail(c, "M170 130 Q256 100 342 130"),
+  },
+  pixie: {
+    tag: "short",
+    front: (c) =>
+      shape(c, "M126 206 C120 100 300 68 372 128 C398 158 390 190 384 204 Q330 150 250 176 Q190 196 126 206Z") + detail(c, "M190 128 Q250 100 320 112"),
+  },
+  curlyShort: {
+    tag: "short",
+    front: (c) => circ(c, [[150, 176, 34], [176, 136, 42], [224, 112, 46], [288, 112, 46], [336, 136, 42], [364, 176, 34], [204, 150, 38], [308, 150, 38], [256, 134, 40]]),
+  },
+  wavyShort: {
+    tag: "short",
+    front: (c) =>
+      shape(c, "M134 204 C126 100 200 74 256 74 C330 74 388 112 380 204 Q348 174 316 196 Q286 168 254 192 Q220 168 190 196 Q160 174 134 204Z") + detail(c, "M176 136 Q216 108 258 132 M286 112 Q326 126 344 160"),
+  },
+  flatTop: {
+    tag: "short",
+    front: (c) => shape(c, "M140 204 L146 98 H366 L372 204 Q256 168 140 204Z") + detail(c, "M170 120 H342"),
+  },
+  mohawk: {
+    tag: "short",
+    front: (c) => shape(c, "M222 196 L230 86 Q256 46 282 86 L290 196 Q256 178 222 196Z") + detail(c, "M246 90 V170 M266 90 V170"),
+  },
+  topknot: {
+    tag: "short",
+    front: (c) => `<circle cx="256" cy="66" r="46" ${c.A}/>` + shape(c, cap(104, 166)) + detail(c, "M232 62 a28 22 0 1 1 34 20"),
+  },
+  spaceBuns: {
+    tag: "short",
+    front: (c) => `<circle cx="168" cy="92" r="36" ${c.A}/><circle cx="344" cy="92" r="36" ${c.A}/>` + shape(c, cap(104, 166)),
+  },
+  afro: {
+    tag: "short",
+    back: (c) => circ(c, [[132, 224, 52], [118, 158, 54], [156, 100, 56], [230, 70, 58], [302, 70, 58], [356, 100, 56], [394, 158, 54], [380, 224, 52], [256, 96, 66]]),
+    front: (c) => shape(c, cap(100, 174)),
+  },
+  longStraight: {
+    tag: "long",
+    ears: true,
+    back: (c) => shape(c, "M114 330 C92 140 166 80 256 80 C346 80 420 140 398 330 L408 478 H104Z"),
+    front: (c) => shape(c, "M256 98 C176 100 128 160 126 220 Q170 170 256 146Z") + shape(c, "M256 98 C336 100 384 160 386 220 Q342 170 256 146Z"),
+  },
+  longWavy: {
+    tag: "long",
+    ears: true,
+    back: (c) => shape(c, "M116 300 C88 140 166 78 256 78 C346 78 424 140 396 300 C380 350 420 380 404 430 C390 470 410 486 392 500 H120 C102 486 122 470 108 430 C92 380 132 350 116 300Z") + detail(c, "M100 360 Q90 400 102 446 M412 360 Q422 400 410 446"),
+    front: (c) => shape(c, "M256 96 C170 98 124 164 126 226 Q176 170 256 150Z") + shape(c, "M256 96 C342 98 388 164 386 226 Q336 170 256 150Z"),
+  },
+  bob: {
+    tag: "long",
+    ears: true,
+    back: (c) => shape(c, "M106 400 C84 190 140 80 256 80 C372 80 428 190 406 400Z"),
+    front: (c) => shape(c, "M128 190 C124 88 388 88 384 190 Q358 198 332 190 Q304 198 276 190 Q248 198 220 190 Q192 198 164 190 Q146 196 128 190Z"),
+  },
+  bluntBob: {
+    tag: "long",
+    ears: true,
+    back: (c) => shape(c, "M92 412 L112 252 C124 122 190 78 256 78 C322 78 388 122 400 252 L420 412Z"),
+    front: (c) => shape(c, "M124 190 C122 92 390 92 388 190Z"),
+  },
+  bluntLong: {
+    tag: "long",
+    ears: true,
+    back: (c) => shape(c, "M96 480 L110 260 C122 122 190 78 256 78 C322 78 390 122 402 260 L416 480Z"),
+    front: (c) => shape(c, "M124 190 C122 92 390 92 388 190Z"),
+  },
+  lob: {
+    tag: "long",
+    ears: true,
+    back: (c) => shape(c, "M112 360 C88 170 150 80 256 80 C362 80 424 170 400 360 Q430 384 450 372 Q440 404 402 408 H110 Q72 404 62 372 Q82 384 112 360Z"),
+    front: (c) => shape(c, "M256 96 C176 98 126 160 126 218 Q172 170 256 150Z") + shape(c, "M256 96 C336 98 386 160 386 218 Q340 170 256 150Z"),
+  },
+  braids: {
+    tag: "long",
+    ears: true,
+    back: (c) => tail(c, 112, 250, 5) + tail(c, 400, 250, 5) + shape(c, "M118 250 C100 110 170 80 256 80 C342 80 412 110 394 250Z"),
+    front: (c) => shape(c, cap(100, 164)) + detail(c, "M256 100 V160"),
+  },
+  ponytail: {
+    tag: "long",
+    back: (c) => shape(c, "M372 150 C436 128 480 196 456 290 C444 346 474 384 444 436 C420 404 402 362 414 304 C422 256 396 220 372 196Z"),
+    front: (c) => shape(c, cap(100, 164)) + `<rect x="372" y="152" width="22" height="46" rx="8" transform="rotate(-18 383 175)" fill="#fff" stroke="${INK}" stroke-width="5"/>`,
+  },
+  pigtails: {
+    tag: "long",
+    back: (c) => tail(c, 94, 250, 4) + tail(c, 418, 250, 4),
+    front: (c) => shape(c, cap(100, 164)) + `<rect x="100" y="206" width="30" height="20" rx="8" fill="#fff" stroke="${INK}" stroke-width="5"/><rect x="382" y="206" width="30" height="20" rx="8" fill="#fff" stroke="${INK}" stroke-width="5"/>`,
+  },
+  sweep: {
+    tag: "long",
+    ears: true,
+    back: (c) => shape(c, "M114 330 C92 140 166 80 256 80 C346 80 420 140 398 330 L402 440 H110Z"),
+    front: (c) => shape(c, "M126 222 C118 108 260 66 352 108 C394 128 392 176 388 200 C330 156 230 156 126 222Z") + detail(c, "M170 150 Q250 108 330 124"),
+  },
+  turban: {
+    tag: "covered",
+    ears: true,
+    front: (c) => shape(c, "M136 206 C142 88 370 88 376 206 Q256 160 136 206Z") + detail(c, "M164 160 Q256 112 348 160 M196 118 Q256 90 316 118 M256 92 Q236 128 244 164") + `<circle cx="256" cy="140" r="13" fill="#fff" stroke="${INK}" stroke-width="6"/>`,
+  },
+  beanie: {
+    tag: "covered",
+    ears: true,
+    front: (c) =>
+      shape(c, "M132 196 C132 64 380 64 380 196Z") + `<path d="M124 204 Q256 156 388 204 V178 Q256 130 124 178Z" fill="#fff" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/>` + `<circle cx="256" cy="66" r="24" ${c.A}/>` + `<path d="M196 190 V156 M256 184 V140 M316 190 V156" ${stroke(4)}/>`,
+  },
+  cap: {
+    tag: "covered",
+    front: (c) => shape(c, cap(94, 156, 138, 374)) + `<path d="M150 186 Q256 198 362 186 Q256 164 150 186Z" fill="#fff" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/>`,
+  },
+  hood: {
+    tag: "covered",
+    ears: true,
+    back: (c) => shape(c, "M256 58 C120 58 78 190 94 320 C104 400 128 470 158 494 H354 C384 470 408 400 418 320 C434 190 392 58 256 58Z"),
+    front: (c) => shape(c, "M124 240 C112 116 400 116 388 240 Q388 164 256 152 Q124 164 124 240Z"),
+  },
+};
+
+export const HAIR_TAGS: Record<string, HairTag> = Object.fromEntries(Object.entries(HAIR).map(([k, v]) => [k, v.tag]));
+
+// ---------------------------------------------------------------- assembly
+export const SKINS: Record<string, string> = { light: "#fff", halftone: "url(#hs)", dense: "url(#ht)" };
+const HEAD = "M236 112 C332 108 392 184 392 286 C392 388 336 452 252 452 C170 452 122 392 122 290 C122 188 160 116 236 112Z";
+const face = (skin: string) =>
+  `<path d="${HEAD}" fill="${SKINS[skin] ?? "#fff"}" stroke="${INK}" stroke-width="7"/><path d="M236 112 C332 108 392 184 392 286" fill="none" stroke="${INK}" stroke-width="12" stroke-linecap="round"/>`;
+const ears = (skin: string) =>
+  `<path d="M120 256 C84 250 74 314 108 352" fill="none" stroke="${INK}" stroke-width="7" stroke-linecap="round"/><path d="M388 258 C438 242 462 294 442 332 C432 354 412 362 388 372Z" fill="${SKINS[skin] ?? "#fff"}" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/>`;
+
+export const SCHEMA_HUMAN: Record<string, string[]> = {
+  skin: Object.keys(SKINS),
+  eyes: Object.keys(EYES),
+  brows: Object.keys(BROWS),
+  eyewear: Object.keys(EYEWEAR),
+  nose: Object.keys(NOSES),
+  mouth: Object.keys(MOUTHS),
+  hair: Object.keys(HAIR),
+  hairFill: ["solid", "halftone", "outline"],
+  accessory: Object.keys(ACCESSORIES),
+};
+
+export const DEFAULT_HUMAN: Human = {
+  skin: "halftone", hair: "bald", hairFill: "solid", eyes: "lid", brows: "arched", eyewear: "none", nose: "step", mouth: "slant", accessory: "none",
+};
+
+export function hairCtx(fill: string): HairCtx {
+  const f = (fill as HairFill) ?? "solid";
+  return { f, A: `fill="${fillOf(f)}" stroke="${INK}" stroke-width="7" stroke-linejoin="round"`, D: f === "solid" ? "#fff" : INK };
+}
+
+export function humanLayers(s: Human) {
+  const hair = HAIR[s.hair] ?? HAIR.bald;
+  const c = hairCtx(s.hairFill);
+  const sun = ["sunglasses", "shades", "visor"].includes(s.eyewear);
+  return {
+    hairBack: hair.back?.(c) ?? "",
+    ears: hair.ears ? "" : ears(s.skin),
+    face: face(s.skin),
+    hairFront: hair.front?.(c) ?? "",
+    brows: BROWS[s.brows](),
+    eyes: sun ? "" : EYES[s.eyes](),
+    nose: NOSES[s.nose](),
+    mouth: MOUTHS[s.mouth](),
+    eyewear: EYEWEAR[s.eyewear](),
+    arms: s.eyewear === "none" ? "" : arms,
+    accessory: ACCESSORIES[s.accessory](!!hair.ears),
+  };
+}
+
+export function humanSVG(s: Human): string {
+  const l = humanLayers(s);
+  return `${l.hairBack}${l.ears}${l.face}${l.mouth}${l.hairFront}${l.brows}${l.eyes}${l.nose}${l.eyewear}${l.arms}${l.accessory}`;
+}

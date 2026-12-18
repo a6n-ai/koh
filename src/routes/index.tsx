@@ -1,16 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { ICONS } from "../lib/icons";
 import {
-  BGS,
-  cropOf,
+  HAIR_TAGS,
   decode,
   defaultState,
   downloadPng,
   downloadSvg,
   encode,
-  familyLabel,
   label,
-  partSvg,
   previewSvg,
   randomOf,
   schema,
@@ -19,6 +17,7 @@ import {
   tileSvg,
   type AvatarState,
   type Family,
+  type HairTag,
 } from "../lib/avatar";
 
 export const Route = createFileRoute("/")({
@@ -26,10 +25,14 @@ export const Route = createFileRoute("/")({
   component: Koh,
 });
 
-const FAMILIES: Family[] = ["human", "ai", "tool"];
-const BG_KEY = "background";
-const CHECKER = "repeating-conic-gradient(#ddd 0 25%,#fff 0 50%) 0 0/14px 14px";
-const bgFill = (v: string) => (v === "transparent" ? CHECKER : v);
+const family: Family = "human";
+const HIDDEN_KEYS = new Set(["hairFill"]);
+const TAGS: HairTag[] = ["short", "long", "covered"];
+const FILL_PREVIEW: Record<string, string> = {
+  solid: "#16121f",
+  halftone: "radial-gradient(#16121f 28%,#fff 30%) 0 0/5px 5px",
+  outline: "#fff",
+};
 
 type Snap = { state: AvatarState; bg: string };
 type History = { past: Snap[]; present: Snap; future: Snap[] };
@@ -46,13 +49,13 @@ const REDO = "m15 14 5-5-5-5M20 9H10a6 6 0 0 0 0 12h3";
 function Koh() {
   const { face } = Route.useSearch();
   const [init] = useState(() => decode(face));
-  const [family, setFamily] = useState<Family>(init?.family ?? "human");
-  const [cat, setCat] = useState<string>(Object.keys(schema[init?.family ?? "human"])[0]);
+  const [cat, setCat] = useState<string>(Object.keys(schema.human)[0]);
   const [hist, setHist] = useState<History>({
     past: [],
     present: { state: init?.state ?? defaultState(), bg: init?.bg ?? "transparent" },
     future: [],
   });
+  const [tag, setTag] = useState<HairTag | null>(null);
   const [menu, setMenu] = useState(false);
   const [copied, setCopied] = useState(false);
   const { state, bg } = hist.present;
@@ -64,26 +67,22 @@ function Koh() {
 
   const commit = (next: Snap) =>
     setHist((h) => ({ past: [...h.past, h.present].slice(-100), present: next, future: [] }));
-  const set = (k: string, v: string) =>
-    k === BG_KEY ? commit({ state, bg: v }) : commit({ state: { ...state, [family]: { ...state[family], [k]: v } }, bg });
+  const set = (k: string, v: string) => commit({ state: { ...state, [family]: { ...state[family], [k]: v } }, bg });
   const undo = () =>
     setHist((h) => (h.past.length ? { past: h.past.slice(0, -1), present: h.past.at(-1)!, future: [h.present, ...h.future] } : h));
   const redo = () =>
     setHist((h) => (h.future.length ? { past: [...h.past, h.present], present: h.future[0], future: h.future.slice(1) } : h));
 
-  const keys = [...Object.keys(schema[family]), BG_KEY];
-  const options = cat === BG_KEY ? BGS : schema[family][cat];
-  const current = cat === BG_KEY ? bg : state[family][cat];
+  const keys = Object.keys(schema[family]).filter((k) => !HIDDEN_KEYS.has(k));
+  const isHair = cat === "hair";
+  const options = schema[family][cat].filter((v) => !isHair || !tag || v === "bald" || HAIR_TAGS[v] === tag);
+  const current = state[family][cat];
 
-  const pickFamily = (f: Family) => {
-    setFamily(f);
-    setCat(Object.keys(schema[f])[0]);
-  };
-  const shuffleCategory = () => set(cat, cat === BG_KEY ? BGS[Math.floor(Math.random() * BGS.length)] : randomOf(family, cat));
+  const shuffleCategory = () => set(cat, randomOf(family, cat));
   const shuffleAll = () => commit({ state: shuffle(Math.random().toString(36).slice(2, 9)), bg });
   const reset = () => commit({ state: defaultState(), bg: "transparent" });
 
-  const exportSvg = (f: Family | "trio") => svgOf(f, state, bg);
+  const exportSvg = (f: Family) => svgOf(f, state, bg);
   const copyLink = async () => {
     await navigator.clipboard.writeText(`${location.origin}/?face=${code}`);
     setCopied(true);
@@ -94,24 +93,9 @@ function Koh() {
     <div className="app">
       <nav className="rail">
         <div className="logo">koh</div>
-        <div className="family">
-          {FAMILIES.map((f) => (
-            <button key={f} className={family === f ? "on" : ""} onClick={() => pickFamily(f)}>
-              {familyLabel(f)}
-            </button>
-          ))}
-        </div>
         {keys.map((k) => (
           <button key={k} className={"cat" + (cat === k ? " on" : "")} onClick={() => setCat(k)}>
-            <span
-              className="ico"
-              dangerouslySetInnerHTML={{
-                __html:
-                  k === BG_KEY
-                    ? `<svg viewBox="0 0 10 10"><circle cx="5" cy="5" r="4.2" fill="${bg === "transparent" ? "#ddd" : bg}" stroke="#14102e" stroke-width=".8"/></svg>`
-                    : partSvg(family, state, cropOf(family, k)),
-              }}
-            />
+            <span className="ico" dangerouslySetInnerHTML={{ __html: ICONS[k] ?? "" }} />
             {label(k)}
           </button>
         ))}
@@ -124,17 +108,38 @@ function Koh() {
             <Icon d={SHUFFLE} />
           </button>
         </header>
+        {isHair && (
+          <>
+            <div className="fills">
+              {schema.human.hairFill.map((f) => (
+                <button
+                  key={f}
+                  title={f}
+                  aria-label={`${f} hair`}
+                  className={"fill" + (state.human.hairFill === f ? " on" : "")}
+                  style={{ background: FILL_PREVIEW[f] }}
+                  onClick={() => set("hairFill", f)}
+                />
+              ))}
+            </div>
+            <div className="chips">
+              {TAGS.map((t) => (
+                <button key={t} className={"chip" + (tag === t ? " on" : "")} onClick={() => setTag(tag === t ? null : t)}>
+                  {label(t)}
+                </button>
+              ))}
+            </div>
+          </>
+        )}
         <div className="grid">
           {options.map((v) => (
             <button
               key={v}
               title={v}
               aria-label={v}
-              className={"tile" + (cat === BG_KEY ? " bg" : "") + (current === v ? " on" : "")}
+              className={"tile" + (current === v ? " on" : "")}
               onClick={() => set(cat, v)}
-              {...(cat === BG_KEY
-                ? { children: <i style={{ background: bgFill(v) }} /> }
-                : { dangerouslySetInnerHTML: { __html: tileSvg(family, cat, v, state) } })}
+              dangerouslySetInnerHTML={{ __html: tileSvg(family, cat, v, state) }}
             />
           ))}
         </div>
@@ -149,7 +154,6 @@ function Koh() {
             <div className="menu" onClick={() => setMenu(false)}>
               <button onClick={() => downloadPng(family, exportSvg(family))}>Download PNG</button>
               <button onClick={() => downloadSvg(family, exportSvg(family))}>Download SVG</button>
-              <button onClick={() => downloadPng("trio", exportSvg("trio"))}>Download trio PNG</button>
               <button onClick={copyLink}>{copied ? "Copied" : "Copy link"}</button>
             </div>
           )}

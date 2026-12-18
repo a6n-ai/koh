@@ -1,28 +1,5 @@
-import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { defaultState, shuffle, svgOf } from "../src/lib/avatar";
-
-// The original script is evaluated with a stub DOM so its output is the reference for the port.
-function original(seed: string | null, mode: string) {
-  const html = readFileSync(process.env.KOH_ORIGINAL!, "utf8");
-  const js = html.slice(html.indexOf("<script>") + 8, html.lastIndexOf("</script>"));
-  const el = () => ({ style: {}, append() {}, set innerHTML(_: string) {}, set textContent(_: string) {}, set onclick(_: unknown) {} });
-  const body = `const document={getElementById:()=>({...${el.toString()}(),value:''}),createElement:()=>${el.toString()}()};
-${js.replace(/render\(\);\s*$/, "")}
-mode=${JSON.stringify(mode)};${seed ? `shuffle(${JSON.stringify(seed)});` : ""}return currentSVG();`;
-  return new Function(body.replace(/function render\(\)\{[\s\S]*?renderBgs\(\)\}/, "function render(){}"))() as string;
-}
-
-describe.skipIf(!process.env.KOH_ORIGINAL)("port matches Muse's original", () => {
-  for (const mode of ["trio", "human", "ai", "tool"] as const) {
-    for (const seed of [null, "a6n", "koh", "x1y2z3"]) {
-      it(`${mode} ${seed ?? "default"}`, () => {
-        const state = seed ? shuffle(seed) : defaultState();
-        expect(svgOf(mode, state, "transparent")).toBe(original(seed, mode));
-      });
-    }
-  }
-});
+import { BGS, decode, defaultState, encode, schema, shuffle, svgOf, type Family } from "../src/lib/avatar";
 
 describe("shuffle", () => {
   it("is deterministic and keeps AI and tool colours apart", () => {
@@ -31,5 +8,45 @@ describe("shuffle", () => {
       const s = shuffle(`s${i}`);
       expect(s.ai.color).not.toBe(s.tool.color);
     }
+  });
+});
+
+describe("schema", () => {
+  it("every key fits one base-36 character", () => {
+    for (const f of Object.keys(schema) as Family[]) {
+      for (const [k, opts] of Object.entries(schema[f])) {
+        expect(opts.length, `${f}.${k}`).toBeLessThanOrEqual(36);
+        expect(new Set(opts).size, `${f}.${k} duplicates`).toBe(opts.length);
+      }
+    }
+  });
+
+  it("every default is a valid option", () => {
+    const d = defaultState();
+    for (const f of Object.keys(schema) as Family[]) for (const k of Object.keys(schema[f])) expect(schema[f][k]).toContain(d[f][k]);
+  });
+});
+
+describe("share code", () => {
+  it("round-trips family, background and every option", () => {
+    for (let i = 0; i < 100; i++) {
+      const state = shuffle(`c${i}`);
+      const family = (["human", "ai", "tool"] as const)[i % 3];
+      const bg = BGS[i % BGS.length];
+      expect(decode(encode(family, state, bg))).toEqual({ family, state, bg });
+    }
+  });
+
+  it("rejects bad codes", () => {
+    expect(decode(undefined)).toBeNull();
+    expect(decode("nope")).toBeNull();
+    expect(decode("z0" + "0".repeat(40))).toBeNull();
+  });
+});
+
+describe("svg", () => {
+  it("renders every mode for a shuffled state", () => {
+    const s = shuffle("x");
+    for (const m of ["trio", "human", "ai", "tool"] as const) expect(svgOf(m, s, "transparent")).toContain("<svg");
   });
 });
