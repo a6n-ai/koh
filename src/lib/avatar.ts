@@ -27,7 +27,7 @@ export function shuffle(seed: string): AvatarState {
 const parts = { human: humanSVG, ai: aiSVG, tool: toolSVG } as const;
 
 // Long hair and hats reach the edge of the canvas; shrink the figure so it sits inside a round crop.
-const FIT = (inner: string) => `<g transform="translate(256 258) scale(0.9) translate(-256 -272)">${inner}</g>`;
+const FIT = (inner: string) => `<g transform="translate(256 262) scale(0.78) translate(-256 -285)">${inner}</g>`;
 
 export function svgOf(mode: Mode, state: AvatarState, bg: string): string {
   if (mode !== "trio") {
