@@ -18,27 +18,45 @@ const familyOf = (k: "face" | "ai" | "tool") => (k === "face" ? "human" : k);
 function Landing() {
   const [seed, setSeed] = useState<string | null>(null);
   const [bumps, setBumps] = useState<Record<number, number>>({});
+  const [holes, setHoles] = useState<Record<number, boolean>>({});
   useEffect(() => setSeed(Math.random().toString(36).slice(2, 9)), []);
   // Server and first client render use a fixed layout so hydration matches; the effect swaps in a random one.
   const cells = useMemo(() => (seed ? wall(11, 6, seed) : FIXED_CELLS), [seed]);
-  // Every couple of seconds one tile is redrawn with a new random avatar, so the engine is seen working.
+  const isEmpty = (k: number) => holes[k] ?? cells[k].empty;
+  // Every couple of seconds the wall changes: a tile is redrawn with a new avatar, or a gap opens or fills, so the engine is seen working.
   useEffect(() => {
     if (!seed || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    setHoles({});
+    setBumps({});
+    const open = cells.map((c) => c.empty);
     const t = setInterval(() => {
-      const live = cells.map((c, k) => (c.kind === "empty" ? -1 : k)).filter((k) => k >= 0);
-      const k = live[Math.floor(Math.random() * live.length)];
-      setBumps((b) => ({ ...b, [k]: (b[k] ?? 0) + 1 }));
+      const pick = (n: number) => Math.floor(Math.random() * n);
+      const redraw = [pick(cells.length)];
+      if (Math.random() < 0.45) {
+        const k = pick(cells.length);
+        const gaps = open.filter(Boolean).length;
+        if (!(open[k] ? gaps <= 6 : gaps >= 20)) {
+          open[k] = !open[k];
+          redraw.push(k);
+          setHoles((h) => ({ ...h, [k]: open[k] }));
+        }
+      }
+      setBumps((b) => {
+        const next = { ...b };
+        for (const k of redraw) next[k] = (next[k] ?? 0) + 1;
+        return next;
+      });
     }, 1800);
     return () => clearInterval(t);
   }, [seed, cells]);
   const items = useMemo(
     () =>
       cells.map((c, k) => {
-        if (c.kind === "empty") return null;
+        if (isEmpty(k)) return null;
         const state = seed ? randomState(`${seed}-${bumps[k] ?? 0}`, c.kind, c.i) : FIXED[c.kind][c.i];
         return { svg: previewSvg(familyOf(c.kind), state), code: sampleCode(state, familyOf(c.kind)) };
       }),
-    [cells, seed, bumps],
+    [cells, seed, bumps, holes],
   );
 
   return (

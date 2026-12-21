@@ -58,18 +58,20 @@ export function sampleStates(n: number): AvatarState[] {
 
 export const sampleCode = (s: AvatarState, family: Family = "human") => encode(family, s, "transparent");
 
-export type Cell = { kind: "face" | "ai" | "tool"; i: number } | { kind: "empty" };
+// Every cell keeps an avatar kind, so a gap can fill in later without changing the layout around it.
+export type Cell = { kind: "face" | "ai" | "tool"; i: number; empty: boolean };
 
+export const GAP = 0.17;
 // 11 columns x 6 rows like the Notion wall: mostly faces, with AI and tool avatars mixed in. The seed places the gaps too.
 export function wall(cols = 11, rows = 6, seed = "koh"): Cell[] {
   let r = [...seed].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) >>> 0, 7) % 2147483646 + 1;
   const rnd = () => ((r = (r * 16807) % 2147483647) / 2147483647);
   const n = { face: 0, ai: 0, tool: 0 };
   return Array.from({ length: cols * rows }, () => {
+    const empty = rnd() < GAP;
     const x = rnd();
-    if (x < 0.09) return { kind: "empty" } as Cell;
-    const kind = x < 0.2 ? "tool" : x < 0.3 ? "ai" : "face";
-    return { kind, i: n[kind]++ } as Cell;
+    const kind = x < 0.11 ? "tool" : x < 0.22 ? "ai" : "face";
+    return { kind, i: n[kind]++, empty } as Cell;
   });
 }
 
