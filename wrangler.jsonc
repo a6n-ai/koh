@@ -5,6 +5,8 @@
   "compatibility_flags": ["nodejs_compat"],
   "main": "@tanstack/react-start/server-entry",
   "observability": { "enabled": true },
+  // Trace events go to R2 (bucket app-logs) through the log-sink Tail Worker (foundry/services/log-sink), for later data processing.
+  "tail_consumers": [{ "service": "log-sink" }],
   "workers_dev": false,
   "ratelimits": [
     { "name": "MCP_LIMIT", "namespace_id": "7101", "simple": { "limit": 60, "period": 60 } },
