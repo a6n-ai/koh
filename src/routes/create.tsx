@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { A6nMark } from "../components/brand";
 import { ICONS } from "../lib/icons";
 import {
+  ART_VERSION,
   BGS,
   HAIR_TAGS,
   bgCss,
@@ -25,9 +26,28 @@ import {
   type Family,
   type HairTag,
 } from "../lib/avatar";
+import { ORIGIN } from "../lib/site";
 
 export const Route = createFileRoute("/create")({
   validateSearch: (s: Record<string, unknown>) => ({ face: typeof s.face === "string" ? s.face : undefined }),
+  head: ({ match }) => {
+    const face = match.search.face;
+    if (!face || !decode(face)) return {};
+    const image = `${ORIGIN}/og/${face}.png?v=${ART_VERSION}`;
+    const title = "An avatar made with Personas by a6n";
+    return {
+      meta: [
+        { title },
+        { property: "og:title", content: title },
+        { property: "og:description", content: "Open it in the editor and make it yours." },
+        { property: "og:image", content: image },
+        { property: "og:image:width", content: "1200" },
+        { property: "og:image:height", content: "630" },
+        { name: "twitter:card", content: "summary_large_image" },
+        { name: "twitter:image", content: image },
+      ],
+    };
+  },
   component: Koh,
 });
 

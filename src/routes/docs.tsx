@@ -108,6 +108,10 @@ function Docs() {
               <td>PNG with a transparent background unless the code sets one</td>
             </tr>
             <tr>
+              <td><code>/og/&lt;code&gt;.png</code></td>
+              <td>1200 by 630 social card: the avatar on a soft backdrop. Links to <code>/create?face=&lt;code&gt;</code> use it automatically as the preview image.</td>
+            </tr>
+            <tr>
               <td><code>/create?face=&lt;code&gt;</code></td>
               <td>The editor, opened on that avatar</td>
             </tr>

@@ -1,9 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { handleMcpAsync } from "../lib/mcp-png";
+import { handleMcpAsync, wantsPng } from "../lib/mcp-png";
 import { overLimit } from "../lib/ratelimit";
 
 const MAX_BODY = 16_384;
 const MAX_BATCH = 10;
+const MAX_INLINE_PNG = 2;
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", "access-control-allow-origin": "*" } });
@@ -34,7 +35,16 @@ export const Route = createFileRoute("/mcp")({
         const origin = new URL(request.url).origin;
         const msgs = Array.isArray(body) ? body : [body];
         if (msgs.length > MAX_BATCH) return json({ jsonrpc: "2.0", id: null, error: { code: -32600, message: `at most ${MAX_BATCH} messages per request` } }, 400);
-        const out = (await Promise.all(msgs.map((m) => handleMcpAsync(m ?? {}, origin)))).filter((r) => r !== null);
+        // An inline PNG is a WASM render: cap them per request, run them one at a time, and charge each to the image limit.
+        const out: unknown[] = [];
+        let pngs = 0;
+        for (const m of msgs) {
+          const msg = m ?? {};
+          const allow = !wantsPng(msg) || (pngs < MAX_INLINE_PNG && !(await overLimit("RENDER_LIMIT", request)));
+          if (wantsPng(msg) && allow) pngs++;
+          const r = await handleMcpAsync(msg, origin, allow);
+          if (r !== null) out.push(r);
+        }
         if (!out.length) return new Response(null, { status: 202 });
         return json(Array.isArray(body) ? out : out[0]);
       },

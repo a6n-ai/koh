@@ -46,11 +46,12 @@ pnpm build
 - `/mcp` MCP server (stateless JSON-RPC over POST). Tools: `list_parts`,
   `create_avatar`, `edit_avatar`, `avatar_variants`, `random_avatar`,
   `decode_avatar`. Pass `format: "png"` to get the avatar back as an inline PNG
-  image (up to 512 px); every result has a `pngUrl`.
+  image (up to 512 px, at most 2 per request); every result has a `pngUrl`.
   `create_avatar` lists every category and value of every family in its schema.
   Limits: 60 requests a minute per IP (120 for `/a/`), bodies up to 16 KB,
   batches up to 10 messages. Over the limit answers 429 with `retry-after`. The
   Cloudflare rate limit binding counts per data centre, so it is a coarse guard.
+- `/og/<code>.png` a 1200 by 630 social card; `/create?face=<code>` points its `og:image` and `twitter:image` at it, so shared links show the avatar.
 - `/docs` the documentation page, built from the same tool schema the MCP server serves.
 - For AI agents: `/llms.txt` (what the site does, every tool, URL forms, limits,
   built from the code so it stays current), `/.well-known/mcp/server-card.json`

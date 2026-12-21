@@ -147,6 +147,12 @@ describe("inline png", () => {
     expect(Buffer.from(r.result.content[1].data, "base64")[0]).toBe(512 & 255);
   });
 
+  it("refuses an inline png once the request has used its allowance", async () => {
+    const r = await handleMcpAsync({ id: 1, method: "tools/call", params: { name: "create_avatar", arguments: { family: "tool", format: "png" } } }, "https://x.test", false);
+    expect((r as any).result.isError).toBe(true);
+    expect((r as any).result.content).toHaveLength(1);
+  });
+
   it("leaves other calls and errors alone", async () => {
     expect((await ask("create_avatar", { family: "tool" })).result.content).toHaveLength(1);
     expect((await ask("avatar_variants", { family: "tool", format: "png" })).result.content).toHaveLength(1);

@@ -8,12 +8,15 @@ const b64 = (u: Uint8Array) => {
 };
 
 // Server only: the PNG renderer is WASM, so this lives apart from mcp.ts (which the docs page imports into the browser bundle).
-export async function handleMcpAsync(msg: Rpc, origin: string): Promise<Json | null> {
+export const wantsPng = (msg: Rpc) => msg.method === "tools/call" && (msg.params?.arguments as Json | undefined)?.format === "png";
+
+export async function handleMcpAsync(msg: Rpc, origin: string, allowPng = true): Promise<Json | null> {
   const res = handleMcp(msg, origin);
   const args = (msg.params?.arguments ?? {}) as Json;
-  if (!res || msg.method !== "tools/call" || args.format !== "png") return res;
+  if (!res || !wantsPng(msg)) return res;
   const r = res.result as { isError?: boolean; content: Json[] } | undefined;
   if (!r || r.isError) return res;
+  if (!allowPng) return { ...res, result: { isError: true, content: [{ type: "text", text: "inline PNG limit reached for this request; use the pngUrl link instead" }] } };
   const out = JSON.parse(String(r.content[0].text)) as { svg?: string };
   if (!out.svg) return res;
   const size = Math.min(sizeOf(args), 512);
