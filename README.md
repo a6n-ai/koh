@@ -40,16 +40,18 @@ pnpm build
   a tile grid for the chosen category. Every category starts on "None"; the
   shuffle buttons never pick "None" except for optional extras (eyewear,
   accessories, ears, top, side, extra).
-- `/a/<code>?size=512` the SVG for a share code, cached in the `AVATARS` KV
+- `/a/<code>.svg?size=512` and `/a/<code>.png?size=512` the SVG or PNG for a share code (PNG is drawn in the Worker with resvg WASM), cached in the `AVATARS` KV
   namespace and by the browser. The cache key includes `ART_VERSION`, a hash of
   the part lists, so adding or reordering parts never serves an old drawing.
 - `/mcp` MCP server (stateless JSON-RPC over POST). Tools: `list_parts`,
   `create_avatar`, `edit_avatar`, `avatar_variants`, `random_avatar`,
-  `decode_avatar`.
+  `decode_avatar`. Pass `format: "png"` to get the avatar back as an inline PNG
+  image (up to 512 px); every result has a `pngUrl`.
   `create_avatar` lists every category and value of every family in its schema.
   Limits: 60 requests a minute per IP (120 for `/a/`), bodies up to 16 KB,
   batches up to 10 messages. Over the limit answers 429 with `retry-after`. The
   Cloudflare rate limit binding counts per data centre, so it is a coarse guard.
+- `/docs` the documentation page, built from the same tool schema the MCP server serves.
 - For AI agents: `/llms.txt` (what the site does, every tool, URL forms, limits,
   built from the code so it stays current), `/.well-known/mcp/server-card.json`
   (MCP server card), `/robots.txt`, `/sitemap.xml`, and JSON-LD plus an

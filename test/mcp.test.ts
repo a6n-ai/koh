@@ -1,6 +1,9 @@
 import { llmsTxt, serverCard } from "../src/lib/site";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { handleMcp } from "../src/lib/mcp";
+import { handleMcpAsync } from "../src/lib/mcp-png";
+
+vi.mock("../src/lib/png", () => ({ renderPng: async (_svg: string, size: number) => new Uint8Array([size & 255, 2, 3]) }));
 
 const call = (name: string, args: object) => handleMcp({ id: 1, method: "tools/call", params: { name, arguments: args } }, "https://x.test") as any;
 const body = (r: any) => JSON.parse(r.result.content[0].text);
@@ -119,5 +122,36 @@ describe("edit and variants", () => {
     const err = (name: string, args: object) => (handleMcp({ id: 1, method: "tools/call", params: { name, arguments: args } }, "") as any).result.isError;
     expect(err("avatar_variants", { family: "ai", count: 99 })).toBe(true);
     expect(err("create_avatar", { family: "ai", background: "red" })).toBe(true);
+  });
+});
+
+describe("png output", () => {
+  it("links a PNG for every result", () => {
+    const made = body(call("create_avatar", { family: "ai", size: 128 }));
+    expect(made.pngUrl).toMatch(new RegExp(`^https://x.test/a/${made.code}\\.png\\?size=128&v=`));
+  });
+
+  it("lists format png on the tools that return one image", () => {
+    const tools = (handleMcp({ id: 1, method: "tools/list" }, "") as any).result.tools;
+    for (const n of ["create_avatar", "edit_avatar", "random_avatar", "decode_avatar"]) expect(tools.find((t: any) => t.name === n).inputSchema.properties.format.enum).toEqual(["png"]);
+  });
+});
+
+describe("inline png", () => {
+  const ask = (name: string, args: object) => handleMcpAsync({ id: 1, method: "tools/call", params: { name, arguments: args } }, "https://x.test") as Promise<any>;
+
+  it("adds an image block when format is png and caps it at 512", async () => {
+    const r = await ask("create_avatar", { family: "tool", size: 2048, format: "png" });
+    expect(r.result.content.map((c: any) => c.type)).toEqual(["text", "image"]);
+    expect(r.result.content[1].mimeType).toBe("image/png");
+    expect(Buffer.from(r.result.content[1].data, "base64")[0]).toBe(512 & 255);
+  });
+
+  it("leaves other calls and errors alone", async () => {
+    expect((await ask("create_avatar", { family: "tool" })).result.content).toHaveLength(1);
+    expect((await ask("avatar_variants", { family: "tool", format: "png" })).result.content).toHaveLength(1);
+    const bad = await ask("create_avatar", { family: "nope", format: "png" });
+    expect(bad.result.isError).toBe(true);
+    expect(bad.result.content).toHaveLength(1);
   });
 });

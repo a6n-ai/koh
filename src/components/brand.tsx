@@ -10,3 +10,17 @@ export function A6nMark({ size = 28 }: { size?: number }) {
     </svg>
   );
 }
+
+export function SiteHead({ children }: { children?: React.ReactNode }) {
+  return (
+    <header className="land-head">
+      <a className="brand" href="https://a6n.ai" aria-label="a6n">
+        <A6nMark />
+        <span className="brand-name">a6n</span>
+        <span className="brand-sep" />
+        <span className="brand-product">koh</span>
+      </a>
+      <nav className="head-nav">{children}</nav>
+    </header>
+  );
+}

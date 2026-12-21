@@ -1,6 +1,6 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { type CSSProperties, useEffect, useMemo, useState } from "react";
-import { A6nMark } from "../components/brand";
+import { A6nMark, SiteHead } from "../components/brand";
 import { previewSvg } from "../lib/avatar";
 import { mascotStates, randomState, sampleCode, sampleStates, wall } from "../lib/samples";
 
@@ -61,17 +61,14 @@ function Landing() {
 
   return (
     <div className="land">
-      <header className="land-head">
-        <a className="brand" href="https://a6n.ai" aria-label="a6n">
-          <A6nMark />
-          <span className="brand-name">a6n</span>
-          <span className="brand-sep" />
-          <span className="brand-product">koh</span>
-        </a>
+      <SiteHead>
+        <Link to="/docs" className="btn">
+          Docs
+        </Link>
         <Link to="/create" search={{ face: undefined }} className="btn primary">
           Create yours
         </Link>
-      </header>
+      </SiteHead>
       <section className="hero">
         <h1>Personas</h1>
         <p>Hand-drawn avatars you build in a minute. Give your customers a face, a tool or an AI avatar that stands for the help a6n gives their business. Download it or share a link.</p>

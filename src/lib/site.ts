@@ -25,7 +25,8 @@ ${tools}
 ## Plain URLs
 
 - Editor: ${ORIGIN}/create?face=<code> opens a share code in the editor.
-- Image: ${ORIGIN}/a/<code>.svg?size=512 is the SVG for a code. Sizes: ${PNG_SIZES.join(", ")}.
+- Image: ${ORIGIN}/a/<code>.svg?size=512 is the SVG for a code and ${ORIGIN}/a/<code>.png?size=512 the PNG. Sizes: ${PNG_SIZES.join(", ")}. Tools take format "png" to return the PNG inline (up to 512 px).
+- Docs: ${ORIGIN}/docs
 - Random landing wall: ${ORIGIN}/
 
 ## Share codes

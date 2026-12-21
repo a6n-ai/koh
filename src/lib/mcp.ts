@@ -1,7 +1,7 @@
 import { ART_VERSION, type AvatarState, type Family, BGS, PNG_SIZES, decode, encode, isHex, schema, shuffle, svgOf, takesColor } from "./avatar";
 
-type Json = Record<string, unknown>;
-type Rpc = { jsonrpc?: string; id?: string | number | null; method?: string; params?: Json };
+export type Json = Record<string, unknown>;
+export type Rpc = { jsonrpc?: string; id?: string | number | null; method?: string; params?: Json };
 
 const FAMILIES = Object.keys(schema) as Family[];
 const familyProp = { type: "string", enum: FAMILIES, description: "human = face, ai = AI assistant, tool = tool or object" };
@@ -30,7 +30,7 @@ const optionProps = Object.fromEntries(
 export const INSTRUCTIONS =
   "koh makes avatars (Personas by a6n). Three families: human (a face), ai (a mascot) and tool (an object with a face). " +
   "Call list_parts to see every category and value, then create_avatar with only the options you want; every other category is picked at random (pass seed to repeat one, or none to leave a category empty). " +
-  "Each result has `code` (share code), `url` (editor link) and `imageUrl` (SVG, one of the sizes " + PNG_SIZES.join("/") + "). " +
+  "Each result has `code` (share code), `url` (editor link), `imageUrl` (SVG) and `pngUrl` (PNG), at one of the sizes " + PNG_SIZES.join("/") + ". Pass format \"png\" to get the picture itself back as an image (up to 512 px). " +
   "Colour categories (skin, hairFill, ai fill and accent, tool accent) and the background also take any #rrggbb. edit_avatar changes a few options on an existing code; avatar_variants makes up to 12 at once; random_avatar with a seed is repeatable. " +
   "Limit: 60 requests a minute per IP.";
 
@@ -38,6 +38,8 @@ const bgProp = {
   anyOf: [{ type: "string", enum: BGS }, { type: "string", pattern: "^#[0-9a-f]{6}$" }],
   description: "background: transparent, a preset colour, grad0 to grad7 (gradients) or any #rrggbb. Default transparent",
 };
+
+const formatProp = { type: "string", enum: ["png"], description: "png: also return the avatar as an inline PNG image (at most 512 px; use pngUrl for larger)" };
 
 const READ_ONLY = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
 
@@ -62,7 +64,8 @@ export const TOOLS = [
         options: { type: "object", properties: optionProps, additionalProperties: false, description: "category -> option value; a value must belong to that family's list (list_parts shows it)" },
         seed: { type: "string", description: "fills the categories you leave out; the same seed and options give the same avatar. Default: a new random one each call" },
         background: bgProp,
-        size: { type: "integer", enum: PNG_SIZES, description: "SVG width and height in pixels, default 512" },
+        size: { type: "integer", enum: PNG_SIZES, description: "SVG and PNG width and height in pixels, default 512" },
+        format: formatProp,
       },
       required: ["family"],
     },
@@ -78,7 +81,8 @@ export const TOOLS = [
         code: { type: "string", description: "share code of the avatar to change" },
         options: { type: "object", properties: optionProps, additionalProperties: false, description: "category -> new value" },
         background: bgProp,
-        size: { type: "integer", enum: PNG_SIZES, description: "SVG width and height in pixels, default 512" },
+        size: { type: "integer", enum: PNG_SIZES, description: "SVG and PNG width and height in pixels, default 512" },
+        format: formatProp,
       },
       required: ["code"],
     },
@@ -105,14 +109,14 @@ export const TOOLS = [
     title: "Random avatar",
     annotations: READ_ONLY,
     description: "Make a random avatar. The same seed gives the same avatar.",
-    inputSchema: { type: "object", properties: { family: familyProp, seed: { type: "string" }, size: { type: "integer", enum: PNG_SIZES } }, required: ["family"] },
+    inputSchema: { type: "object", properties: { family: familyProp, seed: { type: "string" }, size: { type: "integer", enum: PNG_SIZES }, format: formatProp }, required: ["family"] },
   },
   {
     name: "decode_avatar",
     title: "Read a share code",
     annotations: READ_ONLY,
     description: "Read a share code (the ?face= value) and return its options and SVG.",
-    inputSchema: { type: "object", properties: { code: { type: "string" } }, required: ["code"] },
+    inputSchema: { type: "object", properties: { code: { type: "string" }, size: { type: "integer", enum: PNG_SIZES }, format: formatProp }, required: ["code"] },
   },
 ];
 
@@ -127,7 +131,7 @@ function family(args: Json): Family {
 function result(f: Family, state: AvatarState, bg: string, origin: string, size = 512) {
   const code = encode(f, state, bg);
   const svg = svgOf(f, state, bg).replace('width="512" height="512"', `width="${size}" height="${size}"`);
-  return { family: f, code, url: `${origin}/create?face=${code}`, imageUrl: `${origin}/a/${code}?size=${size}&v=${ART_VERSION}`, options: state[f], svg };
+  return { family: f, code, url: `${origin}/create?face=${code}`, imageUrl: `${origin}/a/${code}?size=${size}&v=${ART_VERSION}`, pngUrl: `${origin}/a/${code}.png?size=${size}&v=${ART_VERSION}`, options: state[f], svg };
 }
 
 const seedOf = (args: Json) => (typeof args.seed === "string" && args.seed ? args.seed : Math.random().toString(36).slice(2, 9));
@@ -143,7 +147,7 @@ function backgroundOf(v: unknown, fallback: string) {
   if (typeof v !== "string" || !(BGS.includes(v) || isHex(v))) throw new ToolError(`background must be one of ${BGS.join(", ")} or any #rrggbb`);
   return v;
 }
-function sizeOf(args: Json) {
+export function sizeOf(args: Json) {
   const n = args.size === undefined ? 512 : Number(args.size);
   if (!PNG_SIZES.includes(n)) throw new ToolError(`size must be one of ${PNG_SIZES.join(", ")}`);
   return n;

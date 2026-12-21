@@ -1,28 +1,46 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { env } from "cloudflare:workers";
 import { ART_VERSION, PNG_SIZES, decode, svgOf } from "../lib/avatar";
+import { renderPng } from "../lib/png";
 import { overLimit } from "../lib/ratelimit";
 
-type Kv = { get(key: string): Promise<string | null>; put(key: string, value: string): Promise<void> };
+type Kv = {
+  get(key: string, type: "arrayBuffer"): Promise<ArrayBuffer | null>;
+  get(key: string): Promise<string | null>;
+  put(key: string, value: string | ArrayBuffer | Uint8Array): Promise<void>;
+};
+
+const HEADERS = { "cache-control": "public, max-age=31536000, immutable", "access-control-allow-origin": "*" };
 
 export const Route = createFileRoute("/a/$code")({
   server: {
     handlers: {
       GET: async ({ request, params }) => {
         if (await overLimit("RENDER_LIMIT", request)) return new Response("rate limit exceeded", { status: 429, headers: { "retry-after": "60" } });
-        const code = params.code.replace(/\.svg$/, "");
+        const png = /\.png$/.test(params.code);
+        const code = params.code.replace(/\.(svg|png)$/, "");
         const size = Number(new URL(request.url).searchParams.get("size") ?? 512);
         if (!PNG_SIZES.includes(size)) return new Response(`size must be one of ${PNG_SIZES.join(", ")}`, { status: 400 });
-        const key = `${ART_VERSION}:${code}:${size}`;
+        const key = `${ART_VERSION}:${code}:${size}${png ? ":png" : ""}`;
         const kv = (env as { AVATARS?: Kv }).AVATARS;
-        let svg = (await kv?.get(key)) ?? null;
-        if (!svg) {
-          const d = decode(code);
-          if (!d) return new Response("not a valid share code", { status: 404 });
-          svg = svgOf(d.family, d.state, d.bg).replace('width="512" height="512"', `width="${size}" height="${size}"`);
-          await kv?.put(key, svg);
+        if (png) {
+          const hit = await kv?.get(key, "arrayBuffer");
+          if (hit) return new Response(hit, { headers: { ...HEADERS, "content-type": "image/png" } });
+        } else {
+          const hit = await kv?.get(key);
+          if (hit) return new Response(hit, { headers: { ...HEADERS, "content-type": "image/svg+xml" } });
         }
-        return new Response(svg, { headers: { "content-type": "image/svg+xml", "cache-control": "public, max-age=31536000, immutable", "access-control-allow-origin": "*" } });
+        const d = decode(code);
+        if (!d) return new Response("not a valid share code", { status: 404 });
+        const svg = svgOf(d.family, d.state, d.bg);
+        if (png) {
+          const out = await renderPng(svg, size);
+          await kv?.put(key, out);
+          return new Response(out, { headers: { ...HEADERS, "content-type": "image/png" } });
+        }
+        const sized = svg.replace('width="512" height="512"', `width="${size}" height="${size}"`);
+        await kv?.put(key, sized);
+        return new Response(sized, { headers: { ...HEADERS, "content-type": "image/svg+xml" } });
       },
     },
   },

@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { handleMcp } from "../lib/mcp";
+import { handleMcpAsync } from "../lib/mcp-png";
 import { overLimit } from "../lib/ratelimit";
 
 const MAX_BODY = 16_384;
@@ -34,7 +34,7 @@ export const Route = createFileRoute("/mcp")({
         const origin = new URL(request.url).origin;
         const msgs = Array.isArray(body) ? body : [body];
         if (msgs.length > MAX_BATCH) return json({ jsonrpc: "2.0", id: null, error: { code: -32600, message: `at most ${MAX_BATCH} messages per request` } }, 400);
-        const out = msgs.map((m) => handleMcp(m ?? {}, origin)).filter((r) => r !== null);
+        const out = (await Promise.all(msgs.map((m) => handleMcpAsync(m ?? {}, origin)))).filter((r) => r !== null);
         if (!out.length) return new Response(null, { status: 202 });
         return json(Array.isArray(body) ? out : out[0]);
       },

@@ -66,6 +66,7 @@ a{color:inherit}
 
 .land{min-height:100vh;background:var(--bg);color:var(--fg)}
 .land-head{display:flex;justify-content:space-between;align-items:center;padding:14px 32px;border-bottom:1px solid var(--line)}
+.head-nav{display:flex;gap:8px}
 .hero{text-align:center;padding:64px 20px 36px;max-width:720px;margin:0 auto}
 .hero h1{font-size:clamp(44px,7vw,80px);line-height:1;letter-spacing:-.05em;font-weight:600;margin:0 0 16px}
 .hero p{font-size:18px;line-height:1.55;color:var(--muted);margin:0 0 28px}
@@ -102,3 +103,18 @@ a{color:inherit}
 .bgdot{aspect-ratio:1;border-radius:50%;border:1px solid var(--line-2);padding:0}.bgdot.on{box-shadow:0 0 0 2px var(--bg),0 0 0 3px var(--uv)}
 .bgdot.none{background:repeating-conic-gradient(#e5e5e5 0 25%,#fff 0 50%) 0 0/12px 12px}
 .fills{flex-wrap:wrap}
+
+.docs{max-width:760px;margin:0 auto;padding:40px 24px 72px;line-height:1.6}
+.docs h1{font-size:40px;letter-spacing:-.04em;margin:0 0 8px}
+.docs h2{font-size:22px;letter-spacing:-.02em;margin:44px 0 10px;padding-top:8px}
+.docs h3{font-size:15px;margin:22px 0 4px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.docs p,.docs li{color:var(--muted);font-size:15px}
+.docs a{color:var(--uv)}
+.docs code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;background:var(--bg-2);border:1px solid var(--line);border-radius:6px;padding:1px 5px}
+.docs pre{background:var(--bg-2);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;overflow:auto;font-size:13px;line-height:1.5}
+.docs pre code{background:none;border:0;padding:0}
+.docs table{width:100%;border-collapse:collapse;font-size:14px}
+.docs th,.docs td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;color:var(--muted)}
+.docs th{color:var(--fg);font-weight:600}
+.docs .toc{display:flex;flex-wrap:wrap;gap:6px 16px;margin:18px 0 0;font-size:14px}
+.docs .lead{font-size:17px}
