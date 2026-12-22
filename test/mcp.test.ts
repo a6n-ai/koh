@@ -213,5 +213,7 @@ describe("expressions", () => {
     expect(new Set(r.expressions.map((e: any) => e.code)).size).toBe(3);
     expect(r.sheetUrl).toContain("/sheet/");
     expect(body(call("avatar_expressions", { code })).expressions).toHaveLength(10);
+    expect(body(call("avatar_expressions", { code, expressions: ["happy", "happy", "wink"] })).expressions).toHaveLength(2);
+    expect(call("avatar_expressions", { code, expressions: Array(500).fill("happy") }).result.isError).toBe(true);
   });
 });

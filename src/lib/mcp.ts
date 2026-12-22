@@ -119,7 +119,7 @@ export const TOOLS = [
       type: "object",
       properties: {
         code: { type: "string", description: "share code of the avatar" },
-        expressions: { type: "array", items: { type: "string", enum: EXPRESSIONS }, minItems: 1, description: "which moods, default all" },
+        expressions: { type: "array", items: { type: "string", enum: EXPRESSIONS }, minItems: 1, maxItems: EXPRESSIONS.length, uniqueItems: true, description: "which moods, default all" },
         format: formatProp,
       },
       required: ["code"],
@@ -239,9 +239,10 @@ function run(name: string, args: Json, origin: string): unknown {
   if (name === "avatar_expressions") {
     const d = decode(typeof args.code === "string" ? args.code : undefined);
     if (!d) throw new ToolError("not a valid share code");
-    const asked = args.expressions === undefined ? EXPRESSIONS : Array.isArray(args.expressions) ? args.expressions.map(expressionOf) : null;
+    const asked = args.expressions === undefined ? EXPRESSIONS : Array.isArray(args.expressions) && args.expressions.length <= 50 ? args.expressions.map(expressionOf) : null;
     if (!asked || !asked.length) throw new ToolError(`expressions must list some of ${EXPRESSIONS.join(", ")}`);
-    const moods = asked as string[];
+    const moods = [...new Set(asked as string[])];
+    if (moods.length > EXPRESSIONS.length) throw new ToolError(`at most ${EXPRESSIONS.length} expressions`);
     const states = moods.map((m) => withExpression(d.family, d.state, m));
     const codes = states.map((st) => encode(d.family, st, d.bg));
     const cols = Math.min(moods.length, 5);
