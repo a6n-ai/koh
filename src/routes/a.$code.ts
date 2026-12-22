@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { env } from "cloudflare:workers";
-import { ART_VERSION, PNG_SIZES, decode, svgOf } from "../lib/avatar";
+import { ART_VERSION, PNG_SIZES, animatedSvg, decode, svgOf } from "../lib/avatar";
 import { renderPng } from "../lib/png";
 import { overLimit } from "../lib/ratelimit";
 
@@ -21,7 +21,8 @@ export const Route = createFileRoute("/a/$code")({
         const code = params.code.replace(/\.(svg|png)$/, "");
         const size = Number(new URL(request.url).searchParams.get("size") ?? 512);
         if (!PNG_SIZES.includes(size)) return new Response(`size must be one of ${PNG_SIZES.join(", ")}`, { status: 400 });
-        const key = `${ART_VERSION}:${code}:${size}${png ? ":png" : ""}`;
+        const animate = !png && new URL(request.url).searchParams.get("animate") === "1";
+        const key = `${ART_VERSION}:${code}:${size}${png ? ":png" : ""}${animate ? ":anim" : ""}`;
         const kv = (env as { AVATARS?: Kv }).AVATARS;
         if (png) {
           const hit = await kv?.get(key, "arrayBuffer");
@@ -32,7 +33,7 @@ export const Route = createFileRoute("/a/$code")({
         }
         const d = decode(code);
         if (!d) return new Response("not a valid share code", { status: 404 });
-        const svg = svgOf(d.family, d.state, d.bg);
+        const svg = animate ? animatedSvg(d.family, d.state, d.bg) : svgOf(d.family, d.state, d.bg);
         if (png) {
           const out = await renderPng(svg, size);
           await kv?.put(key, out);

@@ -44,6 +44,19 @@ export const EYES: Record<string, (x: number, y: number) => string> = {
 };
 export const EYE_KEYS = ["none", "dot", "big", "happy", "closed", "lid", "slit", "spiral", "dash", "wink"];
 
+const AI_NOSES: Record<string, (x: number, y: number) => string> = {
+  none: () => "",
+  dot: (x, y) => `<circle cx="${x}" cy="${y}" r="6" fill="${INK}"/>`,
+  button: (x, y) => `<circle cx="${x}" cy="${y}" r="9" fill="#fff" stroke="${INK}" stroke-width="6"/>`,
+  nostrils: (x, y) => `<g fill="${INK}"><circle cx="${x - 8}" cy="${y + 2}" r="4.5"/><circle cx="${x + 8}" cy="${y + 2}" r="4.5"/></g>`,
+  caret: (x, y) => `<path d="M${x - 10} ${y + 7} L${x} ${y - 8} L${x + 10} ${y + 7}" ${line(6)}/>`,
+  line: (x, y) => `<path d="M${x} ${y - 10} V${y + 8}" ${line(6)}/>`,
+  hook: (x, y) => `<path d="M${x - 2} ${y - 10} V${y + 4} Q${x + 2} ${y + 11} ${x + 10} ${y + 7}" ${line(6)}/>`,
+  triangle: (x, y) => `<path d="M${x} ${y - 8} L${x - 10} ${y + 8} H${x + 10}Z" fill="${INK}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>`,
+  snout: (x, y) => `<ellipse cx="${x}" cy="${y}" rx="14" ry="9" fill="#fff" stroke="${INK}" stroke-width="6"/>`,
+};
+export const AI_NOSE_KEYS = Object.keys(AI_NOSES);
+
 function eyePair(kind: string, cx: number, y: number, gap: number) {
   if (kind === "none") return "";
   if (kind === "wink") return EYES.dot(cx - gap, y) + EYES.happy(cx + gap, y);
@@ -176,13 +189,14 @@ export const SCHEMA_AI: Record<string, string[]> = {
   shape: Object.keys(SHAPES),
   fill: [...Object.keys(FILLS), ...ACCENTS],
   eyes: EYE_KEYS,
+  nose: AI_NOSE_KEYS,
   mouth: MOUTH_KEYS,
   top: TOP_KEYS,
   side: SIDE_KEYS,
   extra: AI_EXTRAS,
   accent: ACCENTS,
 };
-export const DEFAULT_AI: Opts = { shape: "arch", fill: "halftone", eyes: "none", mouth: "none", top: "none", side: "none", extra: "none", accent: "#b99cff" };
+export const DEFAULT_AI: Opts = { shape: "arch", fill: "halftone", eyes: "none", nose: "none", mouth: "none", top: "none", side: "none", extra: "none", accent: "#b99cff" };
 
 export function aiLayers(s: Opts) {
   const sh = SHAPES[s.shape];
@@ -193,15 +207,16 @@ export function aiLayers(s: Opts) {
     side: SIDES[s.side](sh.ey, sh.edge, sh.top, s.accent),
     body,
     eyes: eyePair(s.eyes, 256, sh.ey, sh.gap),
+    nose: AI_NOSES[s.nose](256, sh.ey + 28),
     mouth: MOUTHS[s.mouth](256, sh.ey + 54),
     extra,
   };
 }
 export const aiSVG = (s: Opts) => {
   const l = aiLayers(s);
-  return l.top + l.side + l.body + l.eyes + l.mouth + l.extra;
+  return l.top + l.side + l.body + l.eyes + l.nose + l.mouth + l.extra;
 };
-export const aiFace = (s: Opts) => ({ x: 256, ey: SHAPES[s.shape].ey, my: SHAPES[s.shape].ey + 54 });
+export const aiFace = (s: Opts) => ({ x: 256, ey: SHAPES[s.shape].ey, ny: SHAPES[s.shape].ey + 28, my: SHAPES[s.shape].ey + 54 });
 
 type Obj = { body: (c: string) => string; ey: number; gap: number; dy?: number; fx?: number };
 const P = (d: string, c: string, w = 8) => `<path d="${d}" ${solid(c, w)}/>`;
@@ -270,5 +285,5 @@ export const toolSVG = (s: Opts) => {
 };
 export const toolFace = (s: Opts) => {
   const o = OBJECTS[s.object];
-  return { x: o.fx ?? 256, ey: o.ey, my: o.ey + (o.dy ?? 50) };
+  return { x: o.fx ?? 256, ey: o.ey, ny: o.ey + 24, my: o.ey + (o.dy ?? 50) };
 };

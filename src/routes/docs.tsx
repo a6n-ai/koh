@@ -2,6 +2,7 @@ import { Link, createFileRoute } from "@tanstack/react-router";
 import { A6nMark, SiteHead } from "../components/brand";
 import { PNG_SIZES, schema, type Family } from "../lib/avatar";
 import { TOOLS } from "../lib/mcp";
+import { EXPRESSIONS } from "../lib/expressions";
 import { ORIGIN } from "../lib/site";
 
 const FAMILIES: [Family, string][] = [
@@ -15,6 +16,7 @@ const TOC: [string, string][] = [
   ["mcp", "MCP tools"],
   ["images", "Images"],
   ["parts", "Parts"],
+  ["moods", "Expressions"],
   ["colours", "Colours"],
   ["codes", "Share codes"],
   ["limits", "Limits"],
@@ -72,7 +74,7 @@ function Docs() {
         </p>
 
         <h2 id="mcp">MCP tools</h2>
-        <p>Leave a category out and it is picked at random (a face always gets eyes, nose and mouth). Send <code>"none"</code> to leave one empty. Pass <code>seed</code> to repeat an avatar.</p>
+        <p>Leave a category out and it is picked at random (a face or an AI avatar always gets eyes, nose and mouth). Send <code>"none"</code> to leave one empty. Pass <code>seed</code> to repeat an avatar.</p>
         {TOOLS.map((t) => (
           <section key={t.name}>
             <h3>{t.name}</h3>
@@ -106,6 +108,18 @@ function Docs() {
             <tr>
               <td><code>/a/&lt;code&gt;.png?size=512</code></td>
               <td>PNG with a transparent background unless the code sets one</td>
+            </tr>
+            <tr>
+              <td><code>/a/&lt;code&gt;.svg?animate=1</code></td>
+              <td>The same SVG with a slow bob and a blink (plain CSS, works in an <code>&lt;img&gt;</code> tag, stops for people who prefer reduced motion)</td>
+            </tr>
+            <tr>
+              <td><code>/sheet/&lt;code&gt;,&lt;code&gt;.png?cols=4</code></td>
+              <td>Up to 12 avatars on one sheet (also <code>.svg</code>). No names are drawn: add your own</td>
+            </tr>
+            <tr>
+              <td><code>/kit/&lt;code&gt;.zip</code></td>
+              <td>Brand kit: the SVG, a PNG at every size, the share code and a README</td>
             </tr>
             <tr>
               <td><code>/og/&lt;code&gt;.png</code></td>
@@ -146,6 +160,12 @@ function Docs() {
             </table>
           </section>
         ))}
+
+        <h2 id="moods">Expressions</h2>
+        <p>
+          <code>expression</code> on <code>create_avatar</code> and <code>edit_avatar</code> sets the eyes, mouth and (on a face) brows to a mood: {EXPRESSIONS.join(", ")}. Options you pass yourself win over the mood.{" "}
+          <code>avatar_expressions</code> returns one code per mood for an avatar, plus a sheet of them all. In the editor, use the Expression tab.
+        </p>
 
         <h2 id="colours">Colours</h2>
         <p>

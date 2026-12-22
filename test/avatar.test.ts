@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { aiSVG } from "../src/lib/parts";
 import { BGS, decode, defaultState, encode, schema, shuffle, svgOf, type Family } from "../src/lib/avatar";
 
 describe("shuffle", () => {
@@ -99,5 +100,66 @@ describe("skin, hair and background colours", () => {
     expect(svg).toContain('fill="#223344"');
     expect(svg).toContain('fill="#aabbcc"');
     expect(svgOf("human", s, "grad2")).toContain("url(#kg2)");
+  });
+});
+
+describe("ai nose", () => {
+  it("draws a nose that moves with the choice and sits between eyes and mouth", () => {
+    const base = { ...defaultState().ai, eyes: "dot", mouth: "smile" };
+    expect(aiSVG({ ...base, nose: "none" })).not.toBe(aiSVG({ ...base, nose: "button" }));
+    expect(schema.ai.nose).toContain("snout");
+  });
+
+  it("never leaves the nose empty when an AI avatar is shuffled", () => {
+    for (let i = 0; i < 40; i++) expect(shuffle(`n${i}`).ai.nose).not.toBe("none");
+  });
+
+  it("still reads a code made before the nose existed, with no nose", () => {
+    const s = shuffle("old");
+    s.ai.nose = "snout";
+    const code = encode("ai", s, "transparent");
+    const full = decode(code)!;
+    expect(full.state.ai.nose).toBe("snout");
+    const legacy = code.slice(0, code.length - 1);
+    const back = decode(legacy)!;
+    expect(back.state.ai.nose).toBe("none");
+    expect(back.state.ai.eyes).toBe(s.ai.eyes);
+    expect(back.state.tool).toEqual(s.tool);
+  });
+});
+
+describe("zip", () => {
+  it("writes a readable stored archive", async () => {
+    const { zip, crc32 } = await import("../src/lib/zip");
+    expect(crc32(new TextEncoder().encode("123456789"))).toBe(0xcbf43926);
+    const out = zip([{ name: "a.txt", data: new TextEncoder().encode("hello") }, { name: "d/b.bin", data: new Uint8Array([1, 2, 3]) }]);
+    const v = new DataView(out.buffer);
+    expect(v.getUint32(0, true)).toBe(0x04034b50);
+    expect(v.getUint16(out.length - 22 + 10, true)).toBe(2);
+  });
+});
+
+describe("animated svg", () => {
+  it("wraps the eyes and the whole figure so CSS can move them, for every family", async () => {
+    const { animatedSvg } = await import("../src/lib/avatar");
+    for (const f of ["human", "ai", "tool"] as const) {
+      const s = shuffle(`anim-${f}`);
+      s[f].eyes = "dot";
+      const svg = animatedSvg(f, s, "transparent");
+      expect(svg).toContain('class="bob"');
+      expect(svg).toContain('class="blink"');
+      expect(svg).toContain("prefers-reduced-motion");
+      expect(svg.replace(/<style>.*?<\/style>/, "").replace(/ ?class="(bob|blink)"/g, "")).toContain("<svg");
+    }
+  });
+
+  it("draws the same art as the still svg once the groups and motion are removed", async () => {
+    const { animatedSvg } = await import("../src/lib/avatar");
+    const bare = (v: string) => v.replace(/<style>.*?<\/style>/, "").replace(/<\/?g[^>]*>/g, "");
+    for (const f of ["human", "ai", "tool"] as const) {
+      const s = shuffle(`same-${f}`);
+      s[f].eyes = "dot";
+      expect(bare(animatedSvg(f, s, "transparent"))).toBe(bare(svgOf(f, s, "transparent")));
+    }
   });
 });

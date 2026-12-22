@@ -1,9 +1,11 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { A6nMark } from "../components/brand";
+import { EXPRESSIONS, withExpression } from "../lib/expressions";
 import { ICONS } from "../lib/icons";
 import {
   ART_VERSION,
+  animatedSvg,
   BGS,
   HAIR_TAGS,
   bgCss,
@@ -67,6 +69,7 @@ const FILL_PREVIEW: Record<string, string> = {
 const PICKER_START: Record<Family, string> = { human: "#b99cff", ai: "#b99cff", tool: "#f2b632" };
 
 const BG = "__bg";
+const MOOD = "__mood";
 type Snap = { state: AvatarState; bg: string };
 type History = { past: Snap[]; present: Snap; future: Snap[] };
 
@@ -118,6 +121,8 @@ function Koh() {
     setHist((h) => (h.future.length ? { past: [...h.past, h.present], present: h.future[0], future: h.future.slice(1) } : h));
 
   const isBg = cat === BG;
+  const isMood = cat === MOOD;
+  const plain = !isBg && !isMood;
   const keys = Object.keys(schema[family]).filter((k) => family !== "human" || !HIDDEN_KEYS.has(k));
   const isHair = family === "human" && cat === "hair";
   const pickFamily = (f: Family) => {
@@ -163,6 +168,10 @@ function Koh() {
             {label(k)}
           </button>
         ))}
+        <button className={"cat" + (isMood ? " on" : "")} onClick={() => setCat(MOOD)}>
+          <span className="ico">☺</span>
+          Expression
+        </button>
         <button className={"cat" + (isBg ? " on" : "")} onClick={() => setCat(BG)}>
           <span className="ico bgico" style={{ background: bgCss(bg) }} />
           Background
@@ -171,8 +180,8 @@ function Koh() {
 
       <section className="panel">
         <header>
-          <h2>{isBg ? "Background" : label(cat)}</h2>
-          {!isBg && (
+          <h2>{isBg ? "Background" : isMood ? "Expression" : label(cat)}</h2>
+          {plain && (
             <button className="icon-btn" title={`Shuffle ${label(cat)}`} onClick={shuffleCategory}>
               <Icon d={SHUFFLE} />
             </button>
@@ -218,13 +227,20 @@ function Koh() {
             </div>
           </>
         )}
-        {!isBg && takesColor(family, cat) && (
+        {isMood && (
+          <div className="grid">
+            {EXPRESSIONS.map((e) => (
+              <button key={e} title={e} aria-label={e} className="tile" onClick={() => commit({ state: withExpression(family, state, e), bg })} dangerouslySetInnerHTML={{ __html: previewSvg(family, withExpression(family, state, e)) }} />
+            ))}
+          </div>
+        )}
+        {plain && takesColor(family, cat) && (
           <label className="picker">
             <input type="color" value={isHex(current) ? current : PICKER_START[family]} onChange={(e) => setColor(cat, e.target.value)} />
             <span>{isHex(current) ? current : "Pick any colour"}</span>
           </label>
         )}
-        {!isBg && <div className="grid">
+        {plain && <div className="grid">
           {options.map((v) => (
             <button
               key={v}
@@ -257,6 +273,10 @@ function Koh() {
                 ))}
               </div>
               <button onClick={() => downloadSvg(family, exportSvg(family))}>Download SVG</button>
+              <button onClick={() => downloadSvg(family, animatedSvg(family, state, bg))}>Download animated SVG</button>
+              <a href={`/kit/${code}.zip`} download>
+                Download brand kit (.zip)
+              </a>
               <button onClick={copyLink}>{copied ? "Copied" : "Copy link"}</button>
             </div>
           )}

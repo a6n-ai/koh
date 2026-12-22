@@ -1,6 +1,6 @@
 import { TILT, humanLayers } from "./human";
 import { isHex } from "./color";
-import { GRADIENTS, aiFace, toolFace } from "./mascot";
+import { GRADIENTS, aiFace, aiLayers, toolFace, toolLayers } from "./mascot";
 import { BGS, DEFAULTS, DEFS, SCHEMA, aiSVG, humanSVG, pickRandom, rng, toolSVG } from "./parts";
 
 export type Mode = "trio" | "human" | "ai" | "tool";
@@ -48,6 +48,26 @@ export function svgOf(mode: Mode, state: AvatarState, bg: string): string {
   }
   const back = bg === "transparent" ? "" : `<rect width="1536" height="512" fill="${bgFill(bg)}"/>`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1536 512" width="1536" height="512">${DEFS}${back}<g>${FIT(humanSVG(state.human))}</g><g transform="translate(512 0)">${FIT(aiSVG(state.ai))}</g><g transform="translate(1024 0)">${FIT(toolSVG(state.tool))}</g></svg>`;
+}
+
+const MOTION = `<style>.bob{animation:koh-bob 3.4s ease-in-out infinite}.blink{transform-box:fill-box;transform-origin:center;animation:koh-blink 4.6s infinite}@keyframes koh-bob{50%{transform:translateY(-7px)}}@keyframes koh-blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.08)}}@media (prefers-reduced-motion:reduce){.bob,.blink{animation:none}}</style>`;
+
+// The same drawing with a slow idle bob and a blink. The motion is plain CSS inside the SVG, so it plays in an <img> tag.
+export function animatedSvg(f: Family, state: AvatarState, bg: string): string {
+  const eyes = (e: string) => (e ? `<g class="blink">${e}</g>` : "");
+  let art: string;
+  if (f === "human") {
+    const l = humanLayers(state.human);
+    art = `<g transform="${TILT}">${l.hairBack}${l.ears}${l.face}${l.mouth}${l.hairFront}${l.brows}${eyes(l.eyes)}${l.nose}${l.eyewear}${l.arms}${l.accessory}</g>`;
+  } else if (f === "ai") {
+    const l = aiLayers(state.ai);
+    art = l.top + l.side + l.body + eyes(l.eyes) + l.nose + l.mouth + l.extra;
+  } else {
+    const l = toolLayers(state.tool);
+    art = l.body + eyes(l.eyes) + l.mouth + l.extra;
+  }
+  const back = bg === "transparent" ? "" : `<rect width="512" height="512" fill="${bgFill(bg)}"/>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">${DEFS}${MOTION}${back}<g class="bob">${FIT(art)}</g></svg>`;
 }
 
 const LABELS: Record<string, string> = { skin: "Skin tone", accessory: "Accessories" };
@@ -110,6 +130,7 @@ export function cropOf(f: Family, key: string, s: AvatarState): string | undefin
   const face = f === "ai" ? aiFace(s.ai) : toolFace(s.tool);
   if (key === "eyes") return `${face.x - 90} ${face.ey - 90} 180 180`;
   if (key === "mouth") return `${face.x - 90} ${face.my - 90} 180 180`;
+  if (key === "nose") return `${face.x - 90} ${face.ny - 90} 180 180`;
   return "30 30 452 452";
 }
 
@@ -138,26 +159,31 @@ export const COLOR_KEYS: Record<string, string[]> = { human: ["skin", "hairFill"
 export { isHex };
 export const takesColor = (f: Family, k: string) => !!COLOR_KEYS[f]?.includes(k);
 
+// Categories added after codes were already shared. Their characters go at the end of the code, so a code made before
+// them (shorter by TAIL.length) still decodes and reads them as "none".
+const TAIL: [Family, string][] = [["ai", "nose"]];
+const isTail = (f: Family, k: string) => TAIL.some(([tf, tk]) => tf === f && tk === k);
+const ORDER: [Family, string][] = [...FAMILIES.flatMap((f) => Object.keys(schema[f]).filter((k) => !isTail(f, k)).map((k): [Family, string] => [f, k])), ...TAIL];
+
 export function encode(family: Family, s: AvatarState, bg: string): string {
   const bgCustom = !BGS.includes(bg) && isHex(bg);
   let out = family[0] + (bgCustom ? "-" : DIGITS[BGS.indexOf(bg)]);
   let custom = bgCustom ? bg.slice(1) : "";
-  for (const f of FAMILIES) {
-    for (const k of Object.keys(schema[f])) {
-      const i = schema[f][k].indexOf(s[f][k]);
-      if (i < 0 && takesColor(f, k) && isHex(s[f][k])) {
-        out += "-";
-        custom += s[f][k].slice(1);
-      } else out += DIGITS[i];
-    }
+  for (const [f, k] of ORDER) {
+    const i = schema[f][k].indexOf(s[f][k]);
+    if (i < 0 && takesColor(f, k) && isHex(s[f][k])) {
+      out += "-";
+      custom += s[f][k].slice(1);
+    } else out += DIGITS[i];
   }
   return custom ? `${out}.${custom}` : out;
 }
 
 export function decode(raw: string | undefined): { family: Family; state: AvatarState; bg: string } | null {
   const [code, custom = ""] = (raw ?? "").split(".");
-  const total = FAMILIES.reduce((n, f) => n + Object.keys(schema[f]).length, 2);
-  if (code.length !== total) return null;
+  const total = ORDER.length + 2;
+  const legacy = code.length === total - TAIL.length;
+  if (code.length !== total && !legacy) return null;
   const family = FAMILIES.find((f) => f[0] === code[0]);
   const bgCustom = code[1] === "-" ? `#${custom.slice(0, 6)}` : undefined;
   let c = bgCustom ? 6 : 0;
@@ -165,17 +191,16 @@ export function decode(raw: string | undefined): { family: Family; state: Avatar
   if (!family || bg === undefined || (bgCustom !== undefined && !isHex(bgCustom))) return null;
   const state = defaultState();
   let i = 2;
-  for (const f of FAMILIES) {
-    for (const k of Object.keys(schema[f])) {
-      let v: string | undefined;
-      if (code[i++] === "-" && takesColor(f, k)) {
-        v = `#${custom.slice(c, c + 6)}`;
-        c += 6;
-        if (!isHex(v)) return null;
-      } else v = schema[f][k][DIGITS.indexOf(code[i - 1])];
-      if (v === undefined) return null;
-      state[f][k] = v;
-    }
+  for (const [f, k] of ORDER) {
+    if (legacy && isTail(f, k)) continue;
+    let v: string | undefined;
+    if (code[i++] === "-" && takesColor(f, k)) {
+      v = `#${custom.slice(c, c + 6)}`;
+      c += 6;
+      if (!isHex(v)) return null;
+    } else v = schema[f][k][DIGITS.indexOf(code[i - 1])];
+    if (v === undefined) return null;
+    state[f][k] = v;
   }
   if (c !== custom.length) return null;
   return { family, state, bg };

@@ -15,7 +15,9 @@ import { Route as DocsRouteImport } from './routes/docs'
 import { Route as LlmsDottxtRouteImport } from './routes/llms[.]txt'
 import { Route as McpRouteImport } from './routes/mcp'
 import { Route as ACodeRouteImport } from './routes/a.$code'
+import { Route as KitCodeRouteImport } from './routes/kit.$code'
 import { Route as OgCodeRouteImport } from './routes/og.$code'
+import { Route as SheetCodesRouteImport } from './routes/sheet.$codes'
 import { Route as DotwellKnownMcpServerCardDotjsonRouteImport } from './routes/[.]well-known.mcp.server-card[.]json'
 
 const IndexRoute = IndexRouteImport.update({
@@ -48,9 +50,19 @@ const ACodeRoute = ACodeRouteImport.update({
   path: '/a/$code',
   getParentRoute: () => rootRouteImport,
 } as any)
+const KitCodeRoute = KitCodeRouteImport.update({
+  id: '/kit/$code',
+  path: '/kit/$code',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const OgCodeRoute = OgCodeRouteImport.update({
   id: '/og/$code',
   path: '/og/$code',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SheetCodesRoute = SheetCodesRouteImport.update({
+  id: '/sheet/$codes',
+  path: '/sheet/$codes',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DotwellKnownMcpServerCardDotjsonRoute =
@@ -67,7 +79,9 @@ export interface FileRoutesByFullPath {
   '/llms.txt': typeof LlmsDottxtRoute
   '/mcp': typeof McpRoute
   '/a/$code': typeof ACodeRoute
+  '/kit/$code': typeof KitCodeRoute
   '/og/$code': typeof OgCodeRoute
+  '/sheet/$codes': typeof SheetCodesRoute
   '/.well-known/mcp/server-card.json': typeof DotwellKnownMcpServerCardDotjsonRoute
 }
 export interface FileRoutesByTo {
@@ -77,7 +91,9 @@ export interface FileRoutesByTo {
   '/llms.txt': typeof LlmsDottxtRoute
   '/mcp': typeof McpRoute
   '/a/$code': typeof ACodeRoute
+  '/kit/$code': typeof KitCodeRoute
   '/og/$code': typeof OgCodeRoute
+  '/sheet/$codes': typeof SheetCodesRoute
   '/.well-known/mcp/server-card.json': typeof DotwellKnownMcpServerCardDotjsonRoute
 }
 export interface FileRoutesById {
@@ -88,7 +104,9 @@ export interface FileRoutesById {
   '/llms.txt': typeof LlmsDottxtRoute
   '/mcp': typeof McpRoute
   '/a/$code': typeof ACodeRoute
+  '/kit/$code': typeof KitCodeRoute
   '/og/$code': typeof OgCodeRoute
+  '/sheet/$codes': typeof SheetCodesRoute
   '/.well-known/mcp/server-card.json': typeof DotwellKnownMcpServerCardDotjsonRoute
 }
 export interface FileRouteTypes {
@@ -100,7 +118,9 @@ export interface FileRouteTypes {
     | '/llms.txt'
     | '/mcp'
     | '/a/$code'
+    | '/kit/$code'
     | '/og/$code'
+    | '/sheet/$codes'
     | '/.well-known/mcp/server-card.json'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -110,7 +130,9 @@ export interface FileRouteTypes {
     | '/llms.txt'
     | '/mcp'
     | '/a/$code'
+    | '/kit/$code'
     | '/og/$code'
+    | '/sheet/$codes'
     | '/.well-known/mcp/server-card.json'
   id:
     | '__root__'
@@ -120,7 +142,9 @@ export interface FileRouteTypes {
     | '/llms.txt'
     | '/mcp'
     | '/a/$code'
+    | '/kit/$code'
     | '/og/$code'
+    | '/sheet/$codes'
     | '/.well-known/mcp/server-card.json'
   fileRoutesById: FileRoutesById
 }
@@ -131,7 +155,9 @@ export interface RootRouteChildren {
   LlmsDottxtRoute: typeof LlmsDottxtRoute
   McpRoute: typeof McpRoute
   ACodeRoute: typeof ACodeRoute
+  KitCodeRoute: typeof KitCodeRoute
   OgCodeRoute: typeof OgCodeRoute
+  SheetCodesRoute: typeof SheetCodesRoute
   DotwellKnownMcpServerCardDotjsonRoute: typeof DotwellKnownMcpServerCardDotjsonRoute
 }
 
@@ -179,11 +205,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ACodeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/kit/$code': {
+      id: '/kit/$code'
+      path: '/kit/$code'
+      fullPath: '/kit/$code'
+      preLoaderRoute: typeof KitCodeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/og/$code': {
       id: '/og/$code'
       path: '/og/$code'
       fullPath: '/og/$code'
       preLoaderRoute: typeof OgCodeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sheet/$codes': {
+      id: '/sheet/$codes'
+      path: '/sheet/$codes'
+      fullPath: '/sheet/$codes'
+      preLoaderRoute: typeof SheetCodesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/.well-known/mcp/server-card.json': {
@@ -203,7 +243,9 @@ const rootRouteChildren: RootRouteChildren = {
   LlmsDottxtRoute: LlmsDottxtRoute,
   McpRoute: McpRoute,
   ACodeRoute: ACodeRoute,
+  KitCodeRoute: KitCodeRoute,
   OgCodeRoute: OgCodeRoute,
+  SheetCodesRoute: SheetCodesRoute,
   DotwellKnownMcpServerCardDotjsonRoute: DotwellKnownMcpServerCardDotjsonRoute,
 }
 export const routeTree = rootRouteImport

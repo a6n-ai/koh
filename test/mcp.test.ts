@@ -10,7 +10,7 @@ const body = (r: any) => JSON.parse(r.result.content[0].text);
 
 describe("mcp", () => {
   it("lists tools and ignores notifications", () => {
-    expect((handleMcp({ id: 1, method: "tools/list" }, "") as any).result.tools).toHaveLength(6);
+    expect((handleMcp({ id: 1, method: "tools/list" }, "") as any).result.tools).toHaveLength(8);
     expect(handleMcp({ method: "notifications/initialized" }, "")).toBeNull();
   });
 
@@ -159,5 +159,59 @@ describe("inline png", () => {
     const bad = await ask("create_avatar", { family: "nope", format: "png" });
     expect(bad.result.isError).toBe(true);
     expect(bad.result.content).toHaveLength(1);
+  });
+});
+
+describe("team_sheet", () => {
+  it("makes a sheet from a family and count, repeatably", () => {
+    const a = body(call("team_sheet", { family: "human", count: 5, seed: "t" }));
+    const b = body(call("team_sheet", { family: "human", count: 5, seed: "t" }));
+    expect(a.codes).toHaveLength(5);
+    expect(a.codes).toEqual(b.codes);
+    expect(new Set(a.codes).size).toBe(5);
+    expect(a.cols).toBe(4);
+    expect(a.svg).toContain("<svg");
+    expect(a.sheetUrl).toBe(`https://x.test/sheet/${a.codes.join(",")}.png?cols=4`);
+  });
+
+  it("takes existing codes, and refuses bad input", () => {
+    const one = body(call("create_avatar", { family: "ai" })).code;
+    const two = body(call("create_avatar", { family: "tool" })).code;
+    const s = body(call("team_sheet", { codes: [one, two], cols: 2 }));
+    expect(s.codes).toEqual([one, two]);
+    expect(call("team_sheet", { codes: [one, "nope"] }).result.isError).toBe(true);
+    expect(call("team_sheet", { family: "human", count: 13 }).result.isError).toBe(true);
+    expect(call("team_sheet", { codes: [] }).result.isError).toBe(true);
+  });
+});
+
+describe("expressions", () => {
+  it("every mood uses values that exist in every family", async () => {
+    const { schema, defaultState } = await import("../src/lib/avatar");
+    const { EXPRESSIONS, withExpression } = await import("../src/lib/expressions");
+    for (const f of ["human", "ai", "tool"] as const) {
+      for (const e of EXPRESSIONS) {
+        const out = withExpression(f, defaultState(), e)[f];
+        for (const [k, v] of Object.entries(out)) if (schema[f][k]) expect(schema[f][k], `${f}.${k}=${v} for ${e}`).toContain(v);
+      }
+    }
+  });
+
+  it("sets the face, keeps the rest, and lets explicit options win", () => {
+    const made = body(call("create_avatar", { family: "human", seed: "x", expression: "surprised", options: { mouth: "smile" } }));
+    expect(made.options.eyes).toBe("big");
+    expect(made.options.mouth).toBe("smile");
+    const base = body(call("create_avatar", { family: "human", seed: "x" }));
+    expect(made.options.hair).toBe(base.options.hair);
+    expect(call("create_avatar", { family: "human", expression: "nope" }).result.isError).toBe(true);
+  });
+
+  it("gives a code per mood and a sheet", () => {
+    const code = body(call("create_avatar", { family: "ai", seed: "y" })).code;
+    const r = body(call("avatar_expressions", { code, expressions: ["happy", "wink", "sad"] }));
+    expect(r.expressions.map((e: any) => e.expression)).toEqual(["happy", "wink", "sad"]);
+    expect(new Set(r.expressions.map((e: any) => e.code)).size).toBe(3);
+    expect(r.sheetUrl).toContain("/sheet/");
+    expect(body(call("avatar_expressions", { code })).expressions).toHaveLength(10);
   });
 });

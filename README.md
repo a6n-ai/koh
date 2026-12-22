@@ -44,14 +44,15 @@ pnpm build
   namespace and by the browser. The cache key includes `ART_VERSION`, a hash of
   the part lists, so adding or reordering parts never serves an old drawing.
 - `/mcp` MCP server (stateless JSON-RPC over POST). Tools: `list_parts`,
-  `create_avatar`, `edit_avatar`, `avatar_variants`, `random_avatar`,
-  `decode_avatar`. Pass `format: "png"` to get the avatar back as an inline PNG
+  `create_avatar`, `edit_avatar`, `avatar_variants`, `avatar_expressions`,
+  `team_sheet`, `random_avatar`, `decode_avatar`. `expression` (happy, wink, surprised and more) sets a mood. Pass `format: "png"` to get the avatar back as an inline PNG
   image (up to 512 px, at most 2 per request); every result has a `pngUrl`.
   `create_avatar` lists every category and value of every family in its schema.
   Limits: 60 requests a minute per IP (120 for `/a/`), bodies up to 16 KB,
   batches up to 10 messages. Over the limit answers 429 with `retry-after`. The
   Cloudflare rate limit binding counts per data centre, so it is a coarse guard.
 - `/og/<code>.png` a 1200 by 630 social card; `/create?face=<code>` points its `og:image` and `twitter:image` at it, so shared links show the avatar.
+- `/kit/<code>.zip` a brand kit (SVG, a PNG at every size, the share code, a README); `/sheet/<code>,<code>.png` up to 12 avatars on one sheet; `/a/<code>.svg?animate=1` an SVG that blinks and bobs.
 - `/docs` the documentation page, built from the same tool schema the MCP server serves.
 - For AI agents: `/llms.txt` (what the site does, every tool, URL forms, limits,
   built from the code so it stays current), `/.well-known/mcp/server-card.json`
