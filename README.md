@@ -45,7 +45,7 @@ pnpm build
   the part lists, so adding or reordering parts never serves an old drawing.
 - `/mcp` MCP server (stateless JSON-RPC over POST). Tools: `list_parts`,
   `create_avatar`, `edit_avatar`, `avatar_variants`, `avatar_expressions`,
-  `team_sheet`, `random_avatar`, `decode_avatar`. `expression` (happy, wink, surprised and more) sets a mood. Pass `format: "png"` to get the avatar back as an inline PNG
+  `team_sheet`, `random_avatar`, `decode_avatar`. `expression` (happy, wink, surprised and more) sets a mood. `occasion` (christmas, birthday, new-year, valentines, graduation) dresses an avatar for it, for example a Santa hat and beard for Christmas. Pass `format: "png"` to get the avatar back as an inline PNG
   image (up to 512 px, at most 2 per request); every result has a `pngUrl`.
   `create_avatar` lists every category and value of every family in its schema.
   Limits: 60 requests a minute per IP (120 for `/a/`), bodies up to 16 KB,

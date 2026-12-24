@@ -1,4 +1,5 @@
 import { EXPRESSIONS, withExpression } from "./expressions";
+import { OCCASION_NAMES, withOccasion } from "./occasions";
 import { sheetSvg, SHEET_MAX } from "./sheet";
 import { ART_VERSION, type AvatarState, type Family, BGS, PNG_SIZES, decode, encode, isHex, schema, shuffle, svgOf, takesColor } from "./avatar";
 
@@ -33,7 +34,7 @@ export const INSTRUCTIONS =
   "koh makes avatars (Personas by a6n). Three families: human (a face), ai (a mascot) and tool (an object with a face). " +
   "Call list_parts to see every category and value, then create_avatar with only the options you want; every other category is picked at random (pass seed to repeat one, or none to leave a category empty). " +
   "Each result has `code` (share code), `url` (editor link), `imageUrl` (SVG), `kitUrl` (a zip with the SVG and every PNG size) and `pngUrl` (PNG), at one of the sizes " + PNG_SIZES.join("/") + ". Pass format \"png\" to get the picture itself back as an image (up to 512 px). " +
-  "Colour categories (skin, hairFill, ai fill and accent, tool accent) and the background also take any #rrggbb. edit_avatar changes a few options on an existing code; `expression` (happy, wink, surprised and more) sets a mood and avatar_expressions shows one avatar in many; avatar_variants makes up to 12 at once; team_sheet puts up to 12 on one sheet; random_avatar with a seed is repeatable. " +
+  "Colour categories (skin, hairFill, ai fill and accent, tool accent) and the background also take any #rrggbb. edit_avatar changes a few options on an existing code; `occasion` (christmas, birthday, new-year, valentines, graduation) dresses an avatar for it and `expression` (happy, wink, surprised and more) sets a mood and avatar_expressions shows one avatar in many; avatar_variants makes up to 12 at once; team_sheet puts up to 12 on one sheet; random_avatar with a seed is repeatable. " +
   "Limit: 60 requests a minute per IP.";
 
 const bgProp = {
@@ -44,6 +45,8 @@ const bgProp = {
 const formatProp = { type: "string", enum: ["png"], description: "png: also return the avatar as an inline PNG image (at most 512 px; use pngUrl for larger)" };
 
 const expressionProp = { type: "string", enum: EXPRESSIONS, description: "a mood that sets eyes, mouth and (on a face) brows; options you pass explicitly win over it" };
+
+const occasionProp = { type: "string", enum: OCCASION_NAMES, description: "dress the avatar for an occasion (christmas adds a Santa hat and beard, an elf hat, reindeer antlers, snow or holly); options you pass explicitly win over it" };
 
 const READ_ONLY = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
 
@@ -68,6 +71,7 @@ export const TOOLS = [
         options: { type: "object", properties: optionProps, additionalProperties: false, description: "category -> option value; a value must belong to that family's list (list_parts shows it)" },
         seed: { type: "string", description: "fills the categories you leave out; the same seed and options give the same avatar. Default: a new random one each call" },
         expression: expressionProp,
+        occasion: occasionProp,
         background: bgProp,
         size: { type: "integer", enum: PNG_SIZES, description: "SVG and PNG width and height in pixels, default 512" },
         format: formatProp,
@@ -86,6 +90,7 @@ export const TOOLS = [
         code: { type: "string", description: "share code of the avatar to change" },
         options: { type: "object", properties: optionProps, additionalProperties: false, description: "category -> new value" },
         expression: expressionProp,
+        occasion: occasionProp,
         background: bgProp,
         size: { type: "integer", enum: PNG_SIZES, description: "SVG and PNG width and height in pixels, default 512" },
         format: formatProp,
@@ -104,6 +109,7 @@ export const TOOLS = [
         family: familyProp,
         count: { type: "integer", minimum: 2, maximum: 12, description: "how many, default 6" },
         options: { type: "object", properties: optionProps, additionalProperties: false, description: "category -> value shared by every avatar" },
+        occasion: occasionProp,
         background: bgProp,
         seed: { type: "string", description: "repeat the same set; default a new random set" },
       },
@@ -138,6 +144,7 @@ export const TOOLS = [
         family: familyProp,
         count: { type: "integer", minimum: 2, maximum: SHEET_MAX, description: "how many to make when no codes are given, default 6" },
         options: { type: "object", properties: optionProps, additionalProperties: false, description: "category -> value shared by every new avatar" },
+        occasion: occasionProp,
         background: bgProp,
         seed: { type: "string", description: "repeat the same set; default a new random set" },
         cols: { type: "integer", minimum: 1, maximum: 6, description: "columns, default 4 (or fewer for a small set)" },
@@ -150,7 +157,7 @@ export const TOOLS = [
     title: "Random avatar",
     annotations: READ_ONLY,
     description: "Make a random avatar. The same seed gives the same avatar.",
-    inputSchema: { type: "object", properties: { family: familyProp, seed: { type: "string" }, size: { type: "integer", enum: PNG_SIZES }, format: formatProp }, required: ["family"] },
+    inputSchema: { type: "object", properties: { family: familyProp, seed: { type: "string" }, occasion: occasionProp, size: { type: "integer", enum: PNG_SIZES }, format: formatProp }, required: ["family"] },
   },
   {
     name: "decode_avatar",
@@ -200,6 +207,12 @@ function expressionOf(v: unknown) {
   return v;
 }
 
+function occasionOf(v: unknown) {
+  if (v === undefined) return undefined;
+  if (typeof v !== "string" || !OCCASION_NAMES.includes(v)) throw new ToolError(`occasion must be one of ${OCCASION_NAMES.join(", ")}`);
+  return v;
+}
+
 function run(name: string, args: Json, origin: string): unknown {
   if (name === "list_parts") {
     const f = family(args);
@@ -209,7 +222,9 @@ function run(name: string, args: Json, origin: string): unknown {
     const f = family(args);
     const seed = seedOf(args);
     const ex = expressionOf(args.expression);
-    const base = shuffle(`${seed}-${f}`);
+    const oc = occasionOf(args.occasion);
+    const shuffled = shuffle(`${seed}-${f}`);
+    const base = oc ? withOccasion(f, shuffled, oc, seed) : shuffled;
     const state = ex ? withExpression(f, base, ex) : base;
     apply(f, state, args.options);
     return { seed, ...result(f, state, backgroundOf(args.background, "transparent"), origin, sizeOf(args)) };
@@ -218,7 +233,9 @@ function run(name: string, args: Json, origin: string): unknown {
     const d = decode(typeof args.code === "string" ? args.code : undefined);
     if (!d) throw new ToolError("not a valid share code");
     const ex = expressionOf(args.expression);
-    const state = ex ? withExpression(d.family, d.state, ex) : d.state;
+    const oc = occasionOf(args.occasion);
+    const dressed = oc ? withOccasion(d.family, d.state, oc, String(args.code)) : d.state;
+    const state = ex ? withExpression(d.family, dressed, ex) : dressed;
     apply(d.family, state, args.options);
     return result(d.family, state, backgroundOf(args.background, d.bg), origin, sizeOf(args));
   }
@@ -228,8 +245,9 @@ function run(name: string, args: Json, origin: string): unknown {
     if (!Number.isInteger(count) || count < 2 || count > 12) throw new ToolError("count must be a whole number from 2 to 12");
     const seed = seedOf(args);
     const bg = backgroundOf(args.background, "transparent");
+    const oc = occasionOf(args.occasion);
     const avatars = Array.from({ length: count }, (_, i) => {
-      const state = shuffle(`${seed}-${f}-${i}`);
+      const state = oc ? withOccasion(f, shuffle(`${seed}-${f}-${i}`), oc, `${seed}-${i}`) : shuffle(`${seed}-${f}-${i}`);
       apply(f, state, args.options);
       const { svg: _svg, ...rest } = result(f, state, bg, origin);
       return rest;
@@ -269,8 +287,9 @@ function run(name: string, args: Json, origin: string): unknown {
       if (!Number.isInteger(count) || count < 2 || count > SHEET_MAX) throw new ToolError(`count must be a whole number from 2 to ${SHEET_MAX}`);
       seed = seedOf(args);
       const bg = backgroundOf(args.background, "transparent");
+      const oc = occasionOf(args.occasion);
       items = Array.from({ length: count }, (_, i) => {
-        const state = shuffle(`${seed}-${f}-${i}`);
+        const state = oc ? withOccasion(f, shuffle(`${seed}-${f}-${i}`), oc, `${seed}-${i}`) : shuffle(`${seed}-${f}-${i}`);
         apply(f, state, args.options);
         return { f, state, bg };
       });
@@ -284,7 +303,8 @@ function run(name: string, args: Json, origin: string): unknown {
   if (name === "random_avatar") {
     const f = family(args);
     const seed = typeof args.seed === "string" && args.seed ? args.seed : Math.random().toString(36).slice(2, 9);
-    return { seed, ...result(f, shuffle(seed), "transparent", origin, sizeOf(args)) };
+    const oc = occasionOf(args.occasion);
+    return { seed, ...result(f, oc ? withOccasion(f, shuffle(seed), oc, seed) : shuffle(seed), "transparent", origin, sizeOf(args)) };
   }
   if (name === "decode_avatar") {
     const d = decode(typeof args.code === "string" ? args.code : undefined);

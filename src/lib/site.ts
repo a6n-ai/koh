@@ -29,6 +29,7 @@ ${tools}
 - Animated: ${ORIGIN}/a/<code>.svg?animate=1 is an SVG that blinks and bobs.
 - Sheet: ${ORIGIN}/sheet/<code>,<code>.png?cols=4 puts up to 12 avatars on one sheet (no names).
 - Brand kit: ${ORIGIN}/kit/<code>.zip is a zip with the SVG, a PNG at every size, the share code and a README.
+- Occasions: pass "occasion" (christmas, birthday, new-year, valentines, graduation) to the MCP create_avatar, edit_avatar, avatar_variants, team_sheet or random_avatar tool, for example a Santa hat and beard for christmas.
 - Docs: ${ORIGIN}/docs
 - Random landing wall: ${ORIGIN}/
 

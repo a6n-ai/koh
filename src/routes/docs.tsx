@@ -3,6 +3,7 @@ import { A6nMark, SiteHead } from "../components/brand";
 import { PNG_SIZES, schema, type Family } from "../lib/avatar";
 import { TOOLS } from "../lib/mcp";
 import { EXPRESSIONS } from "../lib/expressions";
+import { OCCASION_NAMES } from "../lib/occasions";
 import { ORIGIN } from "../lib/site";
 
 const FAMILIES: [Family, string][] = [
@@ -17,6 +18,7 @@ const TOC: [string, string][] = [
   ["images", "Images"],
   ["parts", "Parts"],
   ["moods", "Expressions"],
+  ["occasions", "Occasions"],
   ["colours", "Colours"],
   ["codes", "Share codes"],
   ["limits", "Limits"],
@@ -165,6 +167,11 @@ function Docs() {
         <p>
           <code>expression</code> on <code>create_avatar</code> and <code>edit_avatar</code> sets the eyes, mouth and (on a face) brows to a mood: {EXPRESSIONS.join(", ")}. Options you pass yourself win over the mood.{" "}
           <code>avatar_expressions</code> returns one code per mood for an avatar, plus a sheet of them all. In the editor, use the Expression tab.
+        </p>
+
+        <h2 id="occasions">Occasions</h2>
+        <p>
+          <code>occasion</code> on <code>create_avatar</code>, <code>edit_avatar</code>, <code>avatar_variants</code>, <code>team_sheet</code> and <code>random_avatar</code> dresses an avatar for one of: {OCCASION_NAMES.join(", ")}. For <code>christmas</code> a face gets a Santa hat and beard, an elf hat, reindeer antlers with a red nose, snowflakes or holly; an AI avatar gets a Santa hat, antlers, snow or holly; a tool avatar gets snow or holly. The same seed picks the same look, and options you pass yourself win over it.
         </p>
 
         <h2 id="colours">Colours</h2>

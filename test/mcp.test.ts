@@ -42,7 +42,7 @@ describe("mcp", () => {
 
   it("varies what it fills in, and repeats with a seed", () => {
     const make = (family: string, seed?: string) => body(call("create_avatar", { family, options: family === "human" ? { hair: "afroBig" } : {}, seed })).options;
-    const faces = Array.from({ length: 8 }, () => make("human"));
+    const faces = Array.from({ length: 8 }, (_, i) => make("human", `vary${i}`));
     expect(new Set(faces.map((o) => o.nose)).size).toBeGreaterThan(2);
     expect(new Set(faces.map((o) => o.ears)).size).toBeGreaterThan(2);
     expect(faces.every((o) => o.hair === "afroBig" && o.eyes !== "none" && o.mouth !== "none")).toBe(true);
@@ -215,5 +215,50 @@ describe("expressions", () => {
     expect(body(call("avatar_expressions", { code })).expressions).toHaveLength(10);
     expect(body(call("avatar_expressions", { code, expressions: ["happy", "happy", "wink"] })).expressions).toHaveLength(2);
     expect(call("avatar_expressions", { code, expressions: Array(500).fill("happy") }).result.isError).toBe(true);
+  });
+});
+
+describe("occasions", () => {
+  it("every look uses values that exist in its family", async () => {
+    const { schema, defaultState } = await import("../src/lib/avatar");
+    const { OCCASION_NAMES, withOccasion } = await import("../src/lib/occasions");
+    for (const f of ["human", "ai", "tool"] as const) {
+      for (const o of OCCASION_NAMES) {
+        for (let i = 0; i < 40; i++) {
+          const out = withOccasion(f, defaultState(), o, `s${i}`)[f];
+          for (const [k, v] of Object.entries(out)) if (schema[f][k]) expect(schema[f][k], `${f}.${k}=${v} for ${o}`).toContain(v);
+        }
+      }
+    }
+  });
+
+  it("dresses an avatar for christmas, repeatably, and explicit options win", () => {
+    const seen = new Set<string>();
+    for (let i = 0; i < 30; i++) {
+      const o = body(call("create_avatar", { family: "human", seed: `c${i}`, occasion: "christmas" })).options;
+      seen.add(o.accessory);
+      expect(["santaHat", "elfHat", "antlers", "snowflakes", "holly"]).toContain(o.accessory);
+      if (o.accessory === "santaHat") expect(o.mouth).toBe("santaBeard");
+      if (o.accessory === "antlers") expect(o.nose).toBe("rudolph");
+    }
+    expect(seen.size).toBeGreaterThan(2);
+    const a = body(call("create_avatar", { family: "human", seed: "r", occasion: "christmas" }));
+    expect(body(call("create_avatar", { family: "human", seed: "r", occasion: "christmas" })).code).toBe(a.code);
+    expect(body(call("create_avatar", { family: "human", seed: "r", occasion: "christmas", options: { accessory: "none" } })).options.accessory).toBe("none");
+    expect(call("create_avatar", { family: "human", occasion: "easter" }).result.isError).toBe(true);
+  });
+
+  it("works for ai and tool avatars and on the other tools", () => {
+    for (const f of ["ai", "tool"]) {
+      const o = body(call("create_avatar", { family: f, seed: "z", occasion: "christmas" })).options;
+      expect([o.top, o.extra].some((v) => ["santaHat", "antlers", "snow", "holly"].includes(v))).toBe(true);
+    }
+    const v = body(call("avatar_variants", { family: "human", count: 6, seed: "v", occasion: "christmas" }));
+    expect(v.avatars).toHaveLength(6);
+    expect(body(call("random_avatar", { family: "ai", seed: "q", occasion: "christmas" })).code).toBeTruthy();
+    const sheet = body(call("team_sheet", { family: "human", count: 4, seed: "t", occasion: "christmas" }));
+    expect(sheet.codes).toHaveLength(4);
+    const edited = body(call("edit_avatar", { code: body(call("create_avatar", { family: "human", seed: "e" })).code, occasion: "christmas" }));
+    expect(["santaHat", "elfHat", "antlers", "snowflakes", "holly"]).toContain(edited.options.accessory);
   });
 });

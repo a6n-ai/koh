@@ -1,4 +1,4 @@
-import { INK } from "./human";
+import { INK, SNOWFLAKE } from "./human";
 import { LUCIDE } from "./lucide-tools";
 
 type Opts = Record<string, string>;
@@ -19,6 +19,8 @@ const FILLS: Record<string, string> = {
   dense: "url(#ht)",
   ...Object.fromEntries(GRADIENT_KEYS.map((k, i) => [k, `url(#kg${i})`])),
 };
+const XMAS_RED = "#e5303a";
+const XMAS_GREEN = "#1f9d55";
 const line = (w = 8) => `fill="none" stroke="${INK}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"`;
 const solid = (fill: string, w = 8) => `fill="${fill}" stroke="${INK}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
 
@@ -145,6 +147,13 @@ const TOPS: Record<string, (y: number, sp: number, c: string) => string> = {
     const one = `<path d="M${-sp} 16 Q${-sp - 24} -40 ${-sp - 4} -64 Q${-sp + 22} -30 ${-sp + 32} 10Z" transform="translate(256 ${y})" ${solid(c)}/>`;
     return one + mirror(one);
   },
+  santaHat: (y) =>
+    `<g transform="translate(256 ${y + 10}) rotate(-8)"><path d="M-54 0 C-56 -56 -10 -86 40 -76 C84 -66 100 -30 112 24 C96 6 72 0 56 0Z" fill="${XMAS_RED}" stroke="${INK}" stroke-width="8" stroke-linejoin="round"/><rect x="-68" y="-14" width="136" height="30" rx="15" fill="#fff" stroke="${INK}" stroke-width="8"/><circle cx="114" cy="32" r="16" fill="#fff" stroke="${INK}" stroke-width="8"/></g>`,
+  antlers: (y, sp) => {
+    const one = `<g transform="translate(256 ${y + 8})"><path d="M${-sp} 6 C${-sp - 8} -22 ${-sp - 16} -46 ${-sp - 38} -72 M${-sp - 10} -28 C${-sp - 26} -32 ${-sp - 42} -30 ${-sp - 54} -40 M${-sp - 22} -50 C${-sp - 22} -64 ${-sp - 16} -76 ${-sp - 6} -84"/></g>`;
+    const both = one + mirror(one);
+    return `<g fill="none" stroke-linecap="round" stroke-linejoin="round"><g stroke="${INK}" stroke-width="22">${both}</g><g stroke="#a8693a" stroke-width="9">${both}</g></g>`;
+  },
 };
 export const TOP_KEYS = Object.keys(TOPS);
 
@@ -173,18 +182,23 @@ const SIDES: Record<string, (ey: number, edge: number, top: number, c: string) =
 };
 export const SIDE_KEYS = Object.keys(SIDES);
 
+const flake = (x: number, y: number, k: number) =>
+  `<g transform="translate(${x} ${y}) scale(${k})" ${line(4 / k)}>${SNOWFLAKE}</g>`;
 const FLOATS: Record<string, (c: string) => string> = {
   sparks: (c) => star(442, 96, 1.5, c) + star(78, 132, 1, c),
   hearts: (c) => `<path d="${heartPath}" transform="translate(440 100) scale(1.2)" ${solid(c, 6)}/><path d="${heartPath}" transform="translate(76 130) scale(.8)" ${solid(c, 7)}/>`,
   sweat: () => `<path d="M440 70 Q420 104 440 120 Q462 104 440 70Z" fill="#fff" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/>`,
   bubble: () => `<g transform="translate(430 96)"><rect x="-44" y="-30" width="88" height="58" rx="22" fill="#fff" stroke="${INK}" stroke-width="7"/><path d="M-14 28 L-24 48 L8 28" fill="#fff" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/><g fill="${INK}"><circle cx="-18" cy="0" r="5"/><circle cx="0" cy="0" r="5"/><circle cx="18" cy="0" r="5"/></g></g>`,
+  snow: () => flake(442, 96, 2) + flake(76, 132, 1.5) + flake(430, 190, 1.1),
+  holly: () =>
+    `<g transform="translate(436 112)"><path d="M0 0 C-28 -22 -22 -50 4 -54 C6 -28 22 -16 0 0Z" fill="${XMAS_GREEN}" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/><path d="M0 0 C30 -8 46 -32 34 -52 C14 -46 -4 -28 0 0Z" fill="${XMAS_GREEN}" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/><g fill="${XMAS_RED}" stroke="${INK}" stroke-width="6"><circle cx="-10" cy="8" r="11"/><circle cx="12" cy="12" r="11"/><circle cx="2" cy="-6" r="11"/></g></g>`,
   question: () => `<g ${line(8)}><path d="M410 90 Q410 62 436 62 Q462 62 462 88 Q462 106 440 114 V124"/></g><circle cx="440" cy="148" r="6" fill="${INK}"/>`,
 };
 
 const blush = (cx: number, ey: number, gap: number) =>
   [-1, 1].map((d) => `<ellipse cx="${cx + d * (gap + 48)}" cy="${ey + 30}" rx="14" ry="9" fill="url(#htl)"/>`).join("");
 
-export const AI_EXTRAS = ["none", "blush", "sparks", "hearts", "sweat", "bubble", "question"];
+export const AI_EXTRAS = ["none", "blush", "sparks", "hearts", "sweat", "bubble", "question", "snow", "holly"];
 export const SCHEMA_AI: Record<string, string[]> = {
   shape: Object.keys(SHAPES),
   fill: [...Object.keys(FILLS), ...ACCENTS],
@@ -252,7 +266,7 @@ for (const [name, o] of Object.entries(LUCIDE)) {
   };
 }
 export const OBJECT_KEYS = Object.keys(OBJECTS);
-export const TOOL_EXTRAS = ["none", "blush", "sparkle", "sweat", "shadow", "hearts", "bubble"];
+export const TOOL_EXTRAS = ["none", "blush", "sparkle", "sweat", "shadow", "hearts", "bubble", "snow", "holly"];
 export const SCHEMA_TOOL: Record<string, string[]> = {
   object: OBJECT_KEYS,
   accent: ACCENTS,

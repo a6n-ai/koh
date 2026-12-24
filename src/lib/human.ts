@@ -106,6 +106,11 @@ export const EYEWEAR: Record<string, () => string> = {
   visor: () => `<g fill="${INK}"><path d="M168 244 Q256 232 344 244 L340 266 Q256 258 172 266Z"/></g>`,
 };
 
+// Christmas parts are the one place the art uses fixed colour: red, white and green read as Christmas only in those colours.
+const XMAS_RED = "#e5303a";
+const XMAS_GREEN = "#1f9d55";
+// Six arms with a small chevron on each, about 18 units across.
+export const SNOWFLAKE = [0, 60, 120, 180, 240, 300].map((a) => `<path transform="rotate(${a})" d="M0 0 V-18 M-5 -15 L0 -10 L5 -15"/>`).join("");
 // ---------------------------------------------------------------- nose (zone y 316-356, x 240-286), local origin (262,336)
 // Shapes are drawn small in local units and scaled up so every nose reads as large as the tall one.
 const NOSE_K = 1.5;
@@ -139,6 +144,7 @@ export const NOSES: Record<string, () => string> = {
   step: () => noseStroke("M-4 -18 V12 H16"),
   angle: () => noseStroke("M10 -16 L-6 8 L4 13"),
   comma: () => noseStroke("M2 -4 Q8 4 -2 12"),
+  rudolph: () => at(258, 334, `<g transform="scale(${NOSE_K})"><circle cx="0" cy="4" r="11" fill="${XMAS_RED}" stroke="${INK}" stroke-width="4"/><circle cx="-4" cy="0" r="3" fill="#fff"/></g>`),
 };
 
 // ---------------------------------------------------------------- mouth + facial hair (local origin (250,388))
@@ -160,7 +166,7 @@ const stubble = () => {
   return g;
 };
 
-export const MOUTH_BIG = new Set(["beard", "beardLong", "goatee", "stubble", "soulPatch", "chinstrap", "beardPointed", "beardSolid", "chinStrip", "dotsBeard", "hatchBeard", "mask"]);
+export const MOUTH_BIG = new Set(["beard", "beardLong", "goatee", "stubble", "soulPatch", "chinstrap", "beardPointed", "beardSolid", "chinStrip", "dotsBeard", "hatchBeard", "mask", "santaBeard"]);
 
 export const MOUTHS: Record<string, () => string> = {
   none: () => "",
@@ -233,6 +239,8 @@ export const MOUTHS: Record<string, () => string> = {
     `<path d="M128 292 C134 406 192 462 256 462 C322 462 378 406 384 292 C354 352 314 392 256 392 C198 392 156 352 128 292Z" fill="url(#ht)" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/><ellipse cx="248" cy="404" rx="34" ry="20" fill="#fff"/>${at(250, 392, smallMouth)}`,
   beardLong: () =>
     `<path d="M126 292 C124 420 176 490 256 498 C336 490 388 420 386 292 C354 352 314 392 256 392 C198 392 158 352 126 292Z" fill="url(#ht)" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/><path d="M200 420 V470 M256 424 V488 M312 420 V470" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round"/><ellipse cx="248" cy="404" rx="34" ry="20" fill="#fff"/>${at(250, 392, smallMouth)}`,
+  santaBeard: () =>
+    `<path d="M128 292 C130 384 150 428 184 452 C196 478 224 482 238 468 C252 488 282 486 292 468 C312 484 338 474 340 452 C378 430 394 384 386 292 C354 352 314 392 256 392 C198 392 158 352 126 292Z" fill="#fff" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/><path d="M168 440 C172 428 182 424 190 428 M330 440 C334 428 344 424 352 428" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>${at(250, 388, `<path d="M-52 4 Q-40 -20 -12 -8 Q0 -4 0 -2 Q0 -4 12 -8 Q40 -20 52 4 Q44 20 22 14 Q6 10 0 14 Q-6 10 -22 14 Q-44 20 -52 4Z" fill="#fff" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/><path d="M-14 24 Q2 34 18 24" ${stroke(5.5)}/>`)}`,
 };
 
 // ---------------------------------------------------------------- accessories
@@ -273,6 +281,18 @@ export const ACCESSORIES: Record<string, (covered: boolean) => string> = {
   mole: () => `<circle cx="318" cy="342" r="5" fill="${INK}"/>`,
   plaster: () => `<g transform="rotate(-28 320 330)"><rect x="296" y="320" width="48" height="20" rx="8" fill="#fff" stroke="${INK}" stroke-width="5"/><path d="M314 322 V338 M326 322 V338" ${stroke(3)}/></g>`,
   scar: () => `<path d="M184 318 l22 18 M190 332 l8 -8 M200 340 l8 -8" ${stroke(4.5)}/>`,
+  santaHat: () => `<g stroke="${INK}" stroke-width="6" stroke-linejoin="round"><path d="M168 116 C166 60 224 28 280 38 C334 48 372 88 390 152 C370 132 352 122 344 116Z" fill="${XMAS_RED}"/><rect x="154" y="102" width="204" height="38" rx="19" fill="#fff"/><circle cx="392" cy="158" r="21" fill="#fff"/></g>`,
+  elfHat: () => `<g stroke="${INK}" stroke-width="6" stroke-linejoin="round"><path d="M170 116 C196 76 240 40 296 10 C300 52 330 88 352 116Z" fill="${XMAS_GREEN}"/><rect x="158" y="102" width="196" height="32" rx="16" fill="${XMAS_RED}"/><circle cx="296" cy="12" r="11" fill="#f2b632"/></g>`,
+  antlers: () => {
+    const one = `<path d="M196 128 C186 92 176 62 150 36 M182 84 C168 72 150 70 136 76 M168 54 C162 40 166 28 176 22"/>`;
+    const both = `${one}<g transform="translate(512 0) scale(-1 1)">${one}</g>`;
+    return `<g fill="none" stroke-linecap="round" stroke-linejoin="round"><g stroke="${INK}" stroke-width="20">${both}</g><g stroke="#a8693a" stroke-width="8">${both}</g></g>`;
+  },
+  snowflakes: () => {
+    const flake = (x: number, y: number, k: number) => `<g transform="translate(${x} ${y}) scale(${k})" fill="none" stroke="${INK}" stroke-width="${(4 / k).toFixed(1)}" stroke-linecap="round" stroke-linejoin="round">${SNOWFLAKE}</g>`;
+    return flake(66, 86, 1.5) + flake(446, 70, 1.2) + flake(430, 150, 0.9) + flake(92, 160, 0.9);
+  },
+  holly: () => `<g stroke="${INK}" stroke-width="5" stroke-linejoin="round"><path d="M404 156 C380 134 386 108 410 104 C412 128 426 140 404 156Z" fill="${XMAS_GREEN}"/><path d="M404 156 C432 148 448 126 436 106 C416 112 400 130 404 156Z" fill="${XMAS_GREEN}"/><circle cx="394" cy="162" r="9" fill="${XMAS_RED}"/><circle cx="414" cy="166" r="9" fill="${XMAS_RED}"/><circle cx="404" cy="148" r="9" fill="${XMAS_RED}"/></g>`,
 };
 
 // ---------------------------------------------------------------- hair
