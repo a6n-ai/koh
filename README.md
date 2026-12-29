@@ -95,7 +95,7 @@ yours to use anywhere. The Lucide-derived tool bodies come from Lucide (ISC).
 One Worker named `koh` with the custom domain `koh.a6n.ai` and a KV namespace
 `AVATARS` (created on first deploy).
 
-`.github/workflows/deploy.yml`: pushes to main run typecheck, tests and build,
-then deploy while the repo variable `KOH_DEPLOY` is `1` (set it to `0` to pause),
-and smoke-test the live site. Repo secrets: `CLOUDFLARE_API_TOKEN`,
-`CLOUDFLARE_ACCOUNT_ID`. Manual deploy: `pnpm build && pnpm exec wrangler deploy`.
+`.github/workflows/ci.yml` runs typecheck, tests, build and a secret scan. After
+it passes on main, Cloudflare Workers Builds deploys from the private deploy
+repository and smoke-tests the live site. To pause, disable builds for the `koh`
+Worker in the Cloudflare dashboard. Roll back with `pnpm exec wrangler rollback`.
