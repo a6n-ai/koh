@@ -24,3 +24,12 @@ export function SiteHead({ children }: { children?: React.ReactNode }) {
     </header>
   );
 }
+
+export const UNDO = "M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3";
+export const REDO = "m15 14 5-5-5-5M20 9H10a6 6 0 0 0 0 12h3";
+
+export const Icon = ({ d }: { d: string }) => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d={d} />
+  </svg>
+);

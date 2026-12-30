@@ -1,7 +1,7 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { offered } from "../lib/parts";
 import { useEffect, useRef, useState } from "react";
-import { A6nMark } from "../components/brand";
+import { A6nMark, Icon, REDO, UNDO } from "../components/brand";
 import { EXPRESSIONS, withExpression } from "../lib/expressions";
 import { OCCASION_NAMES, withOccasion } from "../lib/occasions";
 import { ICONS } from "../lib/icons";
@@ -76,14 +76,7 @@ const OCC = "__occasion";
 type Snap = { state: AvatarState; bg: string };
 type History = { past: Snap[]; present: Snap; future: Snap[] };
 
-const Icon = ({ d }: { d: string }) => (
-  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <path d={d} />
-  </svg>
-);
 const SHUFFLE = "M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5";
-const UNDO = "M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3";
-const REDO = "m15 14 5-5-5-5M20 9H10a6 6 0 0 0 0 12h3";
 
 function Koh() {
   const { face } = Route.useSearch();
@@ -166,6 +159,9 @@ function Koh() {
             </button>
           ))}
         </div>
+        <Link to="/styles" className="more">
+          More styles →
+        </Link>
         {keys.map((k) => (
           <button key={k} className={"cat" + (cat === k ? " on" : "")} onClick={() => setCat(k)}>
             <span className="ico" dangerouslySetInnerHTML={{ __html: ICONS[k] ?? "" }} />
