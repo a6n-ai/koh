@@ -10,6 +10,7 @@ export const ICONS: Record<string, string> = {
   brows: wrap('<path d="M3 17 Q13 6 25 15"/>'),
   eyewear: wrap('<circle cx="8" cy="14" r="4.5"/><circle cx="20" cy="14" r="4.5"/><path d="M12.5 14 H15.5"/>'),
   nose: wrap('<path d="M16 4 L11 22 H18"/>'),
+  spacing: wrap(dot(8,14,3)+dot(20,14,3)),
   pose: wrap('<g transform="rotate(14 14 14)"><ellipse cx="14" cy="13" rx="7" ry="9"/>'+dot(11.5,12,1.4)+dot(16.5,12,1.4)+'</g>'),
   mouth: wrap('<path d="M5 11 Q14 23 23 11"/>'),
   hair: wrap('<path d="M4 22 V12 Q4 5 14 5 Q24 5 24 12 V22 M9 9 V22 M14 7 V22 M19 9 V22"/>'),

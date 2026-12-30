@@ -1,7 +1,7 @@
 import { TILT, humanLayers } from "./human";
 import { rotateOf } from "./pose";
 import { isHex } from "./color";
-import { GRADIENTS, aiFace, aiLayers, toolFace, toolLayers } from "./mascot";
+import { GRADIENTS, aiFace, toolFace, toolLayers } from "./mascot";
 import { BGS, DEFAULTS, DEFS, SCHEMA, aiSVG, humanSVG, pickRandom, rng, toolSVG } from "./parts";
 
 export type Mode = "trio" | "human" | "ai" | "tool";
@@ -16,8 +16,8 @@ import { hash } from "./parts";
 
 // Share codes are option indexes in schema order, so any schema change can change what a stored code draws.
 // Cached renders (KV, browsers) are keyed by this, so they cannot outlive the drawing they were made from.
-// RENDER changes whenever the drawing changes without the schema changing (for example the ink wobble), so caches reset.
-const RENDER = "ink1";
+// RENDER changes whenever the drawing changes without the schema changing (for example the line style), so caches reset.
+const RENDER = "smooth1";
 export const ART_VERSION = hash(RENDER + JSON.stringify(SCHEMA)).toString(36);
 
 export const defaultState = (): AvatarState => structuredClone(DEFAULTS);
@@ -26,7 +26,7 @@ export function shuffle(seed: string): AvatarState {
   const r = rng(seed);
   const state = defaultState();
   for (const f of Object.keys(schema) as Family[]) {
-    for (const k of Object.keys(schema[f])) state[f][k] = pickRandom(r, k, schema[f][k]);
+    for (const k of Object.keys(schema[f])) state[f][k] = pickRandom(r, f, k, schema[f][k]);
   }
   return state;
 }
@@ -42,8 +42,8 @@ export const bgCss = (bg: string) => {
 const parts = { human: humanSVG, ai: aiSVG, tool: toolSVG } as const;
 
 // Long hair and hats reach the edge of the canvas; shrink the figure so it sits inside a round crop.
-// The ink filter gives every line the slight wobble of a pen drawing; the pose tilts the head inside it.
-const FIT = (inner: string, pose?: string) => `<g transform="translate(256 262) scale(0.78) translate(-256 -285)" filter="url(#kohInk)"><g transform="${rotateOf(pose)}">${inner}</g></g>`;
+// The pose tilts the head inside the frame.
+const FIT = (inner: string, pose?: string) => `<g transform="translate(256 262) scale(0.78) translate(-256 -285)"><g transform="${rotateOf(pose)}">${inner}</g></g>`;
 
 export function svgOf(mode: Mode, state: AvatarState, bg: string): string {
   if (mode !== "trio") {
@@ -64,8 +64,7 @@ export function animatedSvg(f: Family, state: AvatarState, bg: string): string {
     const l = humanLayers(state.human);
     art = `<g transform="${TILT}">${l.hairBack}${l.ears}${l.face}${l.mouth}${l.hairFront}${l.brows}${eyes(l.eyes)}${l.nose}${l.eyewear}${l.arms}${l.accessory}</g>`;
   } else if (f === "ai") {
-    const l = aiLayers(state.ai);
-    art = l.top + l.side + l.body + eyes(l.eyes) + l.nose + l.mouth + l.extra;
+    art = aiSVG(state.ai, eyes);
   } else {
     const l = toolLayers(state.tool);
     art = l.body + eyes(l.eyes) + l.mouth + l.extra;
@@ -132,7 +131,9 @@ const TILE_LAYERS: Record<string, ("hairBack" | "ears" | "face" | "hairFront" | 
 
 export function cropOf(f: Family, key: string, s: AvatarState): string | undefined {
   if (f === "human") return HUMAN_CROPS[key];
-  const face = f === "ai" ? aiFace(s.ai) : toolFace(s.tool);
+  const face = f === "ai" ? aiFace() : toolFace(s.tool);
+  // A Gaze tile is small enough to show whole, which also shows the eyes against their shape.
+  if (f === "ai") return "30 30 452 452";
   if (key === "eyes") return `${face.x - 90} ${face.ey - 90} 180 180`;
   if (key === "mouth") return `${face.x - 90} ${face.my - 90} 180 180`;
   if (key === "nose") return `${face.x - 90} ${face.ny - 90} 180 180`;
@@ -140,7 +141,7 @@ export function cropOf(f: Family, key: string, s: AvatarState): string | undefin
 }
 
 export function partSvg(f: Family, s: AvatarState, viewBox = "0 0 512 512"): string {
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}">${DEFS}<g filter="url(#kohInk)"><g transform="${rotateOf(s[f].pose)}">${parts[f](s[f])}</g></g></svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}">${DEFS}<g transform="${rotateOf(s[f].pose)}">${parts[f](s[f])}</g></svg>`;
 }
 
 export function tileSvg(f: Family, key: string, value: string, s: AvatarState): string {
@@ -149,38 +150,55 @@ export function tileSvg(f: Family, key: string, value: string, s: AvatarState): 
   const layers = f === "human" ? TILE_LAYERS[key] : undefined;
   if (!layers) return partSvg(f, next, cropOf(f, key, next));
   const l = humanLayers(next.human);
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${cropOf(f, key, next)}">${DEFS}<g filter="url(#kohInk)"><g transform="${TILT}">${layers.map((k) => l[k]).join("")}</g></g></svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${cropOf(f, key, next)}">${DEFS}<g transform="${TILT}">${layers.map((k) => l[k]).join("")}</g></svg>`;
 }
 
 export const previewSvg = (f: Family, s: AvatarState) => svgOf(f, s, "transparent");
 
-export const randomOf = (f: Family, key: string) => pickRandom(Math.random, key, schema[f][key]);
+export const randomOf = (f: Family, key: string) => pickRandom(Math.random, f, key, schema[f][key]);
 
 const FAMILIES: Family[] = ["human", "ai", "tool"];
 const DIGITS = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
 // Colour keys also take any #rrggbb from the picker. A custom colour is written as "-" in the option run and its six
 // hex digits are appended after a "." in the order they occur, so codes without custom colours keep their old shape.
-export const COLOR_KEYS: Record<string, string[]> = { human: ["skin", "hairFill"], ai: ["fill", "accent"], tool: ["accent"] };
+export const COLOR_KEYS: Record<string, string[]> = { human: ["skin", "hairFill"], ai: ["fill"], tool: ["accent"] };
 export { isHex };
 export const takesColor = (f: Family, k: string) => !!COLOR_KEYS[f]?.includes(k);
 
 // Categories added after codes were already shared. Their characters go at the end of the code, so a code made before
 // them (shorter by TAIL.length) still decodes and reads them as "none".
-const TAIL: [Family, string][] = [["ai", "nose"], ["human", "pose"], ["ai", "pose"], ["tool", "pose"]];
+const TAIL: [Family, string][] = [["ai", "nose"], ["human", "pose"], ["ai", "pose"], ["tool", "pose"], ["human", "hairPage"], ["ai", "spacing"]];
+// Every family shares one code, so a removed category keeps its position: written as 0 and skipped when read.
+const GONE = ["nose", "mouth", "top", "side", "extra", "accent"];
+const isGone = (f: Family, k: string) => f === "ai" && GONE.includes(k);
+// The order AI categories were added to codes in.
+const AI_SLOTS = ["shape", "fill", "eyes", "mouth", "top", "side", "extra", "accent"];
 const isTail = (f: Family, k: string) => TAIL.some(([tf, tk]) => tf === f && tk === k);
-const ORDER: [Family, string][] = [...FAMILIES.flatMap((f) => Object.keys(schema[f]).filter((k) => !isTail(f, k)).map((k): [Family, string] => [f, k])), ...TAIL];
+const ORDER: [Family, string][] = [
+  ...FAMILIES.flatMap((f) => (f === "ai" ? AI_SLOTS : Object.keys(schema[f]).filter((k) => !isTail(f, k))).map((k): [Family, string] => [f, k])),
+  ...TAIL,
+];
 
 export function encode(family: Family, s: AvatarState, bg: string): string {
   const bgCustom = !BGS.includes(bg) && isHex(bg);
   let out = family[0] + (bgCustom ? "-" : DIGITS[BGS.indexOf(bg)]);
   let custom = bgCustom ? bg.slice(1) : "";
   for (const [f, k] of ORDER) {
+    // Hair has more options than one character holds; its page is written here. Codes without it read as page 0.
+    if (k === "hairPage") {
+      out += DIGITS[Math.floor(schema.human.hair.indexOf(s.human.hair) / DIGITS.length)];
+      continue;
+    }
+    if (isGone(f, k)) {
+      out += DIGITS[0];
+      continue;
+    }
     const i = schema[f][k].indexOf(s[f][k]);
     if (i < 0 && takesColor(f, k) && isHex(s[f][k])) {
       out += "-";
       custom += s[f][k].slice(1);
-    } else out += DIGITS[i];
+    } else out += DIGITS[i % DIGITS.length];
   }
   return custom ? `${out}.${custom}` : out;
 }
@@ -199,12 +217,29 @@ export function decode(raw: string | undefined): { family: Family; state: Avatar
   let i = 2;
   for (const [j, [f, k]] of ORDER.entries()) {
     if (j >= present) continue;
+    if (k === "hairPage") {
+      const page = DIGITS.indexOf(code[i++]);
+      if (page < 0) return null;
+      if (page) state.human.hair = schema.human.hair[schema.human.hair.indexOf(state.human.hair) + page * DIGITS.length];
+      if (!state.human.hair) return null;
+      continue;
+    }
+    // A removed category may still hold a custom colour; step over its digits so later colours line up.
+    if (isGone(f, k)) {
+      if (code[i++] === "-") c += 6;
+      continue;
+    }
     let v: string | undefined;
     if (code[i++] === "-" && takesColor(f, k)) {
       v = `#${custom.slice(c, c + 6)}`;
       c += 6;
       if (!isHex(v)) return null;
-    } else v = schema[f][k][DIGITS.indexOf(code[i - 1])];
+    } else {
+      const options = schema[f][k];
+      // Codes made before the Gaze look hold AI indexes past the new lists; wrap them so those links still draw.
+      const at = DIGITS.indexOf(code[i - 1]);
+      v = options[f === "ai" && at >= 0 ? at % options.length : at];
+    }
     if (v === undefined) return null;
     state[f][k] = v;
   }

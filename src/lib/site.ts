@@ -25,6 +25,7 @@ ${tools}
 ## Plain URLs
 
 - Editor: ${ORIGIN}/create?face=<code> opens a share code in the editor.
+- Options: ${ORIGIN}/schema.json is the JSON Schema of every family's options.
 - Image: ${ORIGIN}/a/<code>.svg?size=512 is the SVG for a code and ${ORIGIN}/a/<code>.png?size=512 the PNG. Sizes: ${PNG_SIZES.join(", ")}. Tools take format "png" to return the PNG inline (up to 512 px).
 - Animated: ${ORIGIN}/a/<code>.svg?animate=1 is an SVG that blinks and bobs.
 - Sheet: ${ORIGIN}/sheet/<code>,<code>.png?cols=4 puts up to 12 avatars on one sheet (no names).

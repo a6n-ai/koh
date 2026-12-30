@@ -7,27 +7,27 @@ type Look = Record<string, string>;
 const OCCASIONS: Record<string, Record<Family, Look[]>> = {
   christmas: {
     human: [{ accessory: "santaHat", mouth: "santaBeard" }, { accessory: "elfHat" }, { accessory: "antlers", nose: "rudolph" }, { accessory: "snowflakes" }, { accessory: "holly" }],
-    ai: [{ top: "santaHat" }, { top: "antlers" }, { extra: "snow" }, { extra: "holly" }],
+    ai: [{}],
     tool: [{ extra: "snow" }, { extra: "holly" }],
   },
   birthday: {
     human: [{ accessory: "partyHat" }, { accessory: "confetti" }, { accessory: "candle" }],
-    ai: [{ top: "crown" }, { extra: "sparks" }],
+    ai: [{}],
     tool: [{ extra: "sparkle" }],
   },
   "new-year": {
     human: [{ accessory: "stars" }, { accessory: "confetti" }, { accessory: "partyHat" }],
-    ai: [{ extra: "sparks" }],
+    ai: [{}],
     tool: [{ extra: "sparkle" }],
   },
   valentines: {
     human: [{ accessory: "hearts" }, { eyewear: "heart" }, { accessory: "bow" }],
-    ai: [{ extra: "hearts" }],
+    ai: [{}],
     tool: [{ extra: "hearts" }],
   },
   graduation: {
     human: [{ accessory: "gradCap" }],
-    ai: [{ top: "crown" }],
+    ai: [{}],
     tool: [{ extra: "sparkle" }],
   },
 };

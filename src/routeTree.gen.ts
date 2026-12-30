@@ -14,6 +14,7 @@ import { Route as CreateRouteImport } from './routes/create'
 import { Route as DocsRouteImport } from './routes/docs'
 import { Route as LlmsDottxtRouteImport } from './routes/llms[.]txt'
 import { Route as McpRouteImport } from './routes/mcp'
+import { Route as SchemaDotjsonRouteImport } from './routes/schema[.]json'
 import { Route as ACodeRouteImport } from './routes/a.$code'
 import { Route as KitCodeRouteImport } from './routes/kit.$code'
 import { Route as OgCodeRouteImport } from './routes/og.$code'
@@ -43,6 +44,11 @@ const LlmsDottxtRoute = LlmsDottxtRouteImport.update({
 const McpRoute = McpRouteImport.update({
   id: '/mcp',
   path: '/mcp',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SchemaDotjsonRoute = SchemaDotjsonRouteImport.update({
+  id: '/schema.json',
+  path: '/schema.json',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ACodeRoute = ACodeRouteImport.update({
@@ -78,6 +84,7 @@ export interface FileRoutesByFullPath {
   '/docs': typeof DocsRoute
   '/llms.txt': typeof LlmsDottxtRoute
   '/mcp': typeof McpRoute
+  '/schema.json': typeof SchemaDotjsonRoute
   '/a/$code': typeof ACodeRoute
   '/kit/$code': typeof KitCodeRoute
   '/og/$code': typeof OgCodeRoute
@@ -90,6 +97,7 @@ export interface FileRoutesByTo {
   '/docs': typeof DocsRoute
   '/llms.txt': typeof LlmsDottxtRoute
   '/mcp': typeof McpRoute
+  '/schema.json': typeof SchemaDotjsonRoute
   '/a/$code': typeof ACodeRoute
   '/kit/$code': typeof KitCodeRoute
   '/og/$code': typeof OgCodeRoute
@@ -103,6 +111,7 @@ export interface FileRoutesById {
   '/docs': typeof DocsRoute
   '/llms.txt': typeof LlmsDottxtRoute
   '/mcp': typeof McpRoute
+  '/schema.json': typeof SchemaDotjsonRoute
   '/a/$code': typeof ACodeRoute
   '/kit/$code': typeof KitCodeRoute
   '/og/$code': typeof OgCodeRoute
@@ -117,6 +126,7 @@ export interface FileRouteTypes {
     | '/docs'
     | '/llms.txt'
     | '/mcp'
+    | '/schema.json'
     | '/a/$code'
     | '/kit/$code'
     | '/og/$code'
@@ -129,6 +139,7 @@ export interface FileRouteTypes {
     | '/docs'
     | '/llms.txt'
     | '/mcp'
+    | '/schema.json'
     | '/a/$code'
     | '/kit/$code'
     | '/og/$code'
@@ -141,6 +152,7 @@ export interface FileRouteTypes {
     | '/docs'
     | '/llms.txt'
     | '/mcp'
+    | '/schema.json'
     | '/a/$code'
     | '/kit/$code'
     | '/og/$code'
@@ -154,6 +166,7 @@ export interface RootRouteChildren {
   DocsRoute: typeof DocsRoute
   LlmsDottxtRoute: typeof LlmsDottxtRoute
   McpRoute: typeof McpRoute
+  SchemaDotjsonRoute: typeof SchemaDotjsonRoute
   ACodeRoute: typeof ACodeRoute
   KitCodeRoute: typeof KitCodeRoute
   OgCodeRoute: typeof OgCodeRoute
@@ -196,6 +209,13 @@ declare module '@tanstack/react-router' {
       path: '/mcp'
       fullPath: '/mcp'
       preLoaderRoute: typeof McpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/schema.json': {
+      id: '/schema.json'
+      path: '/schema.json'
+      fullPath: '/schema.json'
+      preLoaderRoute: typeof SchemaDotjsonRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/a/$code': {
@@ -242,6 +262,7 @@ const rootRouteChildren: RootRouteChildren = {
   DocsRoute: DocsRoute,
   LlmsDottxtRoute: LlmsDottxtRoute,
   McpRoute: McpRoute,
+  SchemaDotjsonRoute: SchemaDotjsonRoute,
   ACodeRoute: ACodeRoute,
   KitCodeRoute: KitCodeRoute,
   OgCodeRoute: OgCodeRoute,

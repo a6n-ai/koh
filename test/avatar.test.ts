@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { aiSVG } from "../src/lib/parts";
 import { BGS, decode, defaultState, encode, schema, shuffle, svgOf, type Family } from "../src/lib/avatar";
 
 describe("shuffle", () => {
@@ -9,10 +8,10 @@ describe("shuffle", () => {
 });
 
 describe("schema", () => {
-  it("every key fits one base-62 character", () => {
+  it("every key fits one base-62 character, hair with its page", () => {
     for (const f of Object.keys(schema) as Family[]) {
       for (const [k, opts] of Object.entries(schema[f])) {
-        expect(opts.length, `${f}.${k}`).toBeLessThanOrEqual(62);
+        expect(opts.length, `${f}.${k}`).toBeLessThanOrEqual(f === "human" && k === "hair" ? 62 * 62 : 62);
         expect(new Set(opts).size, `${f}.${k} duplicates`).toBe(opts.length);
       }
     }
@@ -51,19 +50,18 @@ describe("svg", () => {
 describe("custom colours", () => {
   it("round-trips a picked colour through the share code", () => {
     const s = defaultState();
-    s.ai.fill = "#123abc";
-    s.ai.accent = "#fedcba";
+    s.ai.fill = "#fedcba";
     s.tool.accent = "#0a0b0c";
     const code = encode("ai", s, "transparent");
-    expect(code).toContain(".123abcfedcba0a0b0c");
+    expect(code).toContain(".fedcba0a0b0c");
     const back = decode(code)!;
-    expect([back.state.ai.fill, back.state.ai.accent, back.state.tool.accent]).toEqual(["#123abc", "#fedcba", "#0a0b0c"]);
+    expect([back.state.ai.fill, back.state.tool.accent]).toEqual(["#fedcba", "#0a0b0c"]);
   });
 
   it("keeps codes without custom colours unchanged and rejects broken ones", () => {
     expect(encode("ai", defaultState(), "transparent")).not.toContain(".");
     const s = defaultState();
-    s.ai.accent = "#123abc";
+    s.ai.fill = "#123abc";
     const code = encode("ai", s, "transparent");
     expect(decode(code.slice(0, -2))).toBeNull();
     expect(decode(`${code}ff`)).toBeNull();
@@ -103,48 +101,6 @@ describe("skin, hair and background colours", () => {
   });
 });
 
-describe("ai nose", () => {
-  it("draws a nose that moves with the choice and sits between eyes and mouth", () => {
-    const base = { ...defaultState().ai, eyes: "dot", mouth: "smile" };
-    expect(aiSVG({ ...base, nose: "none" })).not.toBe(aiSVG({ ...base, nose: "button" }));
-    expect(schema.ai.nose).toContain("snout");
-  });
-
-  it("never leaves the nose empty when an AI avatar is shuffled", () => {
-    for (let i = 0; i < 40; i++) expect(shuffle(`n${i}`).ai.nose).not.toBe("none");
-  });
-
-  it("still reads a code made before the nose existed, with no nose", () => {
-    const s = shuffle("old");
-    s.ai.nose = "snout";
-    const code = encode("ai", s, "transparent");
-    const full = decode(code)!;
-    expect(full.state.ai.nose).toBe("snout");
-    const back = decode(code.slice(0, code.length - 4))!;
-    expect(back.state.ai.nose).toBe("none");
-    expect(back.state.ai.eyes).toBe(s.ai.eyes);
-    expect(back.state.tool).toEqual({ ...s.tool, pose: "none" });
-  });
-
-  it("reads a code made after the nose but before the head pose, with an upright head", () => {
-    const s = shuffle("mid");
-    s.ai.nose = "snout";
-    const code = encode("ai", s, "transparent");
-    const back = decode(code.slice(0, code.length - 3))!;
-    expect(back.state.ai.nose).toBe("snout");
-    expect(back.state.human.pose).toBe("none");
-    expect(decode(code.slice(0, code.length - 5))).toBeNull();
-  });
-
-  it("gives a shuffled avatar a head pose, and a turn slides the features", async () => {
-    for (let i = 0; i < 20; i++) for (const f of ["human", "ai", "tool"] as const) expect(shuffle(`p${i}`)[f].pose).not.toBe("none");
-    const { humanLayers, DEFAULT_HUMAN } = await import("../src/lib/human");
-    const base = { ...DEFAULT_HUMAN, eyes: "dot", nose: "button" };
-    expect(humanLayers(base).nose.startsWith(`<g transform="translate(258 334)`)).toBe(true);
-    expect(humanLayers({ ...base, pose: "turnRight" }).nose.startsWith(`<g transform="translate(21.0 0)">`)).toBe(true);
-  });
-});
-
 describe("zip", () => {
   it("writes a readable stored archive", async () => {
     const { zip, crc32 } = await import("../src/lib/zip");
@@ -161,7 +117,7 @@ describe("animated svg", () => {
     const { animatedSvg } = await import("../src/lib/avatar");
     for (const f of ["human", "ai", "tool"] as const) {
       const s = shuffle(`anim-${f}`);
-      s[f].eyes = "dot";
+      s[f].eyes = f === "ai" ? "dots" : "dot";
       const svg = animatedSvg(f, s, "transparent");
       expect(svg).toContain('class="bob"');
       expect(svg).toContain('class="blink"');
@@ -175,8 +131,36 @@ describe("animated svg", () => {
     const bare = (v: string) => v.replace(/<style>.*?<\/style>/, "").replace(/<\/?g[^>]*>/g, "");
     for (const f of ["human", "ai", "tool"] as const) {
       const s = shuffle(`same-${f}`);
-      s[f].eyes = "dot";
+      s[f].eyes = f === "ai" ? "dots" : "dot";
       expect(bare(animatedSvg(f, s, "transparent"))).toBe(bare(svgOf(f, s, "transparent")));
     }
+  });
+});
+
+describe("hair past the 62nd option", () => {
+  it("round-trips through a share code and leaves earlier codes unchanged", () => {
+    const state = defaultState();
+    for (const hair of schema.human.hair) {
+      state.human.hair = hair;
+      expect(decode(encode("human", state, "transparent"))?.state.human.hair).toBe(hair);
+    }
+    state.human.hair = "pixieL";
+    const old = encode("human", state, "transparent");
+    state.human.hair = "curtains";
+    expect(encode("human", state, "transparent")).toHaveLength(old.length);
+  });
+});
+
+describe("codes shared before the gaze shapes and hair pages", () => {
+  it("still decode to what they drew", () => {
+    const ai = decode("a01000000Z00112000071000000000")!.state.ai;
+    expect([ai.shape, ai.eyes]).toEqual(["circle", "big"]);
+    expect(decode("h01000000Z00112000071000000000")!.state.human.hair).toBe("pixieL");
+  });
+});
+
+describe("old codes with a custom colour in a removed category", () => {
+  it("still decode, with later colours intact", () => {
+    for (const code of ['h010000000002100000-1-00000000.123abc0a0b0c', 't010000000002100000-1-00000000.123abc0a0b0c']) expect(decode(code)?.state.tool.accent).toBe("#0a0b0c");
   });
 });

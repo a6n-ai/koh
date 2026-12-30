@@ -1,4 +1,5 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
+import { offered } from "../lib/parts";
 import { A6nMark, SiteHead } from "../components/brand";
 import { PNG_SIZES, schema, type Family } from "../lib/avatar";
 import { TOOLS } from "../lib/mcp";
@@ -152,7 +153,7 @@ function Docs() {
                 </tr>
               </thead>
               <tbody>
-                {Object.entries(schema[f]).map(([k, v]) => (
+                {Object.entries(schema[f]).map(([k, all]) => [k, offered(f, k, all)] as const).map(([k, v]) => (
                   <tr key={k}>
                     <td><code>{k}</code></td>
                     <td>{v.length}: {v.slice(0, 8).join(", ")}{v.length > 8 ? ", …" : ""}</td>

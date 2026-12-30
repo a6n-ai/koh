@@ -1,5 +1,6 @@
 import { INK, SNOWFLAKE } from "./human";
 import { POSES_MASCOT } from "./pose";
+import { GAZE_COLOURS, GAZE_EYE_Y, GAZE_EYES, GAZE_SHAPES, GAZE_SPACING, gazeSvg } from "./gaze";
 import { LUCIDE } from "./lucide-tools";
 
 type Opts = Record<string, string>;
@@ -47,18 +48,6 @@ export const EYES: Record<string, (x: number, y: number) => string> = {
 };
 export const EYE_KEYS = ["none", "dot", "big", "happy", "closed", "lid", "slit", "spiral", "dash", "wink"];
 
-const AI_NOSES: Record<string, (x: number, y: number) => string> = {
-  none: () => "",
-  dot: (x, y) => `<circle cx="${x}" cy="${y}" r="6" fill="${INK}"/>`,
-  button: (x, y) => `<circle cx="${x}" cy="${y}" r="9" fill="#fff" stroke="${INK}" stroke-width="6"/>`,
-  nostrils: (x, y) => `<g fill="${INK}"><circle cx="${x - 8}" cy="${y + 2}" r="4.5"/><circle cx="${x + 8}" cy="${y + 2}" r="4.5"/></g>`,
-  caret: (x, y) => `<path d="M${x - 10} ${y + 7} L${x} ${y - 8} L${x + 10} ${y + 7}" ${line(6)}/>`,
-  line: (x, y) => `<path d="M${x} ${y - 10} V${y + 8}" ${line(6)}/>`,
-  hook: (x, y) => `<path d="M${x - 2} ${y - 10} V${y + 4} Q${x + 2} ${y + 11} ${x + 10} ${y + 7}" ${line(6)}/>`,
-  triangle: (x, y) => `<path d="M${x} ${y - 8} L${x - 10} ${y + 8} H${x + 10}Z" fill="${INK}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>`,
-  snout: (x, y) => `<ellipse cx="${x}" cy="${y}" rx="14" ry="9" fill="#fff" stroke="${INK}" stroke-width="6"/>`,
-};
-export const AI_NOSE_KEYS = Object.keys(AI_NOSES);
 
 function eyePair(kind: string, cx: number, y: number, gap: number) {
   if (kind === "none") return "";
@@ -81,108 +70,6 @@ const star = (x: number, y: number, s: number, fill: string) =>
   `<path d="M0 -16 L5 -5 L16 0 L5 5 L0 16 L-5 5 L-16 0 L-5 -5Z" transform="translate(${x} ${y}) scale(${s})" ${solid(fill, 4 / s)}/>`;
 const heartPath = "M0 18 C-34 -6 -22 -30 0 -14 C22 -30 34 -6 0 18Z";
 
-const STAR_POINTS = Array.from({ length: 10 }, (_, i) => {
-  const t = -Math.PI / 2 + (i * Math.PI) / 5;
-  const r = i % 2 ? 100 : 190;
-  return `${(256 + Math.cos(t) * r).toFixed(0)} ${(290 + Math.sin(t) * r).toFixed(0)}`;
-}).join(" L");
-
-const BADGE_POINTS = Array.from({ length: 32 }, (_, i) => {
-  const t = (i * Math.PI) / 16;
-  const r = i % 2 ? 150 : 172;
-  return `${(256 + Math.cos(t) * r).toFixed(0)} ${(284 + Math.sin(t) * r).toFixed(0)}`;
-}).join(" L");
-
-type Shape = { path: (a: string) => string; ey: number; gap: number; top: number; edge: number; spread: number };
-const ST = 9;
-const SHAPES: Record<string, Shape> = {
-  round: { path: (a) => `<circle cx="256" cy="284" r="152" ${a}/>`, ey: 262, gap: 58, top: 132, edge: 150, spread: 84 },
-  square: { path: (a) => `<rect x="106" y="128" width="300" height="300" rx="62" ${a}/>`, ey: 262, gap: 62, top: 128, edge: 150, spread: 94 },
-  arch: { path: (a) => `<path d="M106 440 V280 C106 172 170 110 256 110 C342 110 406 172 406 280 V440Z" ${a}/>`, ey: 290, gap: 58, top: 110, edge: 150, spread: 62 },
-  hexagon: { path: (a) => `<path d="M152 120 H360 L440 280 L360 440 H152 L72 280Z" ${a}/>`, ey: 270, gap: 60, top: 120, edge: 184, spread: 70 },
-  pill: { path: (a) => `<rect x="64" y="172" width="384" height="200" rx="100" ${a}/>`, ey: 252, gap: 84, top: 172, edge: 192, spread: 100 },
-  blob: { path: (a) => `<path d="M302 94 C398 118 436 214 406 318 C378 416 268 464 176 430 C92 398 64 294 112 206 C152 130 218 76 302 94Z" ${a}/>`, ey: 276, gap: 56, top: 96, edge: 140, spread: 60 },
-  diamond: { path: (a) => `<path d="M256 84 L428 272 L256 460 L84 272Z" ${a}/>`, ey: 262, gap: 56, top: 84, edge: 160, spread: 34 },
-  triangle: { path: (a) => `<path d="M256 90 L442 436 Q446 454 426 454 H86 Q66 454 70 436Z" ${a}/>`, ey: 332, gap: 44, top: 90, edge: 122, spread: 34 },
-  pentagon: { path: (a) => `<path d="M256 120 L418 238 L356 428 H156 L94 238Z" ${a}/>`, ey: 280, gap: 58, top: 120, edge: 150, spread: 50 },
-  octagon: { path: (a) => `<path d="M190 122 H322 L416 216 V348 L322 442 H190 L96 348 V216Z" ${a}/>`, ey: 262, gap: 62, top: 122, edge: 158, spread: 66 },
-  star: { path: (a) => `<path d="M${STAR_POINTS}Z" ${a}/>`, ey: 270, gap: 40, top: 100, edge: 130, spread: 30 },
-  cross: { path: (a) => `<path d="M178 114 H334 V206 H426 V362 H334 V454 H178 V362 H86 V206 H178Z" ${a}/>`, ey: 262, gap: 58, top: 114, edge: 168, spread: 78 },
-  dome: { path: (a) => `<path d="M76 410 A180 180 0 0 1 436 410Z" ${a}/>`, ey: 300, gap: 60, top: 230, edge: 140, spread: 90 },
-  trapezoid: { path: (a) => `<path d="M150 130 H362 L440 430 H72Z" ${a}/>`, ey: 270, gap: 56, top: 130, edge: 140, spread: 70 },
-  parallelogram: { path: (a) => `<path d="M150 130 H440 L362 430 H72Z" ${a}/>`, ey: 262, gap: 60, top: 130, edge: 140, spread: 70 },
-  oval: { path: (a) => `<ellipse cx="256" cy="280" rx="130" ry="170" ${a}/>`, ey: 252, gap: 50, top: 110, edge: 126, spread: 60 },
-  heart: { path: (a) => `<path d="M256 450 C110 350 70 250 110 170 C150 100 230 110 256 180 C282 110 362 100 402 170 C442 250 402 350 256 450Z" ${a}/>`, ey: 250, gap: 56, top: 180, edge: 130, spread: 80 },
-  cloud: { path: (a) => `<path d="M150 392 C70 392 60 296 128 286 C120 196 216 150 276 196 C330 150 424 190 410 276 C470 288 466 392 392 392Z" ${a}/>`, ey: 290, gap: 60, top: 170, edge: 150, spread: 70 },
-  shield: { path: (a) => `<path d="M256 96 L420 150 V280 C420 370 340 430 256 462 C172 430 92 370 92 280 V150Z" ${a}/>`, ey: 250, gap: 58, top: 96, edge: 160, spread: 80 },
-  drop: { path: (a) => `<path d="M256 84 C256 84 120 230 120 320 A136 136 0 0 0 392 320 C392 230 256 84 256 84Z" ${a}/>`, ey: 320, gap: 52, top: 84, edge: 130, spread: 20 },
-  ghost: { path: (a) => `<path d="M106 444 V272 C106 172 170 110 256 110 C342 110 406 172 406 272 V444 L356 412 L306 444 L256 412 L206 444 L156 412Z" ${a}/>`, ey: 288, gap: 58, top: 110, edge: 150, spread: 60 },
-  badge: { path: (a) => `<path d="M${BADGE_POINTS}Z" ${a}/>`, ey: 262, gap: 58, top: 112, edge: 146, spread: 60 },
-  bubble: { path: (a) => `<path d="M120 130 H392 Q440 130 440 178 V320 Q440 368 392 368 H300 L232 442 V368 H120 Q72 368 72 320 V178 Q72 130 120 130Z" ${a}/>`, ey: 230, gap: 62, top: 130, edge: 176, spread: 100 },
-  capsule: { path: (a) => `<rect x="172" y="96" width="168" height="360" rx="84" ${a}/>`, ey: 236, gap: 34, top: 96, edge: 92, spread: 40 },
-  egg: { path: (a) => `<path d="M256 90 C170 90 112 210 112 300 C112 390 176 450 256 450 C336 450 400 390 400 300 C400 210 342 90 256 90Z" ${a}/>`, ey: 290, gap: 56, top: 90, edge: 140, spread: 50 },
-};
-
-const mirror = (s: string) => `<g transform="translate(512 0) scale(-1 1)">${s}</g>`;
-
-const TOPS: Record<string, (y: number, sp: number, c: string) => string> = {
-  none: () => "",
-  antenna: (y, _s, c) => `<g transform="translate(256 ${y})"><path d="M0 16 V-62" ${line(8)}/><circle cx="0" cy="-76" r="14" ${solid(c)}/></g>`,
-  twinAntenna: (y, sp, c) => {
-    const one = `<g transform="translate(${256 - sp / 2} ${y})"><path d="M0 16 Q-14 -30 -26 -58" ${line(7)}/><circle cx="-28" cy="-66" r="11" ${solid(c)}/></g>`;
-    return one + mirror(one);
-  },
-  bolt: (y, _s, c) => `<path d="M0 0 L-34 -2 L10 -96 L6 -42 L40 -44Z" transform="translate(256 ${y + 6})" ${solid(c)}/>`,
-  halo: (y) => `<ellipse cx="256" cy="${y - 36}" rx="54" ry="13" ${line(7)}/>`,
-  crown: (y, _s, c) => `<path d="M-50 12 L-58 -52 L-24 -22 L0 -66 L24 -22 L58 -52 L50 12Z" transform="translate(256 ${y})" ${solid(c)}/>`,
-  sprout: (y, _s, c) => `<g transform="translate(256 ${y})"><path d="M0 14 V-30" ${line(7)}/><path d="M0 -30 Q-12 -62 -50 -56 Q-48 -22 0 -30Z" ${solid(c, 7)}/><path d="M0 -36 Q12 -72 50 -66 Q48 -30 0 -36Z" ${solid(c, 7)}/></g>`,
-  catEars: (y, sp, c) => {
-    const one = `<path d="M${-sp - 36} 18 L${-sp - 22} -52 L${-sp + 34} 8Z" transform="translate(256 ${y})" ${solid(c)}/>`;
-    return one + mirror(one);
-  },
-  bunnyEars: (y, sp, c) => {
-    const one = `<ellipse cx="${-sp * 0.6}" cy="-52" rx="20" ry="52" transform="translate(256 ${y}) rotate(-10 ${-sp * 0.6} 0)" ${solid(c)}/>`;
-    return one + mirror(one);
-  },
-  horns: (y, sp, c) => {
-    const one = `<path d="M${-sp} 16 Q${-sp - 24} -40 ${-sp - 4} -64 Q${-sp + 22} -30 ${-sp + 32} 10Z" transform="translate(256 ${y})" ${solid(c)}/>`;
-    return one + mirror(one);
-  },
-  santaHat: (y) =>
-    `<g transform="translate(256 ${y + 10}) rotate(-8)"><path d="M-54 0 C-56 -56 -10 -86 40 -76 C84 -66 100 -30 112 24 C96 6 72 0 56 0Z" fill="${XMAS_RED}" stroke="${INK}" stroke-width="8" stroke-linejoin="round"/><rect x="-68" y="-14" width="136" height="30" rx="15" fill="#fff" stroke="${INK}" stroke-width="8"/><circle cx="114" cy="32" r="16" fill="#fff" stroke="${INK}" stroke-width="8"/></g>`,
-  antlers: (y, sp) => {
-    const one = `<g transform="translate(256 ${y + 8})"><path d="M${-sp} 6 C${-sp - 8} -22 ${-sp - 16} -46 ${-sp - 38} -72 M${-sp - 10} -28 C${-sp - 26} -32 ${-sp - 42} -30 ${-sp - 54} -40 M${-sp - 22} -50 C${-sp - 22} -64 ${-sp - 16} -76 ${-sp - 6} -84"/></g>`;
-    const both = one + mirror(one);
-    return `<g fill="none" stroke-linecap="round" stroke-linejoin="round"><g stroke="${INK}" stroke-width="22">${both}</g><g stroke="#a8693a" stroke-width="9">${both}</g></g>`;
-  },
-};
-export const TOP_KEYS = Object.keys(TOPS);
-
-const SIDES: Record<string, (ey: number, edge: number, top: number, c: string) => string> = {
-  none: () => "",
-  earmuffs: (ey, e, _t, c) => {
-    const cup = `<ellipse cx="${256 - e - 2}" cy="${ey}" rx="22" ry="38" ${solid(c)}/>`;
-    return cup + mirror(cup);
-  },
-  headphones: (ey, e, t, c) => {
-    const cup = `<ellipse cx="${256 - e - 2}" cy="${ey}" rx="22" ry="38" ${solid(c)}/>`;
-    return `<path d="M${256 - e - 4} ${ey - 24} Q${256 - e - 10} ${t - 44} 256 ${t - 44} Q${256 + e + 10} ${t - 44} ${256 + e + 4} ${ey - 24}" ${line(9)}/>` + cup + mirror(cup);
-  },
-  bolts: (ey, e, _t, c) => {
-    const b = `<g><rect x="${256 - e - 24}" y="${ey - 8}" width="30" height="16" rx="4" fill="${INK}"/><rect x="${256 - e - 36}" y="${ey - 20}" width="14" height="40" rx="5" ${solid(c, 6)}/></g>`;
-    return b + mirror(b);
-  },
-  roundEars: (ey, e, _t, c) => {
-    const b = `<circle cx="${256 - e + 2}" cy="${ey - 52}" r="30" ${solid(c)}/>`;
-    return b + mirror(b);
-  },
-  fins: (ey, e, _t, c) => {
-    const b = `<path d="M${256 - e + 8} ${ey - 34} L${256 - e - 50} ${ey - 4} L${256 - e + 8} ${ey + 30}Z" ${solid(c)}/>`;
-    return b + mirror(b);
-  },
-};
-export const SIDE_KEYS = Object.keys(SIDES);
-
 const flake = (x: number, y: number, k: number) =>
   `<g transform="translate(${x} ${y}) scale(${k})" ${line(4 / k)}>${SNOWFLAKE}</g>`;
 const FLOATS: Record<string, (c: string) => string> = {
@@ -199,40 +86,17 @@ const FLOATS: Record<string, (c: string) => string> = {
 const blush = (cx: number, ey: number, gap: number) =>
   [-1, 1].map((d) => `<ellipse cx="${cx + d * (gap + 48)}" cy="${ey + 30}" rx="14" ry="9" fill="url(#htl)"/>`).join("");
 
-export const AI_EXTRAS = ["none", "blush", "sparks", "hearts", "sweat", "bubble", "question", "snow", "holly"];
 export const SCHEMA_AI: Record<string, string[]> = {
-  shape: Object.keys(SHAPES),
-  fill: [...Object.keys(FILLS), ...ACCENTS],
-  eyes: EYE_KEYS,
-  nose: AI_NOSE_KEYS,
-  mouth: MOUTH_KEYS,
-  top: TOP_KEYS,
-  side: SIDE_KEYS,
-  extra: AI_EXTRAS,
-  accent: ACCENTS,
+  shape: GAZE_SHAPES,
+  fill: GAZE_COLOURS,
+  eyes: GAZE_EYES,
+  spacing: GAZE_SPACING,
   pose: POSES_MASCOT,
 };
-export const DEFAULT_AI: Opts = { shape: "arch", fill: "halftone", eyes: "none", nose: "none", mouth: "none", top: "none", side: "none", extra: "none", accent: "#b99cff", pose: "none" };
+export const DEFAULT_AI: Opts = { shape: "egg", fill: "#9cc8fb", eyes: "beans", spacing: "normal", pose: "none" };
 
-export function aiLayers(s: Opts) {
-  const sh = SHAPES[s.shape];
-  const body = sh.path(`${solid(FILLS[s.fill] ?? s.fill, ST)}`);
-  const extra = s.extra === "blush" ? blush(256, sh.ey, sh.gap) : FLOATS[s.extra]?.(s.accent) ?? "";
-  return {
-    top: TOPS[s.top](sh.top, sh.spread, s.accent),
-    side: SIDES[s.side](sh.ey, sh.edge, sh.top, s.accent),
-    body,
-    eyes: eyePair(s.eyes, 256, sh.ey, sh.gap),
-    nose: AI_NOSES[s.nose](256, sh.ey + 28),
-    mouth: MOUTHS[s.mouth](256, sh.ey + 54),
-    extra,
-  };
-}
-export const aiSVG = (s: Opts) => {
-  const l = aiLayers(s);
-  return l.top + l.side + l.body + l.eyes + l.nose + l.mouth + l.extra;
-};
-export const aiFace = (s: Opts) => ({ x: 256, ey: SHAPES[s.shape].ey, ny: SHAPES[s.shape].ey + 28, my: SHAPES[s.shape].ey + 54 });
+export const aiSVG = (s: Opts, wrapEyes?: (eyes: string) => string) => gazeSvg(s as { shape: string; eyes: string; spacing: string }, s.fill, wrapEyes);
+export const aiFace = () => ({ x: 256, ey: GAZE_EYE_Y, ny: GAZE_EYE_Y, my: GAZE_EYE_Y });
 
 type Obj = { body: (c: string) => string; ey: number; gap: number; dy?: number; fx?: number };
 const P = (d: string, c: string, w = 8) => `<path d="${d}" ${solid(c, w)}/>`;

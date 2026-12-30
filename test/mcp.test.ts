@@ -34,10 +34,11 @@ describe("mcp", () => {
     const tools = (handleMcp({ id: 1, method: "tools/list" }, "") as any).result.tools;
     const props = tools.find((t: any) => t.name === "create_avatar").inputSchema.properties.options.properties;
     expect(props.hair.enum).toContain("afroBig");
-    expect(props.ears.enum).toContain("pointy");
-    expect(props.shape.enum).toContain("heart");
+    expect(props.ears.enum).toContain("round");
+    expect(props.ears.enum).not.toContain("pointy");
+    expect(props.shape.enum).toContain("egg");
     expect(props.object.enum).toContain("bell");
-    expect(Object.keys(props)).toEqual(expect.arrayContaining(["skin", "eyes", "brows", "eyewear", "nose", "mouth", "hair", "hairFill", "accessory", "fill", "top", "side", "extra", "accent"]));
+    expect(Object.keys(props)).toEqual(expect.arrayContaining(["skin", "eyes", "brows", "eyewear", "nose", "mouth", "hair", "hairFill", "accessory", "fill", "spacing", "extra", "accent"]));
   });
 
   it("varies what it fills in, and repeats with a seed", () => {
@@ -48,8 +49,8 @@ describe("mcp", () => {
     expect(faces.every((o) => o.hair === "afroBig" && o.eyes !== "none" && o.mouth !== "none")).toBe(true);
     for (const f of ["ai", "tool"]) {
       const a = Array.from({ length: 8 }, () => make(f));
-      expect(a.every((o) => o.eyes !== "none" && o.mouth !== "none")).toBe(true);
-      expect(new Set(a.map((o) => o.eyes + o.mouth)).size).toBeGreaterThan(2);
+      expect(a.every((o) => o.eyes !== "none" && (f === "ai" || o.mouth !== "none"))).toBe(true);
+      expect(new Set(a.map((o) => `${o.eyes}${o.mouth}`)).size).toBeGreaterThan(2);
     }
     expect(make("human", "s1")).toEqual(make("human", "s1"));
   });
@@ -59,14 +60,12 @@ describe("mcp", () => {
     expect([o.nose, o.eyes, o.ears, o.mouth]).toEqual(["none", "none", "none", "none"]);
     const omitted = body(call("create_avatar", { family: "human", seed: "x" })).options;
     expect([omitted.nose, omitted.eyes, omitted.mouth]).not.toContain("none");
-    const ai = body(call("create_avatar", { family: "ai", options: { eyes: "none", mouth: "none", top: "none" }, seed: "x" })).options;
-    expect([ai.eyes, ai.mouth, ai.top]).toEqual(["none", "none", "none"]);
   });
 
   it("accepts any #rrggbb for colour categories only", () => {
-    const ok = body(call("create_avatar", { family: "ai", options: { fill: "#123abc", accent: "#fedcba" } }));
-    expect([ok.options.fill, ok.options.accent]).toEqual(["#123abc", "#fedcba"]);
-    expect(ok.code).toContain(".123abcfedcba");
+    const ok = body(call("create_avatar", { family: "ai", options: { fill: "#123abc" } }));
+    expect(ok.options.fill).toBe("#123abc");
+    expect(ok.code).toContain(".123abc");
     const bad = (handleMcp({ id: 1, method: "tools/call", params: { name: "create_avatar", arguments: { family: "ai", options: { shape: "#123abc" } } } }, "") as any).result;
     expect(bad.isError).toBe(true);
   });
@@ -74,7 +73,7 @@ describe("mcp", () => {
   it("rejects bad values with the valid list", () => {
     const r = call("create_avatar", { family: "ai", options: { shape: "cube" } });
     expect(r.result.isError).toBe(true);
-    expect(r.result.content[0].text).toContain("round");
+    expect(r.result.content[0].text).toContain("egg");
   });
 
   it("is deterministic for a seed", () => {
@@ -249,7 +248,7 @@ describe("occasions", () => {
   });
 
   it("works for ai and tool avatars and on the other tools", () => {
-    for (const f of ["ai", "tool"]) {
+    for (const f of ["tool"]) {
       const o = body(call("create_avatar", { family: f, seed: "z", occasion: "christmas" })).options;
       expect([o.top, o.extra].some((v) => ["santaHat", "antlers", "snow", "holly"].includes(v))).toBe(true);
     }

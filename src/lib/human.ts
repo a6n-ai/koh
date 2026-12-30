@@ -398,7 +398,7 @@ export const ACCESSORIES: Record<string, (covered: boolean) => string> = {
 };
 
 // ---------------------------------------------------------------- hair
-const FILLS: Record<string, string> = { black: INK, grey: "#8d8c96", white: "#fff" };
+const FILLS: Record<string, string> = { black: INK, grey: "url(#hg)", white: "#ffffff" };
 // Natural and playful hair colours offered next to the picker. A hex value is the colour itself.
 const HAIR_COLOURS = ["#5a3a22", "#9b3d23", "#e4c27a", "#d1672b", "#ff7aa8", "#59a5ff", "#8a5cf0", "#12c95c"];
 const fillOf = (f: string) => FILLS[f] ?? (isHex(f) ? f : INK);
@@ -406,6 +406,9 @@ type HairCtx = { A: string; D: string; f: string };
 const detail = (c: HairCtx, d: string, w = 5) =>
   `<path d="${d}" fill="none" stroke="${c.D}" stroke-width="${w}" stroke-linecap="round" ${c.D === "#fff" ? 'opacity=".6"' : ""}/>`;
 const shape = (c: HairCtx, d: string) => `<path d="${d}" ${c.A}/>`;
+// Front hair over a back mass: only the hairline is inked, so no seam shows where the two layers meet.
+const fringe = (c: HairCtx, edge: string, rest: string) =>
+  `<path d="${edge}${rest}Z" ${c.A.replace(/stroke="[^"]*"/, 'stroke="none"')}/><path d="${edge}" ${stroke()}/>`;
 // A dome over the head: peak y, centre hairline y.
 // The hairline is drawn as a row of uneven locks unless `fringe` is off (hats and buzz cuts stay smooth).
 const LOCK_DROP = [0, 5, 2, 6, 1, 4, 3, 5];
@@ -424,6 +427,12 @@ const cap = (peak: number, hl: number, x0 = 132, x1 = 380, fringe = true) => {
     d += ` Q${vx.toFixed(0)} ${(vy - LOCK_DEEP[i % 8]).toFixed(0)} ${tx.toFixed(0)} ${(i === 8 ? ty : ty - LOCK_DROP[i % 8]).toFixed(0)}`;
   }
   return `${d}Z`;
+};
+// The dome-shaped fringe of a long style: same outline as `cap`, inked only along the hairline.
+const fall = (c: HairCtx, hl: number, peak = 100) => {
+  const d = cap(peak, hl), top = d.indexOf("Q");
+  const t = 212 - (212 - peak) / 0.75;
+  return fringe(c, `M380 208 ${d.slice(top, -1)}`, ` C132 ${t} 380 ${t} 380 208`);
 };
 const tail = (c: HairCtx, x: number, y0: number, n: number) =>
   Array.from({ length: n }, (_, i) => {
@@ -514,12 +523,12 @@ export const HAIR: Record<string, HairDef> = {
   afro: {
     tag: "short",
     back: (c) => shape(c, curls(256, 176, 172, 140, 13)),
-    front: (c) => shape(c, cap(100, 174)),
+    front: (c) => fall(c, 174, 100),
   },
   cloud: {
     tag: "long",
     back: (c) => shape(c, curls(256, 200, 208, 156, 16)),
-    front: (c) => shape(c, "M140 198 C150 130 260 112 352 148 C344 180 300 164 256 156 C204 148 170 172 140 198Z"),
+    front: (c) => fringe(c, "M352 148 C344 180 300 164 256 156 C204 148 170 172 140 198", " C150 130 260 112 352 148"),
   },
   beret: {
     tag: "covered",
@@ -549,15 +558,13 @@ export const HAIR: Record<string, HairDef> = {
   },
   dreads: {
     tag: "long",
-    ears: true,
     back: (c) => shape(c, "M98 430 C84 190 140 80 256 80 C372 80 428 190 414 430 q-10 26 -22 0 q-12 26 -24 0 q-12 26 -24 0 H168 q-12 26 -24 0 q-12 26 -24 0 q-12 26 -22 0Z"),
-    front: (c) => shape(c, cap(100, 170)) + detail(c, "M150 150 V200 M190 120 V190 M322 120 V190 M362 150 V200"),
+    front: (c) => fall(c, 170, 100) + detail(c, "M150 150 V200 M190 120 V190 M322 120 V190 M362 150 V200"),
   },
   curlyBob: {
     tag: "long",
-    ears: true,
     back: (c) => shape(c, curls(256, 232, 164, 160, 14)),
-    front: (c) => shape(c, cap(100, 170)),
+    front: (c) => fall(c, 170, 100),
   },
   sprout: {
     tag: "short",
@@ -593,21 +600,18 @@ export const HAIR: Record<string, HairDef> = {
   },
   roundBob: {
     tag: "long",
-    ears: true,
     back: (c) => shape(c, "M104 380 C84 190 140 82 256 82 C372 82 428 190 408 380 L398 410 L380 392 L360 408 L336 394 H176 L152 408 L132 392 L114 410Z"),
-    front: (c) => shape(c, cap(100, 168)),
+    front: (c) => fall(c, 168, 100),
   },
   bunLong: {
     tag: "long",
-    ears: true,
     back: (c) => shape(c, "M112 330 C92 140 166 80 256 80 C346 80 420 140 400 330 L408 470 L394 484 L366 474 L336 486 L300 476 L256 488 L208 476 L168 486 L138 474 L116 484 L104 470Z") + `<circle cx="256" cy="62" r="40" ${c.A}/>`,
-    front: (c) => shape(c, cap(104, 168)),
+    front: (c) => fall(c, 168, 104),
   },
   shag: {
     tag: "long",
-    ears: true,
     back: (c) => shape(c, "M110 330 C90 190 140 84 256 84 C372 84 422 190 402 330 L416 360 L392 372 L404 408 L372 400 L368 436 L330 408 L256 440 L182 408 L144 436 L140 400 L108 408 L120 372 L96 360Z"),
-    front: (c) => shape(c, cap(100, 168)) + detail(c, "M170 130 L186 176 M340 130 L326 176"),
+    front: (c) => fall(c, 168, 100) + detail(c, "M170 130 L186 176 M340 130 L326 176"),
   },
   curlyTop: {
     tag: "short",
@@ -615,9 +619,8 @@ export const HAIR: Record<string, HairDef> = {
   },
   curlyLong: {
     tag: "long",
-    ears: true,
     back: (c) => shape(c, curls(256, 262, 166, 212, 18)),
-    front: (c) => shape(c, cap(100, 170)),
+    front: (c) => fall(c, 170, 100),
   },
   puffs: {
     tag: "short",
@@ -626,7 +629,7 @@ export const HAIR: Record<string, HairDef> = {
   afroBig: {
     tag: "short",
     back: (c) => shape(c, curls(256, 166, 204, 164, 15)),
-    front: (c) => shape(c, cap(100, 172)),
+    front: (c) => fall(c, 172, 100),
   },
   coils: {
     tag: "short",
@@ -644,11 +647,10 @@ export const HAIR: Record<string, HairDef> = {
   },
   locs: {
     tag: "long",
-    ears: true,
     back: (c) =>
       [0, 1, 2, 3].map((i) => `<rect x="${92 + i * 19}" y="220" width="18" height="${230 - (i % 2) * 24}" rx="9" ${c.A}/><rect x="${402 - i * 19}" y="220" width="18" height="${230 - (i % 2) * 24}" rx="9" ${c.A}/>`).join("") +
       shape(c, "M112 260 C100 100 160 80 256 80 C352 80 412 100 400 260Z"),
-    front: (c) => shape(c, cap(100, 168)) + detail(c, "M160 130 V170 M210 112 V160 M302 112 V160 M352 130 V170"),
+    front: (c) => fall(c, 168, 100) + detail(c, "M160 130 V170 M210 112 V160 M302 112 V160 M352 130 V170"),
   },
   cornrows: {
     tag: "short",
@@ -656,9 +658,8 @@ export const HAIR: Record<string, HairDef> = {
   },
   boxBraids: {
     tag: "long",
-    ears: true,
     back: (c) => tail(c, 104, 240, 5) + tail(c, 132, 232, 5) + tail(c, 408, 240, 5) + tail(c, 380, 232, 5) + shape(c, "M118 250 C100 110 170 80 256 80 C342 80 412 110 394 250Z"),
-    front: (c) => shape(c, cap(100, 168)) + detail(c, "M256 100 V162"),
+    front: (c) => fall(c, 168, 100) + detail(c, "M256 100 V162"),
   },
   headband: {
     tag: "short",
@@ -677,45 +678,38 @@ export const HAIR: Record<string, HairDef> = {
   },
   longStraight: {
     tag: "long",
-    ears: true,
     back: (c) => shape(c, "M114 330 C92 140 166 80 256 80 C346 80 420 140 398 330 L408 470 L396 486 L368 474 L338 488 L300 476 L256 490 L210 476 L170 488 L140 474 L116 486 L104 470Z"),
-    front: (c) => shape(c, "M256 98 C176 100 128 160 126 220 Q170 170 256 146Z") + shape(c, "M256 98 C336 100 384 160 386 220 Q342 170 256 146Z"),
+    front: (c) => fringe(c, "M126 220 Q170 170 256 146", " L256 98 C176 100 128 160 126 220") + fringe(c, "M386 220 Q342 170 256 146", " L256 98 C336 100 384 160 386 220"),
   },
   longWavy: {
     tag: "long",
-    ears: true,
-    back: (c) => shape(c, "M116 300 C88 140 166 78 256 78 C346 78 424 140 396 300 C380 350 420 380 404 430 C390 470 410 486 392 500 H120 C102 486 122 470 108 430 C92 380 132 350 116 300Z") + detail(c, "M100 360 Q90 400 102 446 M412 360 Q422 400 410 446"),
-    front: (c) => shape(c, "M256 96 C170 98 124 164 126 226 Q176 170 256 150Z") + shape(c, "M256 96 C342 98 388 164 386 226 Q336 170 256 150Z"),
+    back: (c) => shape(c, "M116 300 C88 140 166 78 256 78 C346 78 424 140 396 300 C380 350 420 380 404 430 C390 470 410 486 392 500 H120 C102 486 122 470 108 430 C92 380 132 350 116 300Z"),
+    front: (c) => fringe(c, "M126 226 Q176 170 256 150", " L256 96 C170 98 124 164 126 226") + fringe(c, "M386 226 Q336 170 256 150", " L256 96 C342 98 388 164 386 226"),
   },
   bob: {
     tag: "long",
-    ears: true,
     back: (c) => shape(c, "M106 396 C84 190 140 80 256 80 C372 80 428 190 406 396 L394 414 L380 394 L362 410 L340 396 H172 L150 410 L134 394 L118 414Z"),
-    front: (c) => shape(c, "M128 190 C124 88 388 88 384 190 Q358 198 332 190 Q304 198 276 190 Q248 198 220 190 Q192 198 164 190 Q146 196 128 190Z"),
+    front: (c) => fringe(c, "M384 190 Q358 198 332 190 Q304 198 276 190 Q248 198 220 190 Q192 198 164 190 Q146 196 128 190", " C124 88 388 88 384 190"),
   },
   bluntBob: {
     tag: "long",
-    ears: true,
     back: (c) => shape(c, "M92 408 L112 252 C124 122 190 78 256 78 C322 78 388 122 400 252 L420 406 L402 416 L376 408 L346 418 L300 410 L256 420 L210 410 L164 418 L130 408 L108 416Z"),
-    front: (c) => shape(c, "M124 190 C122 92 390 92 388 190Z"),
+    front: (c) => fringe(c, "M134 250 L142 196 Q256 184 370 196 L378 250", " L394 240 C382 128 320 84 256 84 C192 84 132 128 118 240"),
   },
   bluntLong: {
     tag: "long",
-    ears: true,
     back: (c) => shape(c, "M96 474 L110 260 C122 122 190 78 256 78 C322 78 390 122 402 260 L416 476 L398 488 L370 478 L336 490 L296 480 L256 490 L214 480 L172 490 L140 478 L112 488Z"),
-    front: (c) => shape(c, "M124 190 C122 92 390 92 388 190Z"),
+    front: (c) => fringe(c, "M134 250 L142 196 Q256 184 370 196 L378 250", " L394 240 C382 128 320 84 256 84 C192 84 132 128 118 240"),
   },
   lob: {
     tag: "long",
-    ears: true,
     back: (c) => shape(c, "M112 360 C88 170 150 80 256 80 C362 80 424 170 400 360 Q430 384 450 372 Q440 404 402 408 H110 Q72 404 62 372 Q82 384 112 360Z"),
-    front: (c) => shape(c, "M256 96 C176 98 126 160 126 218 Q172 170 256 150Z") + shape(c, "M256 96 C336 98 386 160 386 218 Q340 170 256 150Z"),
+    front: (c) => fringe(c, "M126 218 Q172 170 256 150", " L256 96 C176 98 126 160 126 218") + fringe(c, "M386 218 Q340 170 256 150", " L256 96 C336 98 386 160 386 218"),
   },
   braids: {
     tag: "long",
-    ears: true,
     back: (c) => tail(c, 112, 250, 5) + tail(c, 400, 250, 5) + shape(c, "M118 250 C100 110 170 80 256 80 C342 80 412 110 394 250Z"),
-    front: (c) => shape(c, cap(100, 164)) + detail(c, "M256 100 V160"),
+    front: (c) => fall(c, 164, 100) + detail(c, "M256 100 V160"),
   },
   ponytail: {
     tag: "long",
@@ -729,14 +723,13 @@ export const HAIR: Record<string, HairDef> = {
   },
   sweep: {
     tag: "long",
-    ears: true,
     back: (c) => shape(c, "M114 330 C92 140 166 80 256 80 C346 80 420 140 398 330 L402 436 L388 450 L360 438 L330 452 L290 440 L250 452 L208 440 L170 452 L138 438 L116 450 L110 436Z"),
-    front: (c) => shape(c, "M126 222 C118 108 260 66 352 108 C394 128 392 176 388 200 C330 156 230 156 126 222Z") + detail(c, "M170 150 Q250 108 330 124"),
+    front: (c) => fringe(c, "M388 200 C330 156 230 156 126 222", " C126 116 262 84 344 112 C382 132 384 172 388 200") + detail(c, "M170 150 Q250 108 330 124"),
   },
   turban: {
     tag: "covered",
     ears: true,
-    front: (c) => shape(c, "M136 206 C142 88 370 88 376 206 Q256 160 136 206Z") + detail(c, "M164 160 Q256 112 348 160 M196 118 Q256 90 316 118 M256 92 Q236 128 244 164") + `<circle cx="256" cy="140" r="13" fill="#fff" stroke="${INK}" stroke-width="6"/>`,
+    front: (c) => shape(c, "M136 206 C142 88 370 88 376 206 Q256 160 136 206Z") + detail(c, "M162 172 Q256 118 350 172 M204 140 Q256 116 308 140") + `<circle cx="256" cy="140" r="13" fill="#fff" stroke="${INK}" stroke-width="6"/>`,
   },
   beanie: {
     tag: "covered",
@@ -756,80 +749,45 @@ export const HAIR: Record<string, HairDef> = {
   },
 };
 
-// Strands drawn inside the hair mass, like the pen lines a cartoonist adds to show how a lock flows.
-// They are clipped to the hair shapes found in the layer, so every style gets them without being redrawn.
-const NO_STRANDS = new Set(["headphones", "headband", "bandana", "helmet", "sprout", "newsboy", "lampshade", "turban", "beanie", "cap", "hood", "coils", "braidCrown", "flame", "sunburst", "spiky"]);
-const seedOf = (str: string) => {
-  let h = 5381;
-  for (let i = 0; i < str.length; i++) h = (h * 33 + str.charCodeAt(i)) >>> 0;
-  return h;
-};
-const seeded = (seed: number) => () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
-const SHAPE = /<(?:path|circle|ellipse|rect)\b[^>]*?\/>/g;
-const BARE = / (?:fill|stroke|stroke-width|stroke-linejoin|stroke-linecap|opacity)="[^"]*"/g;
-function strandsOf(kind: "crown" | "fall" | "curl", rnd: () => number, col: string, op: string): string {
-  const ink = (path: string, w0: number, w1: number) => taper(path as never, w0, w1, col).replace("<path ", `<path ${op} `);
-  let out = "";
-  if (kind === "curl") {
-    for (let y = 86; y < 300; y += 44)
-      for (let x = 104; x < 420; x += 50) {
-        const cx = x + rnd() * 20 - 10, cy = y + rnd() * 18 - 9, r = 6 + rnd() * 3, a = rnd() * 360;
-        out += `<path d="M${cx.toFixed(0)} ${cy.toFixed(0)} a${r.toFixed(0)} ${r.toFixed(0)} 0 1 1 ${r.toFixed(0)} ${(r * 0.8).toFixed(0)}" transform="rotate(${a.toFixed(0)} ${cx.toFixed(0)} ${cy.toFixed(0)})" fill="none" stroke="${col}" stroke-width="3.5" stroke-linecap="round" ${op}/>`;
-      }
-    return out;
-  }
-  if (kind === "crown") {
-    // Locks sweep from a parting near the crown out over each side and stop short of the edge.
-    for (const side of [-1, 1])
-      for (let k = 0; k < 4; k++) {
-        const j = () => (rnd() - 0.5) * 8, reach = 0.6 + rnd() * 0.4;
-        const pts: Pt[] = [
-          [256 + side * (14 + k * 10) + j(), 84 + k * 3],
-          [256 + side * (60 + k * 18) + j(), 74 + k * 4],
-          [256 + side * (104 + k * 16) + j(), 100 + k * 8],
-          [256 + side * (112 + k * 16 * reach) + j(), (132 + k * 12) * reach + 40 + j()],
-        ];
-        out += ink(pts as never, 4.5, 1.2);
-      }
-    return out;
-  }
-  for (let i = 0; i < 9; i++) {
-    const t = (i / 8) * 2 - 1, j = () => (rnd() - 0.5) * 14;
-    const pts: Pt[] = [[256 + t * 96 + j(), 130 + rnd() * 20], [256 + t * 140 + j(), 210], [256 + t * 150 + j(), 310], [256 + t * 140 + j(), 360 + rnd() * 80]];
-    out += ink(pts as never, 5.5, 1.2);
-  }
-  return out;
-}
-function textured(layer: string, c: HairCtx, back: boolean, forceCurl: boolean): string {
-  if (!layer) return layer;
-  const fillAttr = c.A.match(/fill="[^"]*"/)![0];
-  const shapes = (layer.match(SHAPE) ?? []).filter((m) => m.includes(fillAttr));
-  if (!shapes.length) return layer;
-  const geom = shapes.map((m) => m.replace(BARE, "")).join("");
-  const cluster = shapes.filter((m) => m.startsWith("<circle") || m.startsWith("<ellipse")).length >= 4;
-  const kind = cluster || forceCurl ? "curl" : back ? "fall" : "crown";
-  const id = `hc${seedOf(geom + kind).toString(36)}`;
-  const strands = strandsOf(kind, seeded(seedOf(geom)), c.D, c.D === "#fff" ? 'opacity=".62"' : "");
-  const outline = cluster ? "" : shapes.map((m) => m.replace(fillAttr, 'fill="none"')).join("");
-  return `${layer}<clipPath id="${id}">${geom}</clipPath><g clip-path="url(#${id})">${strands}</g>${outline}`;
-}
-const CURLY = new Set(["curlyShort", "curlyTop", "curlyBob", "curlyLong", "afro", "afroBig", "cloud", "puffs"]);
-for (const [name, d] of Object.entries(HAIR)) {
-  if (d.tag === "covered" || NO_STRANDS.has(name)) continue;
-  const wrap = (layer: ((c: HairCtx) => string) | undefined, back: boolean) => layer && ((c: HairCtx) => textured(layer(c), c, back, CURLY.has(name) && (back || name === "curlyShort" || name === "curlyTop")));
-  HAIR[name] = { ...d, back: wrap(d.back, true), front: wrap(d.front, false) };
-}
-
-const unId = (str: string) => str.replace(/\bhc([0-9a-z]+)/g, "hm$1");
 const mirror = (d: HairDef): HairDef => ({
   ...d,
-  back: d.back && ((c) => `<g transform="translate(512 0) scale(-1 1)">${unId(d.back!(c))}</g>`),
-  front: d.front && ((c) => `<g transform="translate(512 0) scale(-1 1)">${unId(d.front!(c))}</g>`),
+  back: d.back && ((c) => `<g transform="translate(512 0) scale(-1 1)">${d.back!(c)}</g>`),
+  front: d.front && ((c) => `<g transform="translate(512 0) scale(-1 1)">${d.front!(c)}</g>`),
 });
 HAIR.sweepL = mirror(HAIR.sweep);
 HAIR.quiffL = mirror(HAIR.quiff);
 HAIR.ponytailL = mirror(HAIR.ponytail);
 HAIR.pixieL = mirror(HAIR.pixie);
+
+const beads = (xs: number[], y: number) => xs.map((x) => `<ellipse cx="${x}" cy="${y}" rx="10" ry="15" fill="${INK}"/>`).join("");
+HAIR.curtains = {
+  tag: "short",
+  front: (c) =>
+    shape(c, "M256 128 C232 68 138 66 112 140 C92 196 100 244 130 256 C150 248 152 222 160 204 C202 196 240 170 256 128 C272 170 310 196 352 204 C360 222 362 248 384 256 C414 246 424 194 404 140 C376 66 280 68 256 128Z"),
+};
+HAIR.bouffant = {
+  tag: "long",
+  back: (c) => shape(c, "M112 352 C66 346 56 304 70 262 C52 150 100 66 196 62 C232 58 270 78 306 66 C384 52 430 108 438 184 C468 250 466 318 424 344 C396 362 360 350 330 344 H176 C160 354 138 356 112 352Z"),
+  front: (c) => fringe(c, "M128 236 C146 196 180 168 214 174 C252 160 306 182 340 158 C346 182 362 204 386 218", " C390 148 346 108 262 106 C172 104 122 148 128 236") + detail(c, "M338 160 Q322 182 296 184"),
+};
+HAIR.beretCurls = {
+  tag: "covered",
+  back: (c) => [[112, 306, 24], [100, 356, 32], [400, 306, 24], [412, 356, 32]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" ${c.A}/>`).join(""),
+  front: (c) =>
+    shape(c, "M124 264 C92 250 96 212 118 204 C104 170 134 140 162 146 C170 112 226 104 256 134 C286 104 342 112 350 146 C380 140 408 170 394 204 C418 214 418 252 388 262 C368 250 376 222 362 208 C368 186 344 170 322 180 C308 158 272 160 256 180 C240 160 204 158 190 180 C168 170 144 186 150 208 C136 222 146 250 124 264Z") +
+    `<path d="M142 132 C128 46 384 46 370 132 C318 102 194 102 142 132Z" fill="${INK}" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/><path d="M262 68 Q268 40 288 32" ${stroke(9)}/>`,
+};
+HAIR.beadBraids = {
+  tag: "long",
+  back: (c) =>
+    shape(c, "M180 130 C112 170 92 300 90 462 H170 C166 380 170 290 196 214Z") +
+    shape(c, "M344 130 C416 180 424 300 424 462 H348 C350 380 346 300 350 240Z") +
+    detail(c, "M150 190 C112 260 112 360 112 456 M168 210 C140 290 140 370 142 456 M378 200 C400 280 400 370 400 456 M366 260 C374 330 374 390 374 456") +
+    beads([102, 124, 146, 166], 488) + beads([354, 376, 398, 418], 488),
+  front: (c) =>
+    shape(c, "M124 262 C112 140 190 76 284 80 C372 84 406 160 404 258 L386 256 C384 206 366 160 346 128 C292 134 188 148 140 232Z") +
+    detail(c, "M326 110 C250 100 176 134 138 204 M356 136 C376 162 388 198 392 240"),
+};
 
 export const HAIR_TAGS: Record<string, HairTag> = Object.fromEntries(Object.entries(HAIR).map(([k, v]) => [k, v.tag]));
 
@@ -857,22 +815,23 @@ const taper = (p: Pt[], w0: number, w1: number, col = INK) => {
   }
   return `<path d="M${left.join("L")}L${right.reverse().join("L")}Z" fill="${col}" stroke="${col}" stroke-width="1" stroke-linejoin="round"/>`;
 };
-const TOP: Pt[] = [[265, 112], [330, 110], [378, 170], [383, 238]];
-const SIDE: Pt[] = [[376, 338], [368, 392], [328, 446], [262, 452]];
+const TOP: Pt[] = [[265, 112], [330, 110], [378, 182], [381, 268]];
+const SIDE: Pt[] = [[376, 326], [366, 392], [328, 446], [262, 452]];
 const HEAD_FILL = "M265 112 C330 110 378 170 383 238 C384 290 382 318 376 338 C368 392 328 446 262 452 C190 458 138 400 131 306 C125 220 160 138 214 120 C232 114 248 112 265 112Z";
 const HEAD_LEFT = "M262 452 C190 458 138 400 131 306 C125 220 160 138 214 120 C232 114 248 112 265 112";
 const fillOf2 = (skin: string) => SKINS[skin] ?? (isHex(skin) ? skin : "#fff");
 // The right ear opens into the head, so that side of the outline is skipped unless the ear is hidden.
 const face = (skin: string, closed: boolean) =>
   `<path d="${HEAD_FILL}" fill="${fillOf2(skin)}" stroke="none"/>` +
-  `<path d="${HEAD_LEFT}" fill="none" stroke="${INK}" stroke-width="6.5" stroke-linecap="round"/>` +
-  taper(TOP, 6.5, 13) +
-  taper(SIDE, 11, 6.5) +
-  (closed ? `<path d="M383 238 C384 290 382 318 376 338" fill="none" stroke="${INK}" stroke-width="10" stroke-linecap="round"/>` : "");
+  `<path d="${HEAD_LEFT}" fill="none" stroke="${INK}" stroke-width="8.5" stroke-linecap="round"/>` +
+  taper(TOP, 8.5, 9.5) +
+  taper(SIDE, 10, 8.5) +
+  (closed ? `<path d="M381 266 C384 290 382 308 376 326" fill="none" stroke="${INK}" stroke-width="10" stroke-linecap="round"/>` : "");
 const classicEars = (skin: string) =>
+  `<path d="M132 266 C111 260 98 276 100 294 C102 312 117 324 134 328Z" fill="${fillOf2(skin)}" stroke="none"/>` +
   `<path d="M132 266 C111 260 98 276 100 294 C102 312 117 324 134 328" fill="none" stroke="${INK}" stroke-width="6.5" stroke-linecap="round"/>` +
-  `<path d="M379 266 C400 260 413 276 411 294 C409 312 394 324 377 328Z" fill="${fillOf2(skin)}" stroke="none"/>` +
-  `<path d="M379 266 C400 260 413 276 411 294 C409 312 394 324 377 328" fill="none" stroke="${INK}" stroke-width="7" stroke-linecap="round"/>`;
+  `<path d="M381 268 C402 258 420 274 418 296 C416 314 398 324 376 327Z" fill="${fillOf2(skin)}" stroke="none"/>` +
+  `<path d="M370 270 C398 254 421 274 418 297 C415 315 398 324 376 327" fill="none" stroke="${INK}" stroke-width="8" stroke-linecap="round"/>`;
 
 // Both ears are filled so the head outline can run behind them; a pair is the same ear mirrored across the head.
 const pairOf = (right: string, left: string, inner = "") => (skin: string) => {
@@ -882,11 +841,12 @@ const pairOf = (right: string, left: string, inner = "") => (skin: string) => {
 };
 const EARS: Record<string, (skin: string) => string> = {
   classic: classicEars,
-  round: pairOf("M379 264 C402 256 414 272 412 292 C410 312 396 324 378 330", "M132 264 C109 256 97 272 99 292 C101 312 115 324 133 330"),
-  small: pairOf("M379 272 C393 266 403 278 401 292 C399 306 390 316 378 320", "M132 272 C118 266 108 278 110 292 C112 306 121 316 133 320"),
-  big: pairOf("M379 258 C410 246 426 270 424 294 C422 316 404 330 376 334", "M132 258 C101 246 85 270 87 294 C89 316 107 330 135 334"),
-  pointy: pairOf("M379 264 C398 254 422 222 440 206 C440 244 434 290 420 306 C406 320 392 330 376 336", "M132 264 C113 254 89 222 71 206 C71 244 77 290 91 306 C105 320 119 330 135 336"),
-  flat: pairOf("M379 262 C392 256 402 270 400 292 C398 312 388 326 376 332", "M132 262 C119 256 109 270 111 292 C113 312 123 326 135 332"),
+  round: pairOf("M381 268 C404 256 418 274 416 294 C414 314 398 326 376 327", "M132 264 C109 256 97 272 99 292 C101 312 115 324 133 330"),
+  small: pairOf("M381 272 C395 266 405 278 403 292 C401 308 390 318 376 325", "M132 272 C118 266 108 278 110 292 C112 306 121 316 133 320"),
+  big: pairOf("M381 264 C414 244 434 270 430 296 C426 320 404 332 376 328", "M132 258 C101 246 85 270 87 294 C89 316 107 330 135 334"),
+  // Retired: share codes are option indexes, so the slot stays and draws the classic ear.
+  pointy: classicEars,
+  flat: pairOf("M381 266 C394 260 404 272 402 292 C400 312 390 324 376 328", "M132 262 C119 256 109 270 111 292 C113 312 123 326 135 332"),
   none: () => "",
 };
 
@@ -911,7 +871,7 @@ export const DEFAULT_HUMAN: Human = {
 export function hairCtx(fill: string): HairCtx {
   const f = fill ?? "black";
   const colour = fillOf(f);
-  return { f, A: `fill="${colour}" stroke="${INK}" stroke-width="7" stroke-linejoin="round"`, D: isDark(colour) ? "#fff" : INK };
+  return { f, A: `fill="${colour}" stroke="${INK}" stroke-width="7" stroke-linejoin="round"`, D: isHex(colour) && isDark(colour) ? "#fff" : INK };
 }
 
 export function humanLayers(s: Human) {

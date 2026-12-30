@@ -1,6 +1,6 @@
 import { Resvg } from "@resvg/resvg-js";
 import { describe, expect, it } from "vitest";
-import { DEFAULT_AI, DEFAULT_TOOL, SCHEMA_AI, SCHEMA_TOOL, aiFace, aiLayers, toolFace, toolLayers } from "../src/lib/mascot";
+import { DEFAULT_AI, DEFAULT_TOOL, SCHEMA_AI, SCHEMA_TOOL, aiSVG, toolFace, toolLayers } from "../src/lib/mascot";
 import { DEFS } from "../src/lib/parts";
 
 const N = 256;
@@ -42,40 +42,19 @@ const inside = (body: Uint8Array, face: Uint8Array) => {
 const WORST_EYES = ["big"];
 const WORST_MOUTH = ["tongue"];
 
-describe("AI avatar", () => {
-  it("keeps the face inside every body shape", () => {
-    const bad: string[] = [];
+describe("ai avatar", () => {
+  it("draws every shape, eye and spacing from the style definition", () => {
     for (const shape of SCHEMA_AI.shape)
-      for (const eyes of WORST_EYES)
-        for (const mouth of WORST_MOUTH) {
-          const l = aiLayers({ ...DEFAULT_AI, shape, fill: "white", eyes, mouth });
-          if (!inside(alpha(l.body), alpha(l.eyes + l.mouth))) bad.push(`${shape} x ${eyes} x ${mouth}`);
+      for (const eyes of SCHEMA_AI.eyes)
+        for (const spacing of SCHEMA_AI.spacing) {
+          const svg = aiSVG({ ...DEFAULT_AI, shape, eyes, spacing });
+          expect(svg).not.toMatch(/undefined|\[object/);
+          expect(svg.match(/translate\(/g)!.length).toBeGreaterThan(2);
         }
-    expect(bad).toEqual([]);
   });
 
-  it("keeps the face clear of tops, sides and extras", () => {
-    const bad: string[] = [];
-    for (const shape of SCHEMA_AI.shape) {
-      const base = aiLayers({ ...DEFAULT_AI, shape, eyes: "big", mouth: "tongue" });
-      const face = alpha(base.eyes + base.mouth);
-      for (const k of ["top", "side", "extra"] as const) {
-        for (const v of SCHEMA_AI[k]) {
-          const layer = aiLayers({ ...DEFAULT_AI, shape, eyes: "big", mouth: "tongue", [k]: v })[k];
-          if (layer && hits(face, alpha(layer))) bad.push(`${shape} x ${k}:${v}`);
-        }
-      }
-    }
-    expect(bad).toEqual([]);
-  }, 180_000);
-
-  it("puts the face centre inside the body", () => {
-    for (const shape of SCHEMA_AI.shape) {
-      const s = { ...DEFAULT_AI, shape, fill: "white" };
-      const f = aiFace(s), b = alpha(aiLayers(s).body);
-      expect(b[(f.ey >> 1) * N + (f.x >> 1)], shape).toBe(1);
-      expect(b[(f.my >> 1) * N + (f.x >> 1)], shape).toBe(1);
-    }
+  it("uses light eyes on a dark body", () => {
+    expect(aiSVG({ ...DEFAULT_AI, fill: "#101010" })).toContain('fill="#ffffff"');
   });
 });
 
@@ -111,5 +90,14 @@ describe("tool avatar", () => {
       const f = toolFace({ ...DEFAULT_TOOL, object });
       expect(f.ey).toBeGreaterThan(0);
     }
+  });
+});
+
+describe("options JSON schema", () => {
+  it("lists each family and its values", async () => {
+    const { optionsSchema } = await import("../src/lib/json-schema");
+    const defs = optionsSchema().$defs as Record<string, { properties: Record<string, unknown> }>;
+    expect(Object.keys(defs)).toEqual(["human", "ai", "tool"]);
+    expect(JSON.stringify(defs.ai.properties.shape)).toContain("egg");
   });
 });

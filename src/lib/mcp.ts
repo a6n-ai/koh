@@ -1,4 +1,5 @@
 import { EXPRESSIONS, withExpression } from "./expressions";
+import { offered } from "./parts";
 import { OCCASION_NAMES, withOccasion } from "./occasions";
 import { sheetSvg, SHEET_MAX } from "./sheet";
 import { ART_VERSION, type AvatarState, type Family, BGS, PNG_SIZES, decode, encode, isHex, schema, shuffle, svgOf, takesColor } from "./avatar";
@@ -18,12 +19,12 @@ const optionProps = Object.fromEntries(
       key,
       owners.some((f) => takesColor(f, key))
         ? {
-            anyOf: [{ type: "string", enum: [...new Set(owners.flatMap((f) => schema[f][key]))] }, { type: "string", pattern: "^#[0-9a-f]{6}$" }],
+            anyOf: [{ type: "string", enum: [...new Set(owners.flatMap((f) => offered(f, key, schema[f][key])))] }, { type: "string", pattern: "^#[0-9a-f]{6}$" }],
             description: `${owners.join(" / ")}: ${key}. Any #rrggbb colour works for ${owners.filter((f) => takesColor(f, key)).join(" and ")}.`,
           }
         : {
             type: "string",
-            enum: [...new Set(owners.flatMap((f) => schema[f][key]))],
+            enum: [...new Set(owners.flatMap((f) => offered(f, key, schema[f][key])))],
             description: `${owners.join(" / ")}: ${key}`,
           },
     ];
@@ -31,10 +32,10 @@ const optionProps = Object.fromEntries(
 );
 
 export const INSTRUCTIONS =
-  "koh makes avatars (Personas by a6n). Three families: human (a face), ai (a mascot) and tool (an object with a face). " +
+  "koh makes avatars (Personas by a6n). Three families: human (a face), ai (a shape with two eyes; occasions do not change it) and tool (an object with a face). " +
   "Call list_parts to see every category and value, then create_avatar with only the options you want; every other category is picked at random (pass seed to repeat one, or none to leave a category empty). " +
   "Each result has `code` (share code), `url` (editor link), `imageUrl` (SVG), `kitUrl` (a zip with the SVG and every PNG size) and `pngUrl` (PNG), at one of the sizes " + PNG_SIZES.join("/") + ". Pass format \"png\" to get the picture itself back as an image (up to 512 px). " +
-  "Colour categories (skin, hairFill, ai fill and accent, tool accent) and the background also take any #rrggbb. edit_avatar changes a few options on an existing code; `occasion` (christmas, birthday, new-year, valentines, graduation) dresses an avatar for it and `expression` (happy, wink, surprised and more) sets a mood and avatar_expressions shows one avatar in many; avatar_variants makes up to 12 at once; team_sheet puts up to 12 on one sheet; random_avatar with a seed is repeatable. " +
+  "Colour categories (skin, hairFill, ai fill, tool accent) and the background also take any #rrggbb. edit_avatar changes a few options on an existing code; `occasion` (christmas, birthday, new-year, valentines, graduation) dresses an avatar for it and `expression` (happy, wink, surprised and more) sets a mood and avatar_expressions shows one avatar in many; avatar_variants makes up to 12 at once; team_sheet puts up to 12 on one sheet; random_avatar with a seed is repeatable. " +
   "Limit: 60 requests a minute per IP.";
 
 const bgProp = {

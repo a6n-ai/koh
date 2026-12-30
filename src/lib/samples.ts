@@ -1,4 +1,5 @@
 import { type AvatarState, type Family, defaultState, encode, schema, shuffle } from "./avatar";
+import { offered } from "./parts";
 import { DEFAULT_HUMAN } from "./human";
 
 type Part = Record<string, string>;
@@ -46,7 +47,7 @@ export function sampleStates(n: number): AvatarState[] {
     const base = FACES[i % FACES.length];
     const lap = Math.floor(i / FACES.length);
     const state = defaultState();
-    const real = (k: string) => schema.human[k].filter((v) => v !== "none");
+    const real = (k: string) => offered("human", k, schema.human[k]).filter((v) => v !== "none");
     const ears = real("ears");
     const noses = real("nose");
     state.human = { ...DEFAULT_HUMAN, ...LOOK, ears: ears[i % ears.length], nose: noses[(i * 3) % noses.length], ...base };

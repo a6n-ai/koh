@@ -13,7 +13,7 @@ export const DEFS = `<defs>
 <pattern id="ht" width="7.5" height="7.5" patternUnits="userSpaceOnUse" patternTransform="rotate(24)"><rect width="7.5" height="7.5" fill="#fff"/><circle cx="2.2" cy="2.2" r="2.3" fill="${INK}"/></pattern>
 <pattern id="hs" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(24)"><rect width="5" height="5" fill="#fff"/><circle cx="1.5" cy="1.5" r="1.15" fill="${INK}"/></pattern>
 <pattern id="htl" width="11" height="11" patternUnits="userSpaceOnUse" patternTransform="rotate(24)"><rect width="11" height="11" fill="#fff"/><circle cx="2.6" cy="2.6" r="1.7" fill="${INK}"/></pattern>
-${GRAD_DEFS}<filter id="kohInk" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="4" result="w"/><feDisplacementMap in="SourceGraphic" in2="w" scale="8" xChannelSelector="R" yChannelSelector="G" result="d"/><feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="1" seed="9" result="g"/><feDisplacementMap in="d" in2="g" scale="1.6" xChannelSelector="G" yChannelSelector="B"/></filter>
+${GRAD_DEFS}<pattern id="hg" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="9" height="9" fill="#fff"/><circle cx="4.5" cy="4.5" r="3.3" fill="${INK}"/></pattern>
 </defs>`;
 
 export function hash(s: string) {
@@ -38,7 +38,14 @@ export const pick = <T>(r: () => number, arr: T[]): T => arr[Math.floor(r() * ar
 
 // Extras a person may leave off; every other category always gets a real part when randomised.
 const OPTIONAL = new Set(["eyewear", "accessory", "top", "side", "extra", "ears"]);
-export function pickRandom(r: () => number, key: string, options: string[]): string {
+// Kept so old share codes still decode, never offered again. Listed per family and category.
+const RETIRED: Record<string, (option: string) => boolean> = {
+  "human.ears": (o) => o === "pointy",
+};
+export const offered = (family: string, key: string, options: string[]) => options.filter((o) => !RETIRED[`${family}.${key}`]?.(o));
+
+export function pickRandom(r: () => number, family: string, key: string, options: string[]): string {
+  options = offered(family, key, options);
   const real = options.filter((o) => o !== "none");
   if (!real.length) return options[0];
   if (options.includes("none") && OPTIONAL.has(key) && r() < 0.5) return "none";

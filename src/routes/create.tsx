@@ -1,4 +1,5 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
+import { offered } from "../lib/parts";
 import { useEffect, useRef, useState } from "react";
 import { A6nMark } from "../components/brand";
 import { EXPRESSIONS, withExpression } from "../lib/expressions";
@@ -134,7 +135,7 @@ function Koh() {
     setCat(Object.keys(schema[f])[0]);
     setTag(null);
   };
-  const options = (schema[family][cat] ?? []).filter((v) => !isHair || !tag || v === "none" || HAIR_TAGS[v] === tag);
+  const options = offered(family, cat, schema[family][cat] ?? []).filter((v) => !isHair || !tag || v === "none" || HAIR_TAGS[v] === tag);
   const current = state[family][cat];
   const swatch = (v: string) => (isHex(v) ? v : FILL_PREVIEW[v] ?? v);
 
@@ -176,10 +177,12 @@ function Koh() {
           <span className="ico">☺</span>
           Expression
         </button>
-        <button className={"cat" + (isOcc ? " on" : "")} onClick={() => setCat(OCC)}>
-          <span className="ico">❄</span>
-          Occasion
-        </button>
+        {family !== "ai" && (
+          <button className={"cat" + (isOcc ? " on" : "")} onClick={() => setCat(OCC)}>
+            <span className="ico">❄</span>
+            Occasion
+          </button>
+        )}
         <button className={"cat" + (isBg ? " on" : "")} onClick={() => setCat(BG)}>
           <span className="ico bgico" style={{ background: bgCss(bg) }} />
           Background
