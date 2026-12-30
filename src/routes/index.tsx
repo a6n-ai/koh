@@ -62,6 +62,9 @@ function Landing() {
   return (
     <div className="land">
       <SiteHead>
+        <Link to="/styles" className="btn">
+          More styles
+        </Link>
         <Link to="/docs" className="btn">
           Docs
         </Link>

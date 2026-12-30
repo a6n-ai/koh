@@ -12,6 +12,8 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@dicebear/core": "11.2.1",
+    "@dicebear/styles": "11.2.1",
     "@fontsource-variable/geist": "^5.3.1",
     "@resvg/resvg-wasm": "^2.6.2",
     "@tanstack/react-router": "~1.170.46",
