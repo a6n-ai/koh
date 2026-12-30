@@ -1,4 +1,5 @@
 import { INK, SNOWFLAKE } from "./human";
+import { POSES_MASCOT } from "./pose";
 import { LUCIDE } from "./lucide-tools";
 
 type Opts = Record<string, string>;
@@ -209,8 +210,9 @@ export const SCHEMA_AI: Record<string, string[]> = {
   side: SIDE_KEYS,
   extra: AI_EXTRAS,
   accent: ACCENTS,
+  pose: POSES_MASCOT,
 };
-export const DEFAULT_AI: Opts = { shape: "arch", fill: "halftone", eyes: "none", nose: "none", mouth: "none", top: "none", side: "none", extra: "none", accent: "#b99cff" };
+export const DEFAULT_AI: Opts = { shape: "arch", fill: "halftone", eyes: "none", nose: "none", mouth: "none", top: "none", side: "none", extra: "none", accent: "#b99cff", pose: "none" };
 
 export function aiLayers(s: Opts) {
   const sh = SHAPES[s.shape];
@@ -274,8 +276,9 @@ export const SCHEMA_TOOL: Record<string, string[]> = {
   eyes: EYE_KEYS,
   mouth: MOUTH_KEYS,
   extra: TOOL_EXTRAS,
+  pose: POSES_MASCOT,
 };
-export const DEFAULT_TOOL: Opts = { object: "bell", accent: "#f2b632", fill: "accent", eyes: "none", mouth: "none", extra: "none" };
+export const DEFAULT_TOOL: Opts = { object: "bell", accent: "#f2b632", fill: "accent", eyes: "none", mouth: "none", extra: "none", pose: "none" };
 
 export function toolLayers(s: Opts) {
   const o = OBJECTS[s.object];

@@ -262,3 +262,14 @@ describe("occasions", () => {
     expect(["santaHat", "elfHat", "antlers", "snowflakes", "holly"]).toContain(edited.options.accessory);
   });
 });
+
+describe("occasion switching", () => {
+  it("clears the parts of the previous occasion", async () => {
+    const { defaultState } = await import("../src/lib/avatar");
+    const { withOccasion } = await import("../src/lib/occasions");
+    const xmas = { ...defaultState(), human: { ...defaultState().human, accessory: "santaHat", mouth: "santaBeard" } };
+    const out = withOccasion("human", xmas, "graduation", "s").human;
+    expect(out.accessory).toBe("gradCap");
+    expect(out.mouth).toBe("none");
+  });
+});

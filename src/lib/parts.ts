@@ -13,7 +13,8 @@ export const DEFS = `<defs>
 <pattern id="ht" width="7.5" height="7.5" patternUnits="userSpaceOnUse" patternTransform="rotate(24)"><rect width="7.5" height="7.5" fill="#fff"/><circle cx="2.2" cy="2.2" r="2.3" fill="${INK}"/></pattern>
 <pattern id="hs" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(24)"><rect width="5" height="5" fill="#fff"/><circle cx="1.5" cy="1.5" r="1.15" fill="${INK}"/></pattern>
 <pattern id="htl" width="11" height="11" patternUnits="userSpaceOnUse" patternTransform="rotate(24)"><rect width="11" height="11" fill="#fff"/><circle cx="2.6" cy="2.6" r="1.7" fill="${INK}"/></pattern>
-${GRAD_DEFS}</defs>`;
+${GRAD_DEFS}<filter id="kohInk" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="4" result="w"/><feDisplacementMap in="SourceGraphic" in2="w" scale="8" xChannelSelector="R" yChannelSelector="G" result="d"/><feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="1" seed="9" result="g"/><feDisplacementMap in="d" in2="g" scale="1.6" xChannelSelector="G" yChannelSelector="B"/></filter>
+</defs>`;
 
 export function hash(s: string) {
   let h = 2166136261;

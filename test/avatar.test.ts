@@ -120,11 +120,28 @@ describe("ai nose", () => {
     const code = encode("ai", s, "transparent");
     const full = decode(code)!;
     expect(full.state.ai.nose).toBe("snout");
-    const legacy = code.slice(0, code.length - 1);
-    const back = decode(legacy)!;
+    const back = decode(code.slice(0, code.length - 4))!;
     expect(back.state.ai.nose).toBe("none");
     expect(back.state.ai.eyes).toBe(s.ai.eyes);
-    expect(back.state.tool).toEqual(s.tool);
+    expect(back.state.tool).toEqual({ ...s.tool, pose: "none" });
+  });
+
+  it("reads a code made after the nose but before the head pose, with an upright head", () => {
+    const s = shuffle("mid");
+    s.ai.nose = "snout";
+    const code = encode("ai", s, "transparent");
+    const back = decode(code.slice(0, code.length - 3))!;
+    expect(back.state.ai.nose).toBe("snout");
+    expect(back.state.human.pose).toBe("none");
+    expect(decode(code.slice(0, code.length - 5))).toBeNull();
+  });
+
+  it("gives a shuffled avatar a head pose, and a turn slides the features", async () => {
+    for (let i = 0; i < 20; i++) for (const f of ["human", "ai", "tool"] as const) expect(shuffle(`p${i}`)[f].pose).not.toBe("none");
+    const { humanLayers, DEFAULT_HUMAN } = await import("../src/lib/human");
+    const base = { ...DEFAULT_HUMAN, eyes: "dot", nose: "button" };
+    expect(humanLayers(base).nose.startsWith(`<g transform="translate(258 334)`)).toBe(true);
+    expect(humanLayers({ ...base, pose: "turnRight" }).nose.startsWith(`<g transform="translate(21.0 0)">`)).toBe(true);
   });
 });
 

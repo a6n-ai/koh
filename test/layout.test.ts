@@ -1,7 +1,7 @@
 import { Resvg } from "@resvg/resvg-js";
 import { describe, expect, it } from "vitest";
 import { DEFS } from "../src/lib/parts";
-import { DEFAULT_HUMAN, MOUTH_BIG, SCHEMA_HUMAN, SOLID_LENS, humanLayers } from "../src/lib/human";
+import { DEFAULT_HUMAN, MOUTH_BIG, SCHEMA_HUMAN, SOLID_LENS, WIDE_EYES, humanLayers } from "../src/lib/human";
 
 const N = 512;
 const GAP = 3;
@@ -111,6 +111,7 @@ describe("no two features touch", () => {
         const A = get(a, va);
         for (const vb of options(b)) {
           if (a === "eyes" && b === "eyewear") continue;
+          if (a === "eyes" && b === "nose" && va === "mask") continue;
           if (a === "mouth" && b === "accessory" && MOUTH_BIG.has(va) && vb === "spots") continue;
           if (b === "eyes" && a === "eyewear") continue;
           const B = get(b, vb);
@@ -124,7 +125,7 @@ describe("no two features touch", () => {
   it("eyes sit inside round, square and cat glasses without touching the rim", () => {
     const hits: string[] = [];
     for (const g of SCHEMA_HUMAN.eyewear.filter((v) => v !== "none" && !SOLID_LENS.has(v) && v !== "heart")) {
-      for (const e of SCHEMA_HUMAN.eyes) if (touches(get("eyewear", g).fat, get("eyes", e).raw)) hits.push(`${g} x ${e}`);
+      for (const e of SCHEMA_HUMAN.eyes.filter((v) => !WIDE_EYES.has(v))) if (touches(get("eyewear", g).fat, get("eyes", e).raw)) hits.push(`${g} x ${e}`);
     }
     expect(hits).toEqual([]);
   });

@@ -38,6 +38,8 @@ const FACES: Part[] = [
 ];
 
 const SKINS = ["halftone", "light", "dense"] as const;
+// Most of the wall looks straight ahead; the rest tilt or turn, like a page of drawn portraits.
+const POSES = ["none", "tiltRight", "turnLeft", "none", "tiltLeft", "turnRight", "leanRight", "none", "leanLeft"];
 
 export function sampleStates(n: number): AvatarState[] {
   return Array.from({ length: n }, (_, i) => {
@@ -48,6 +50,7 @@ export function sampleStates(n: number): AvatarState[] {
     const ears = real("ears");
     const noses = real("nose");
     state.human = { ...DEFAULT_HUMAN, ...LOOK, ears: ears[i % ears.length], nose: noses[(i * 3) % noses.length], ...base };
+    state.human.pose = POSES[(i * 5 + lap) % POSES.length];
     if (lap) {
       if (!base.skin) state.human.skin = SKINS[(i + lap) % 3];
       if (base.hairFill !== "white") state.human.hairFill = lap === 1 ? "grey" : "white";

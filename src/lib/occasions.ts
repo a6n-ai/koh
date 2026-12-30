@@ -35,7 +35,12 @@ const OCCASIONS: Record<string, Record<Family, Look[]>> = {
 export const OCCASION_NAMES = Object.keys(OCCASIONS);
 
 // Dresses an avatar for an occasion. Like an expression it is a preset, not a stored category, so share codes do not change.
+// Parts from any occasion are cleared first, so switching from christmas to birthday does not leave a Santa beard behind.
 export function withOccasion(f: Family, state: AvatarState, name: string, seed: string): AvatarState {
+  const next = { ...state[f] };
+  for (const looks of Object.values(OCCASIONS)) {
+    for (const look of looks[f]) for (const [k, v] of Object.entries(look)) if (next[k] === v) next[k] = "none";
+  }
   const look = pick(rng(`${seed}-${name}`), OCCASIONS[name][f]);
-  return { ...state, [f]: { ...state[f], ...look } };
+  return { ...state, [f]: { ...next, ...look } };
 }

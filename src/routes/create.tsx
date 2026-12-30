@@ -2,6 +2,7 @@ import { Link, createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { A6nMark } from "../components/brand";
 import { EXPRESSIONS, withExpression } from "../lib/expressions";
+import { OCCASION_NAMES, withOccasion } from "../lib/occasions";
 import { ICONS } from "../lib/icons";
 import {
   ART_VERSION,
@@ -70,6 +71,7 @@ const PICKER_START: Record<Family, string> = { human: "#b99cff", ai: "#b99cff", 
 
 const BG = "__bg";
 const MOOD = "__mood";
+const OCC = "__occasion";
 type Snap = { state: AvatarState; bg: string };
 type History = { past: Snap[]; present: Snap; future: Snap[] };
 
@@ -95,6 +97,7 @@ function Koh() {
   const [tag, setTag] = useState<HairTag | null>(null);
   const [menu, setMenu] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [occN, setOccN] = useState(0);
   const { state, bg } = hist.present;
 
   const code = encode(family, state, bg);
@@ -122,7 +125,8 @@ function Koh() {
 
   const isBg = cat === BG;
   const isMood = cat === MOOD;
-  const plain = !isBg && !isMood;
+  const isOcc = cat === OCC;
+  const plain = !isBg && !isMood && !isOcc;
   const keys = Object.keys(schema[family]).filter((k) => family !== "human" || !HIDDEN_KEYS.has(k));
   const isHair = family === "human" && cat === "hair";
   const pickFamily = (f: Family) => {
@@ -172,6 +176,10 @@ function Koh() {
           <span className="ico">☺</span>
           Expression
         </button>
+        <button className={"cat" + (isOcc ? " on" : "")} onClick={() => setCat(OCC)}>
+          <span className="ico">❄</span>
+          Occasion
+        </button>
         <button className={"cat" + (isBg ? " on" : "")} onClick={() => setCat(BG)}>
           <span className="ico bgico" style={{ background: bgCss(bg) }} />
           Background
@@ -180,7 +188,7 @@ function Koh() {
 
       <section className="panel">
         <header>
-          <h2>{isBg ? "Background" : isMood ? "Expression" : label(cat)}</h2>
+          <h2>{isBg ? "Background" : isMood ? "Expression" : isOcc ? "Occasion" : label(cat)}</h2>
           {plain && (
             <button className="icon-btn" title={`Shuffle ${label(cat)}`} onClick={shuffleCategory}>
               <Icon d={SHUFFLE} />
@@ -232,6 +240,15 @@ function Koh() {
             {EXPRESSIONS.map((e) => (
               <button key={e} title={e} aria-label={e} className="tile" onClick={() => commit({ state: withExpression(family, state, e), bg })} dangerouslySetInnerHTML={{ __html: previewSvg(family, withExpression(family, state, e)) }} />
             ))}
+          </div>
+        )}
+        {isOcc && (
+          <div className="grid">
+            {OCCASION_NAMES.map((o) => {
+              const next = withOccasion(family, state, o, `${occN}`);
+              const name = o.replace("-", " ");
+              return <button key={o} title={name} aria-label={name} className="tile" onClick={() => { commit({ state: next, bg }); setOccN(occN + 1); }} dangerouslySetInnerHTML={{ __html: previewSvg(family, next) }} />;
+            })}
           </div>
         )}
         {plain && takesColor(family, cat) && (

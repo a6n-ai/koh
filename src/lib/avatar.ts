@@ -1,4 +1,5 @@
 import { TILT, humanLayers } from "./human";
+import { rotateOf } from "./pose";
 import { isHex } from "./color";
 import { GRADIENTS, aiFace, aiLayers, toolFace, toolLayers } from "./mascot";
 import { BGS, DEFAULTS, DEFS, SCHEMA, aiSVG, humanSVG, pickRandom, rng, toolSVG } from "./parts";
@@ -15,7 +16,9 @@ import { hash } from "./parts";
 
 // Share codes are option indexes in schema order, so any schema change can change what a stored code draws.
 // Cached renders (KV, browsers) are keyed by this, so they cannot outlive the drawing they were made from.
-export const ART_VERSION = hash(JSON.stringify(SCHEMA)).toString(36);
+// RENDER changes whenever the drawing changes without the schema changing (for example the ink wobble), so caches reset.
+const RENDER = "ink1";
+export const ART_VERSION = hash(RENDER + JSON.stringify(SCHEMA)).toString(36);
 
 export const defaultState = (): AvatarState => structuredClone(DEFAULTS);
 
@@ -39,15 +42,16 @@ export const bgCss = (bg: string) => {
 const parts = { human: humanSVG, ai: aiSVG, tool: toolSVG } as const;
 
 // Long hair and hats reach the edge of the canvas; shrink the figure so it sits inside a round crop.
-const FIT = (inner: string) => `<g transform="translate(256 262) scale(0.78) translate(-256 -285)">${inner}</g>`;
+// The ink filter gives every line the slight wobble of a pen drawing; the pose tilts the head inside it.
+const FIT = (inner: string, pose?: string) => `<g transform="translate(256 262) scale(0.78) translate(-256 -285)" filter="url(#kohInk)"><g transform="${rotateOf(pose)}">${inner}</g></g>`;
 
 export function svgOf(mode: Mode, state: AvatarState, bg: string): string {
   if (mode !== "trio") {
     const back = bg === "transparent" ? "" : `<rect width="512" height="512" fill="${bgFill(bg)}"/>`;
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">${DEFS}${back}${FIT(parts[mode](state[mode]))}</svg>`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">${DEFS}${back}${FIT(parts[mode](state[mode]), state[mode].pose)}</svg>`;
   }
   const back = bg === "transparent" ? "" : `<rect width="1536" height="512" fill="${bgFill(bg)}"/>`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1536 512" width="1536" height="512">${DEFS}${back}<g>${FIT(humanSVG(state.human))}</g><g transform="translate(512 0)">${FIT(aiSVG(state.ai))}</g><g transform="translate(1024 0)">${FIT(toolSVG(state.tool))}</g></svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1536 512" width="1536" height="512">${DEFS}${back}<g>${FIT(humanSVG(state.human), state.human.pose)}</g><g transform="translate(512 0)">${FIT(aiSVG(state.ai), state.ai.pose)}</g><g transform="translate(1024 0)">${FIT(toolSVG(state.tool), state.tool.pose)}</g></svg>`;
 }
 
 const MOTION = `<style>.bob{animation:koh-bob 3.4s ease-in-out infinite}.blink{transform-box:fill-box;transform-origin:center;animation:koh-blink 4.6s infinite}@keyframes koh-bob{50%{transform:translateY(-7px)}}@keyframes koh-blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.08)}}@media (prefers-reduced-motion:reduce){.bob,.blink{animation:none}}</style>`;
@@ -67,7 +71,7 @@ export function animatedSvg(f: Family, state: AvatarState, bg: string): string {
     art = l.body + eyes(l.eyes) + l.mouth + l.extra;
   }
   const back = bg === "transparent" ? "" : `<rect width="512" height="512" fill="${bgFill(bg)}"/>`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">${DEFS}${MOTION}${back}<g class="bob">${FIT(art)}</g></svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">${DEFS}${MOTION}${back}<g class="bob">${FIT(art, state[f].pose)}</g></svg>`;
 }
 
 const LABELS: Record<string, string> = { skin: "Skin tone", accessory: "Accessories" };
@@ -112,6 +116,7 @@ const HUMAN_CROPS: Record<string, string> = {
   mouth: "140 290 220 220",
   hair: "20 10 472 472",
   accessory: "20 10 472 472",
+  pose: "20 10 472 472",
 };
 const TILE_LAYERS: Record<string, ("hairBack" | "ears" | "face" | "hairFront" | "eyes" | "brows" | "eyewear" | "arms" | "nose" | "mouth" | "accessory")[]> = {
   skin: ["ears", "face"],
@@ -135,15 +140,16 @@ export function cropOf(f: Family, key: string, s: AvatarState): string | undefin
 }
 
 export function partSvg(f: Family, s: AvatarState, viewBox = "0 0 512 512"): string {
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}">${DEFS}${parts[f](s[f])}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}">${DEFS}<g filter="url(#kohInk)"><g transform="${rotateOf(s[f].pose)}">${parts[f](s[f])}</g></g></svg>`;
 }
 
 export function tileSvg(f: Family, key: string, value: string, s: AvatarState): string {
-  const next = { ...s, [f]: { ...s[f], [key]: value } };
+  // A tile shows one part straight on, so the head pose of the current avatar does not shift it, except in the pose tiles.
+  const next = { ...s, [f]: { ...s[f], pose: key === "pose" ? value : "none", [key]: value } };
   const layers = f === "human" ? TILE_LAYERS[key] : undefined;
   if (!layers) return partSvg(f, next, cropOf(f, key, next));
   const l = humanLayers(next.human);
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${cropOf(f, key, next)}">${DEFS}<g transform="${TILT}">${layers.map((k) => l[k]).join("")}</g></svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${cropOf(f, key, next)}">${DEFS}<g filter="url(#kohInk)"><g transform="${TILT}">${layers.map((k) => l[k]).join("")}</g></g></svg>`;
 }
 
 export const previewSvg = (f: Family, s: AvatarState) => svgOf(f, s, "transparent");
@@ -161,7 +167,7 @@ export const takesColor = (f: Family, k: string) => !!COLOR_KEYS[f]?.includes(k)
 
 // Categories added after codes were already shared. Their characters go at the end of the code, so a code made before
 // them (shorter by TAIL.length) still decodes and reads them as "none".
-const TAIL: [Family, string][] = [["ai", "nose"]];
+const TAIL: [Family, string][] = [["ai", "nose"], ["human", "pose"], ["ai", "pose"], ["tool", "pose"]];
 const isTail = (f: Family, k: string) => TAIL.some(([tf, tk]) => tf === f && tk === k);
 const ORDER: [Family, string][] = [...FAMILIES.flatMap((f) => Object.keys(schema[f]).filter((k) => !isTail(f, k)).map((k): [Family, string] => [f, k])), ...TAIL];
 
@@ -181,9 +187,9 @@ export function encode(family: Family, s: AvatarState, bg: string): string {
 
 export function decode(raw: string | undefined): { family: Family; state: AvatarState; bg: string } | null {
   const [code, custom = ""] = (raw ?? "").split(".");
-  const total = ORDER.length + 2;
-  const legacy = code.length === total - TAIL.length;
-  if (code.length !== total && !legacy) return null;
+  // A code made before some tail categories existed is shorter by that many characters; the missing ones read as "none".
+  const present = code.length - 2;
+  if (present < ORDER.length - TAIL.length || present > ORDER.length) return null;
   const family = FAMILIES.find((f) => f[0] === code[0]);
   const bgCustom = code[1] === "-" ? `#${custom.slice(0, 6)}` : undefined;
   let c = bgCustom ? 6 : 0;
@@ -191,8 +197,8 @@ export function decode(raw: string | undefined): { family: Family; state: Avatar
   if (!family || bg === undefined || (bgCustom !== undefined && !isHex(bgCustom))) return null;
   const state = defaultState();
   let i = 2;
-  for (const [f, k] of ORDER) {
-    if (legacy && isTail(f, k)) continue;
+  for (const [j, [f, k]] of ORDER.entries()) {
+    if (j >= present) continue;
     let v: string | undefined;
     if (code[i++] === "-" && takesColor(f, k)) {
       v = `#${custom.slice(c, c + 6)}`;
