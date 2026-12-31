@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { PNG_SIZES, checkPicks, draw, isStyle, loadStyle, optionsSchema, sized } from "../lib/dicebear";
+import { PNG_SIZES, checkPicks, draw, isStyle, loadStyle, optionsSchema, sized } from "../lib/avatar";
 import { renderPng } from "../lib/png";
 import { overLimit } from "../lib/ratelimit";
 

@@ -1,4 +1,4 @@
-import { PNG_SIZES, STYLE_IDS } from "./dicebear";
+import { PNG_SIZES, STYLE_IDS } from "./avatar";
 import { TOOLS } from "./mcp";
 
 export const ORIGIN = "https://koh.a6n.ai";

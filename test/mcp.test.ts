@@ -22,6 +22,6 @@ describe("mcp", () => {
   it("lists options, variants and a team sheet", async () => {
     expect((await body("list_options", { style: "koh-tool" })).properties.object.enum).toContain("bell");
     expect((await body("avatar_variants", { style: "koh-ai", count: 3, seed: "v" })).avatars).toHaveLength(3);
-    expect((await body("team_sheet", { style: "lorelei", seeds: ["ana", "bo"] })).sheetUrl).toBe("https://x/sheet/lorelei.png?seeds=ana%2Cbo&cols=2");
+    expect((await body("team_sheet", { style: "koh-ai", seeds: ["ana", "bo"] })).sheetUrl).toBe("https://x/sheet/koh-ai.png?seeds=ana%2Cbo&cols=2");
   });
 });

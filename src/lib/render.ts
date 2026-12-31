@@ -1,0 +1,171 @@
+// koh's renderer. A definition file is a canvas of SVG elements, with slots ("components") that
+// each hold alternative variants, and named palettes. A seed decides what goes in every slot.
+
+type Range = { min: number; max: number };
+type Ref = { type: "color"; name: string };
+export type Element = { type: "element" | "component"; name: string; attributes?: Record<string, string | Ref>; children?: Element[] };
+type Variant = { elements: Element[]; weight?: number; hides?: string[] };
+type Component = {
+  width: number;
+  height: number;
+  probability?: number;
+  rotate?: Range;
+  scale?: Range;
+  translate?: { x?: Range; y?: Range };
+  variants: Record<string, Variant>;
+};
+type Palette = { values: string[]; contrastTo?: string; notEqualTo?: string[]; minContrast?: Record<string, number> };
+export type Definition = {
+  meta: { license?: { name?: string; text?: string }; creator?: { name?: string }; source?: { name?: string } };
+  canvas: { width: number; height: number; elements: Element[] };
+  attributes?: Record<string, string>;
+  components: Record<string, Component>;
+  colors?: Record<string, Palette>;
+};
+// `variants` holds picks: a variant name, or null to leave the slot empty. `colors` holds #rrggbb.
+export type Options = { seed?: string; variants?: Record<string, string | null>; colors?: Record<string, string>; animate?: boolean };
+
+// A number in [0, 1) that depends only on the text: FNV-1a, then MurmurHash3's finaliser to spread it.
+function chance(text: string): number {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 0x01000193);
+  h = Math.imul(h ^ (h >>> 16), 0x85ebca6b);
+  h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35);
+  return ((h ^ (h >>> 16)) >>> 0) / 2 ** 32;
+}
+
+// WCAG 2 relative luminance and contrast ratio.
+function luminance(hex: string): number {
+  const [r, g, b] = [1, 3, 5].map((at) => {
+    const c = parseInt(hex.slice(at, at + 2), 16) / 255;
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+const contrast = (a: string, b: string) => {
+  const [low, high] = [luminance(a), luminance(b)].sort((x, y) => x - y);
+  return (high + 0.05) / (low + 0.05);
+};
+
+const ENTITIES: Record<string, string> = { "&": "&amp;", '"': "&quot;", "<": "&lt;", ">": "&gt;" };
+const escape = (text: string) => text.replace(/[&"<>]/g, (c) => ENTITIES[c]);
+const round = (n: number) => Math.round(n * 1000) / 1000;
+
+function once<T>(cache: Map<string, T | undefined>, key: string, make: () => T | undefined): T | undefined {
+  if (!cache.has(key)) {
+    // Marked before making, so two names that depend on each other cannot recurse.
+    cache.set(key, undefined);
+    cache.set(key, make());
+  }
+  return cache.get(key);
+}
+
+export function render(def: Definition, { seed = "", variants: picks = {}, colors: picked = {}, animate = false }: Options) {
+  const random = (key: string) => chance(`${seed}\n${key}`);
+  const shown = new Map<string, string | undefined>();
+  const painted = new Map<string, string | undefined>();
+  const shared = new Map<string, string>();
+
+  const hidden = (slot: string) =>
+    Object.entries(def.components).some(([other, { variants }]) => {
+      if (!Object.values(variants).some((v) => v.hides?.includes(slot))) return false;
+      const name = variant(other);
+      return !!name && !!variants[name].hides?.includes(slot);
+    });
+
+  function variant(slot: string): string | undefined {
+    return once(shown, slot, () => {
+      const component = def.components[slot];
+      const pick = picks[slot];
+      if (!component || pick === null || hidden(slot)) return;
+      if (pick !== undefined) return component.variants[pick] ? pick : undefined;
+      if (random(`${slot}?`) * 100 >= (component.probability ?? 100)) return;
+      const entries = Object.entries(component.variants);
+      let left = random(slot) * entries.reduce((sum, [, v]) => sum + (v.weight ?? 1), 0);
+      return (entries.find(([, v]) => (left -= v.weight ?? 1) < 0) ?? entries[0])?.[0];
+    });
+  }
+
+  function color(name: string): string | undefined {
+    return once(painted, name, () => {
+      const rules = def.colors?.[name];
+      if (picked[name]) return picked[name].toLowerCase();
+      if (!rules) return;
+      const taken = rules.notEqualTo?.map(color) ?? [];
+      const free = rules.values.filter((v) => !taken.includes(v));
+      // Every value gets its own seeded rank, so editing a palette moves as few avatars as possible.
+      const ranked = (free.length ? free : rules.values).map((value) => ({ value, rank: random(`${name}=${value}`) })).sort((a, b) => a.rank - b.rank);
+      const against = rules.contrastTo ? color(rules.contrastTo) : undefined;
+      if (against) ranked.sort((a, b) => contrast(b.value, against) - contrast(a.value, against));
+      const needs = Object.entries(rules.minContrast ?? {}).map(([other, ratio]) => [color(other), ratio] as const);
+      // How far the worst rule is met: 1 or more passes them all.
+      const margin = (value: string) => Math.min(...needs.map(([other, ratio]) => (other ? contrast(value, other) / ratio : Infinity)), Infinity);
+      const found = ranked.find((c) => margin(c.value) >= 1) ?? [...ranked].sort((a, b) => margin(b.value) - margin(a.value))[0];
+      return found?.value.toLowerCase();
+    });
+  }
+
+  const attributes = (values: Record<string, string | Ref> = {}) =>
+    Object.entries(values)
+      .map(([key, value]) => ` ${key}="${escape(typeof value === "string" ? value : (color(value.name) ?? "none"))}"`)
+      .join("");
+
+  const elements = (list: Element[] = []): string => list.map(element).join("");
+
+  function element(el: Element): string {
+    if (el.type === "component") return slot(el);
+    if (el.name === "defs") {
+      // Gathered at the top once, however often a slot brings them.
+      for (const child of el.children ?? []) {
+        const markup = element(child);
+        if (markup) shared.set(typeof child.attributes?.id === "string" ? child.attributes.id : markup, markup);
+      }
+      return "";
+    }
+    const inner = elements(el.children);
+    // A group whose slots are all empty goes too, unless something points at it.
+    if (!inner && el.children?.length && !el.attributes?.id) return "";
+    const open = `<${el.name}${attributes(el.attributes)}`;
+    return inner ? `${open}>${inner}</${el.name}>` : `${open}/>`;
+  }
+
+  function slot(el: Element): string {
+    const name = variant(el.name);
+    if (!name) return "";
+    const { width, height, rotate, scale, translate, variants } = def.components[el.name];
+    const within = (key: string, range: Range | undefined, otherwise: number) =>
+      range ? round(range.min + random(`${el.name}.${key}`) * (range.max - range.min)) : otherwise;
+    const x = round((within("x", translate?.x, 0) / 100) * width);
+    const y = round((within("y", translate?.y, 0) / 100) * height);
+    const turn = within("turn", rotate, 0);
+    const size = within("size", scale, 1);
+    const transform = [
+      el.attributes?.transform,
+      (x || y) && `translate(${x} ${y})`,
+      turn && `rotate(${turn} ${width / 2} ${height / 2})`,
+      size !== 1 && `translate(${width / 2} ${height / 2}) scale(${size}) translate(${-width / 2} ${-height / 2})`,
+    ]
+      .filter(Boolean)
+      .join(" ");
+    let inner = elements(variants[name].elements);
+    // Its own group: a CSS transform would replace the placing one on the slot's group.
+    if (animate && inner && el.name === "eyes") inner = `<g class="koh-blink">${inner}</g>`;
+    return `<g${attributes({ ...el.attributes, ...(transform && { transform }) })} data-part="${el.name}">${inner}</g>`;
+  }
+
+  const { width, height } = def.canvas;
+  const background = color("background");
+  const behind = background ? `<rect width="${width}" height="${height}" fill="${escape(background)}"/>` : "";
+  let body = elements(def.canvas.elements);
+  // Bobs downwards only, so a cut-off bust never shows a gap under it.
+  const motion = animate
+    ? `<style>@media (prefers-reduced-motion:no-preference){.koh-bob{animation:koh-bob-${height} 3.6s ease-in-out infinite}.koh-blink{transform-box:fill-box;transform-origin:center;animation:koh-blink 4.6s infinite}@keyframes koh-bob-${height}{50%{transform:translateY(${round(height * 0.015)}px)}}@keyframes koh-blink{0%,92%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}}</style>`
+    : "";
+  if (animate) body = `<g class="koh-bob">${body}</g>`;
+  const { source, creator, license } = def.meta;
+  const credit = license?.text ?? [source?.name, creator?.name, license?.name].filter(Boolean).join(" · ");
+  // Some art runs past the canvas; an image embedding this SVG must not show it.
+  const defs = `<defs><clipPath id="canvas"><rect width="${width}" height="${height}"/></clipPath>${[...shared.values()].join("")}</defs>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}"${attributes(def.attributes)} aria-hidden="true"><metadata>${escape(credit)}</metadata>${motion}${defs}<g clip-path="url(#canvas)">${behind}${body}</g></svg>`;
+  return { svg, variant };
+}

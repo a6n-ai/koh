@@ -1,7 +1,7 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { type CSSProperties, useEffect, useState } from "react";
 import { A6nMark, SiteHead } from "../components/brand";
-import { draw, loadStyle, type Loaded, type StyleId } from "../lib/dicebear";
+import { draw, loadStyle, type Loaded, type StyleId } from "../lib/avatar";
 
 export const Route = createFileRoute("/")({ component: Landing });
 

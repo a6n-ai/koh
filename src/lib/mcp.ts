@@ -1,4 +1,4 @@
-import { PNG_SIZES, STYLE_IDS, checkPicks, draw, imagePath, isStyle, loadStyle, optionsSchema, sized, type Picks, type StyleId } from "./dicebear";
+import { PNG_SIZES, STYLE_IDS, checkPicks, draw, imagePath, isStyle, loadStyle, optionsSchema, sized, type Picks, type StyleId } from "./avatar";
 import { SHEET_MAX } from "./sheet";
 
 export type Json = Record<string, unknown>;

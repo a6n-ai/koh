@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { STYLE_IDS } from "../lib/dicebear";
+import { STYLE_IDS } from "../lib/avatar";
 import { ORIGIN } from "../lib/site";
 
 export const Route = createFileRoute("/schema.json")({

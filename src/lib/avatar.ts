@@ -1,18 +1,18 @@
-import { Avatar, OptionsDescriptor, Style } from "@dicebear/core";
+import { render, type Definition, type Options } from "./render";
 
 export const PNG_SIZES = [16, 32, 64, 128, 256, 512, 1024, 2048];
 
-// koh's own two, then CC0 styles only: CC BY ones would need visible credit.
+// Definition files kept in the repo, CC0 artwork only: CC BY would need visible credit.
+// Face and AI started from DiceBear's "Jonna" and "Gaze".
 const LOADERS = {
   "koh-face": () => import("./styles/koh-face.json"),
   "koh-tool": () => import("./styles/koh-tool.json"),
-  // DiceBear's CC0 "Gaze" artwork.
-  "koh-ai": () => import("@dicebear/styles/gaze.json"),
-  lorelei: () => import("@dicebear/styles/lorelei.json"),
-  "open-peeps": () => import("@dicebear/styles/open-peeps.json"),
-  notionists: () => import("@dicebear/styles/notionists.json"),
-  critters: () => import("@dicebear/styles/critters.json"),
-  thumbs: () => import("@dicebear/styles/thumbs.json"),
+  "koh-ai": () => import("./styles/koh-ai.json"),
+  lorelei: () => import("./styles/lorelei.json"),
+  "open-peeps": () => import("./styles/open-peeps.json"),
+  notionists: () => import("./styles/notionists.json"),
+  critters: () => import("./styles/critters.json"),
+  thumbs: () => import("./styles/thumbs.json"),
 };
 
 export type StyleId = keyof typeof LOADERS;
@@ -23,15 +23,12 @@ export type Picks = Record<string, string>;
 export type Loaded = Awaited<ReturnType<typeof loadStyle>>;
 
 export async function loadStyle(id: StyleId) {
-  const def = (await LOADERS[id]()).default as unknown as ConstructorParameters<typeof Style>[0] & {
-    colors?: Record<string, { values: string[] }>;
-    components?: Record<string, { probability?: number }>;
-  };
-  const style = new Style(def);
-  const fields = Object.entries(new OptionsDescriptor(style).toJSON());
-  const parts = fields.flatMap(([key, f]) => (key.endsWith("Variant") && f.type === "enum" ? [{ key: key.slice(0, -7), variants: f.values, optional: (def.components?.[key.slice(0, -7)]?.probability ?? 100) < 100 }] : []));
+  const def = (await LOADERS[id]()).default as unknown as Definition;
+  const parts = Object.entries(def.components).map(([key, c]) => ({ key, variants: Object.keys(c.variants).sort(), optional: (c.probability ?? 100) < 100 }));
   const colors = Object.entries(def.colors ?? {}).map(([name, c]) => ({ key: `${name}Color`, palette: c.values }));
-  return { style, parts, colors: [...colors, { key: "backgroundColor", palette: ["#b6e3f4", "#c0aede", "#d1d4f9", "#ffd5dc", "#ffdfbf", "#ffffff"] }] };
+  // Some styles bring their own backgrounds.
+  if (!colors.some((c) => c.key === "backgroundColor")) colors.push({ key: "backgroundColor", palette: ["#b6e3f4", "#c0aede", "#d1d4f9", "#ffd5dc", "#ffdfbf", "#ffffff"] });
+  return { def, parts, colors };
 }
 
 // Picks are `<part>=<variant|none>` and `<name>Color=<rrggbb>`; anything else is rejected.
@@ -39,6 +36,10 @@ export function checkPicks(s: Loaded, picks: Picks): string | null {
   for (const [k, v] of Object.entries(picks)) {
     if (k === "seed") {
       if (v.length > 64) return "seed is longer than 64 characters";
+      continue;
+    }
+    if (k === "animate") {
+      if (v !== "1") return "animate must be 1";
       continue;
     }
     const part = s.parts.find((p) => p.key === k);
@@ -50,8 +51,8 @@ export function checkPicks(s: Loaded, picks: Picks): string | null {
   return null;
 }
 
-// koh's colours only show on their solid paint, so picking a colour picks that paint too.
-const PAINT: Record<string, [part: string, variant: string]> = { skinColor: ["skin", "solid"], hairColor: ["hairFill", "solid"], accentColor: ["fill", "accent"] };
+// koh-tool's accent only shows on its solid paint, so picking a colour picks that paint too.
+const PAINT: Record<string, [part: string, variant: string]> = { accentColor: ["fill", "accent"] };
 
 export function withPaint(s: Loaded, picks: Picks): Picks {
   const out = { ...picks };
@@ -67,26 +68,23 @@ function ownIds(svg: string): string {
   return svg.replace(/(\sid="|url\(#|href="#)([\w-]+)/g, `$1$2-${tag}`);
 }
 
-function avatar(s: Loaded, picks: Picks) {
-  const options: Record<string, unknown> = {};
+function options(s: Loaded, picks: Picks): Options {
+  const variants: Record<string, string | null> = {};
+  const colors: Record<string, string> = {};
   for (const [k, v] of Object.entries(withPaint(s, picks))) {
-    if (s.parts.some((p) => p.key === k)) {
-      const off = v === "none" && s.parts.some((p) => p.key === k && p.optional);
-      options[`${k}Probability`] = off ? 0 : 100;
-      if (!off) options[`${k}Variant`] = v;
-    } else if (k === "seed") options.seed = v;
-    // Anything this style lacks is left out: the renderer throws on unknown options.
-    else if (s.colors.some((c) => c.key === k)) options[k] = `#${v}`;
+    const part = s.parts.find((p) => p.key === k);
+    if (part) variants[k] = v === "none" && part.optional ? null : v;
+    else if (s.colors.some((c) => c.key === k)) colors[k.slice(0, -5)] = `#${v}`;
   }
-  return new Avatar(s.style, options);
+  return { seed: picks.seed, variants, colors, animate: picks.animate === "1" };
 }
 
-export const draw = (s: Loaded, picks: Picks): string => ownIds(avatar(s, picks).toString());
+export const draw = (s: Loaded, picks: Picks): string => ownIds(render(s.def, options(s, picks)).svg);
 
 // What each part actually shows, including the choices the seed made.
 export function resolved(s: Loaded, picks: Picks): Picks {
-  const out = avatar(s, picks).toJSON().options as Record<string, unknown>;
-  return Object.fromEntries(s.parts.map((p) => [p.key, String(out[`${p.key}Variant`] ?? "none")]));
+  const { variant } = render(s.def, options(s, picks));
+  return Object.fromEntries(s.parts.map((p) => [p.key, variant(p.key) ?? "none"]));
 }
 
 export const imagePath = (id: StyleId, picks: Picks, type: "svg" | "png" = "svg", size?: number) =>
@@ -104,6 +102,7 @@ export function optionsSchema(id: StyleId, s: Loaded) {
     properties: Object.fromEntries([
       ["seed", { type: "string", maxLength: 64 }],
       ["size", { type: "integer", enum: PNG_SIZES }],
+      ["animate", { type: "string", enum: ["1"], description: "Bob and blink. SVG only; PNG is a still." }],
       ...s.parts.map((p) => [p.key, { type: "string", enum: p.optional ? ["none", ...p.variants] : p.variants }]),
       ...s.colors.map((c) => [c.key, { type: "string", pattern: "^[0-9a-fA-F]{6}$" }]),
     ]),

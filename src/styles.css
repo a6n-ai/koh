@@ -155,3 +155,4 @@ a{color:inherit}
 .rail{position:static;align-items:center;gap:4px}.rail h3{display:none}.style-menu{margin:0 6px 0 0}.style-current{width:max-content}.style-current span{white-space:nowrap}.dot{margin:0}
 .style-list{top:auto;bottom:12px;max-height:60vh;z-index:10}
 }
+.actions .btn.on{border-color:var(--uv);color:var(--uv);box-shadow:0 0 0 1px var(--uv)}

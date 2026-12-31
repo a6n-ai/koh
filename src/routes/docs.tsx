@@ -1,6 +1,6 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { A6nMark, SiteHead } from "../components/brand";
-import { PNG_SIZES, STYLE_IDS } from "../lib/dicebear";
+import { PNG_SIZES, STYLE_IDS } from "../lib/avatar";
 import { TOOLS } from "../lib/mcp";
 import { ORIGIN } from "../lib/site";
 
@@ -16,7 +16,7 @@ const REQUEST = `curl -s ${ORIGIN}/mcp -H 'content-type: application/json' -d '{
   "jsonrpc": "2.0", "id": 1, "method": "tools/call",
   "params": { "name": "create_avatar", "arguments": {
     "style": "koh-face", "seed": "ana",
-    "options": { "hair": "afroBig", "eyewear": "round" },
+    "options": { "hair": "curls", "glasses": "panto" },
     "format": "png", "size": 256
   } }
 }'`;

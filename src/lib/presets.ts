@@ -1,4 +1,4 @@
-import type { Loaded, Picks, StyleId } from "./dicebear";
+import type { Loaded, Picks, StyleId } from "./avatar";
 
 export type Preset = { name: string; picks: Picks };
 const look = (name: string, picks: Picks): Preset => ({ name, picks });
@@ -6,18 +6,18 @@ const look = (name: string, picks: Picks): Preset => ({ name, picks });
 // A preset is applied over the current seed, so the same person tries on each look.
 const CURATED: Partial<Record<StyleId, Preset[]>> = {
   "koh-face": [
-    look("Ink", { skinColor: "ffffff", hairColor: "16121f", accessory: "none", backgroundColor: "ffffff" }),
-    look("Halftone", { skin: "halftone", hairFill: "halftone", accessory: "none", backgroundColor: "ffffff" }),
-    look("Warm", { skinColor: "f1c9a5", hairColor: "5a3a22", backgroundColor: "ffd5dc" }),
-    look("Tan", { skinColor: "d9a273", hairColor: "16121f", backgroundColor: "b6e3f4" }),
-    look("Deep", { skinColor: "8a5634", hairColor: "16121f", backgroundColor: "d1d4f9" }),
-    look("Pop", { skinColor: "ffffff", hairColor: "ff7aa8", backgroundColor: "ffdfbf" }),
-    look("Happy", { eyes: "happy", mouth: "openSmile", accessory: "none", backgroundColor: "ffdfbf" }),
-    look("Cool", { eyewear: "sunglasses", mouth: "smirk", backgroundColor: "b6e3f4" }),
-    look("Studious", { eyewear: "round", mouth: "smile", accessory: "none", backgroundColor: "c0aede" }),
-    look("Sleepy", { eyewear: "none", eyes: "sleepy", mouth: "o", accessory: "zzz", backgroundColor: "d1d4f9" }),
-    look("Party", { eyes: "happy", mouth: "grin", accessory: "partyHat", backgroundColor: "ffd5dc" }),
-    look("Winter", { accessory: "santaHat", mouth: "smile", backgroundColor: "b6e3f4" }),
+    look("Studio", { backgroundColor: "ffffff" }),
+    look("Mint", { backgroundColor: "cef0e9", clothesColor: "219e6e" }),
+    look("Sky", { backgroundColor: "e1e9fe", clothesColor: "2f67cd" }),
+    look("Lilac", { backgroundColor: "ece6fb", clothesColor: "7e5bd2" }),
+    look("Coral", { backgroundColor: "fde4dc", clothesColor: "e53a44" }),
+    look("Sunny", { backgroundColor: "feeec5", clothesColor: "f6aa25" }),
+    look("Happy", { eyes: "happy", mouth: "beam" }),
+    look("Wink", { eyes: "wink", mouth: "smirk" }),
+    look("Asleep", { eyes: "asleep", mouth: "content" }),
+    look("Surprised", { eyes: "round", eyebrows: "raised", mouth: "oh" }),
+    look("Smart", { glasses: "panto", clothes: "blazer", mouth: "smile" }),
+    look("Cool", { glasses: "shades", clothes: "hoodie", mouth: "smirk" }),
   ],
   "koh-tool": [
     look("Classic", { accentColor: "f2b632", eyes: "dot", mouth: "smile", extra: "none", backgroundColor: "ffffff" }),

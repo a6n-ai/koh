@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { ORIGIN } from "../lib/site";
 import { presets } from "../lib/presets";
 import { A6nMark, Icon, REDO, UNDO } from "../components/brand";
-import { PNG_SIZES, STYLE_IDS, checkPicks, draw, resolved, withPaint, imagePath, isStyle, loadStyle, type Loaded, type Picks, type StyleId } from "../lib/dicebear";
+import { PNG_SIZES, STYLE_IDS, checkPicks, draw, resolved, withPaint, imagePath, isStyle, loadStyle, type Loaded, type Picks, type StyleId } from "../lib/avatar";
 
 export const Route = createFileRoute("/create")({
   validateSearch: (s: Record<string, unknown>) => Object.fromEntries(Object.entries(s).map(([k, v]) => [k, String(v)])) as Record<string, string>,
@@ -21,24 +21,17 @@ const label = (k: string) => k.replace(/Color$/, " colour").replace(/([a-z])([A-
 // Data URIs keep each thumbnail's SVG ids apart.
 const uri = (svg: string) => `data:image/svg+xml,${encodeURIComponent(svg)}`;
 // koh-face thumbnails zoom to the part, so eyes and noses are big enough to tell apart.
-const CROPS: Record<string, string> = {
-  ears: "97 118 318 318",
-  mouth: "166 266 172 172",
-  brows: "190 142 133 133",
-  eyes: "190 186 133 133",
-  nose: "219 257 82 82",
-  eyewear: "158 165 197 197",
-};
+// Zoomed to the part, so eyes and noses are big enough to tell apart. Koh face draws on a 200 box.
+const CROPS: Record<string, string> = { eyes: "50 52 70 70", eyebrows: "50 40 70 70", nose: "60 72 50 50", mouth: "54 82 64 64", glasses: "42 45 86 86", facialHair: "40 65 90 90" };
 // Objects put their faces at different heights, so tool thumbnails zoom less.
 const TOOL_CROPS: Record<string, string> = { eyes: "128 128 256 256", mouth: "128 144 256 256", blush: "128 128 256 256" };
 const crop = (svg: string, id: StyleId, key: string) => {
   const box = id === "koh-face" ? CROPS[key] : id === "koh-tool" ? TOOL_CROPS[key] : undefined;
-  return box ? svg.replace('viewBox="0 0 512 512"', `viewBox="${box}"`) : svg;
+  return box ? svg.replace(/viewBox="[^"]*"/, `viewBox="${box}"`) : svg;
 };
-// Fills sit with their colour in the Colours tab. hairDetail follows the hair colour by itself.
-const PAINT_OF: Record<string, string> = { skinColor: "skin", hairColor: "hairFill", accentColor: "fill" };
+// A fill sits with its colour in the Colours tab.
+const PAINT_OF: Record<string, string> = { accentColor: "fill" };
 const PAINTS = Object.values(PAINT_OF);
-const HIDDEN = ["hairDetailColor"];
 const LOOKS = "looks";
 const COLOURS = "colours";
 const randomSeed = () => Math.random().toString(36).slice(2, 10);
@@ -129,20 +122,22 @@ function Editor() {
     const rest = Object.fromEntries(Object.entries(picks).filter(([p]) => p !== PAINT_OF[k]));
     commit(style ? withPaint(style, { ...rest, [k]: v }) : { ...rest, [k]: v });
   };
+  // What a new look or a reset carries over.
+  const kept: Picks = { seed: picks.seed ?? "koh", ...(picks.animate && { animate: picks.animate }) };
   const unset = (...keys: string[]) => commit(Object.fromEntries(Object.entries(picks).filter(([k]) => !keys.includes(k))));
   const pickStyle = (next: StyleId) => {
     if (next === id) return;
     setId(next);
     setTab(LOOKS);
-    setHist({ past: [], now: { seed: picks.seed ?? "koh" }, future: [] });
+    setHist({ past: [], now: kept, future: [] });
   };
 
   const parts = style?.parts.filter((p) => !PAINTS.includes(p.key)) ?? [];
-  const colors = style?.colors.filter((c) => !HIDDEN.includes(c.key)) ?? [];
+  const colors = style?.colors.filter((c) => c.palette.length > 1) ?? [];
   const part = parts.find((p) => p.key === tab);
   const shown = style ? resolved(style, picks) : {};
-  const changed = Object.keys(picks).some((k) => k !== "seed");
-  const thumb = (next: Picks, key = "") => uri(crop(draw(style!, next), id, key));
+  const changed = Object.keys(picks).some((k) => k !== "seed" && k !== "animate");
+  const thumb = ({ animate: _still, ...next }: Picks, key = "") => uri(crop(draw(style!, next), id, key));
   const nav = (key: string, text: string) => (
     <button key={key} className={"cat" + (tab === key ? " on" : "")} aria-current={tab === key} onClick={() => setTab(key)}>
       {text}
@@ -175,7 +170,7 @@ function Editor() {
             </button>
           )}
           {!part && changed && (
-            <button className="chip" onClick={() => commit({ seed: picks.seed ?? "koh" })}>
+            <button className="chip" onClick={() => commit(kept)}>
               Reset all
             </button>
           )}
@@ -184,7 +179,7 @@ function Editor() {
         {style && tab === LOOKS && (
           <div className="grid">
             {presets(id, style).map((p) => (
-              <button key={p.name} className="tile look" title={p.name} onClick={() => commit({ seed: picks.seed ?? "koh", ...withPaint(style, p.picks) })}>
+              <button key={p.name} className="tile look" title={p.name} onClick={() => commit({ ...kept, ...withPaint(style, p.picks) })}>
                 <img src={thumb({ seed: picks.seed ?? "koh", ...p.picks })} alt="" loading="lazy" />
                 <span>{p.name}</span>
               </button>
@@ -225,7 +220,7 @@ function Editor() {
           <div className="grid">
             {[...(part.optional ? ["none"] : []), ...part.variants.filter((v) => !(part.optional && v === "none"))].map((v) => (
               <button key={v} title={label(v)} aria-label={`${part.key} ${v}`} aria-pressed={shown[part.key] === v} className={"tile" + (shown[part.key] === v ? " on" : "")} onClick={() => set(part.key, v)}>
-                {v === "none" ? <span className="none">None</span> : <img src={thumb({ ...picks, ...(id === "koh-face" && part.key === "eyes" ? { eyewear: "none" } : {}), [part.key]: v }, part.key)} alt="" loading="lazy" />}
+                {v === "none" ? <span className="none">None</span> : <img src={thumb({ ...picks, ...(id === "koh-face" && part.key === "eyes" ? { glasses: "none" } : {}), [part.key]: v }, part.key)} alt="" loading="lazy" />}
               </button>
             ))}
           </div>
@@ -273,6 +268,9 @@ function Editor() {
             }}
           >
             {copied ? "Copied ✓" : "Copy link"}
+          </button>
+          <button className={"btn big" + (picks.animate ? " on" : "")} aria-pressed={!!picks.animate} onClick={() => (picks.animate ? unset("animate") : commit({ ...picks, animate: "1" }))}>
+            Animate
           </button>
         </div>
         <label className="seed-field">

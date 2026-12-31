@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { checkPicks, draw, isStyle, loadStyle } from "../lib/dicebear";
+import { checkPicks, draw, isStyle, loadStyle } from "../lib/avatar";
 import { renderPng } from "../lib/png";
 import { overLimit } from "../lib/ratelimit";
 import { SHEET_MAX, sheetSvg } from "../lib/sheet";

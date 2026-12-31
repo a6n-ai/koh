@@ -7,11 +7,10 @@ it. Free, no sign-up, and AI agents can make avatars through an MCP server.
 **Live:** https://koh.a6n.ai  ·  **Editor:** https://koh.a6n.ai/create  ·  **For agents:** https://koh.a6n.ai/llms.txt
 
 ## What you can make
-Faces and tool icons in koh's own line-and-halftone style, Koh AI (DiceBear's
-CC0 Gaze artwork), plus Lorelei,
-Open peeps, Notionists, Critters and Thumbs. Every style is a
-[DiceBear style definition](https://github.com/dicebear/schema) drawn by
-`@dicebear/core`.
+Koh face, Koh tool, Koh AI, Lorelei, Open peeps, Notionists, Critters and
+Thumbs. Add `animate=1` to an SVG link for a bob and blink. Every style is a
+[DiceBear style definition](https://github.com/dicebear/schema) drawn by koh's
+own renderer.
 
 ```
 /s/<style>.svg?seed=ana          or .png&size=512
@@ -39,16 +38,18 @@ pnpm build
 ```
 
 ## Where things are
-- `src/lib/styles/koh-face.json`, `koh-tool.json`: koh's own artwork.
-- `src/lib/dicebear.ts`: the style list, option checks, drawing and schemas.
+- `src/lib/styles/`: the style definitions.
+- `src/lib/avatar.ts`: the style list, option checks and schemas.
+- `src/lib/render.ts`: turns a definition into SVG.
 - `src/lib/mcp.ts`, `src/routes/mcp.ts`: the MCP server.
 - `src/routes/create.tsx`: the editor, built from each style's definition.
 
 ## Art
-The koh styles are original to this repo, except the tool bodies derived from
-[Lucide](https://lucide.dev/license) icons (ISC, Copyright (c) Lucide
-Contributors). The other styles are CC0 artwork from
-[DiceBear](https://www.dicebear.com/styles/).
+Koh face and Koh AI are based on "Jonna" and "Gaze" by
+[DiceBear](https://www.dicebear.com/styles/), both CC0 1.0. Koh tool is original
+to this repo, except bodies derived from [Lucide](https://lucide.dev/license)
+icons (ISC, Copyright (c) Lucide Contributors). The other styles are CC0 artwork
+from DiceBear.
 
 ## Licence
 The code is [AGPL-3.0-only](LICENSE), like Relay and Realm. Running a modified
