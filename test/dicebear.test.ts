@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { STYLE_IDS, checkPicks, draw, loadStyle, optionsSchema } from "../src/lib/dicebear";
+import { STYLE_IDS, checkPicks, draw, loadStyle, optionsSchema, resolved } from "../src/lib/dicebear";
+import { presets } from "../src/lib/presets";
 
 describe("dicebear styles", () => {
   it("lists options and draws every style, repeatably", async () => {
@@ -57,5 +58,19 @@ describe("dicebear styles", () => {
     const ids = (v: string) => [...v.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]);
     const a = draw(s, { seed: "a", accentColor: "ff0000" }), b = draw(s, { seed: "a", accentColor: "00ff00" });
     expect(ids(a).filter((i) => ids(b).includes(i))).toEqual([]);
+  });
+
+  it("offers presets every style accepts", async () => {
+    for (const id of STYLE_IDS) {
+      const s = await loadStyle(id);
+      const list = presets(id, s);
+      expect(list.length, id).toBeGreaterThan(5);
+      for (const p of list) expect(checkPicks(s, p.picks), `${id} ${p.name}`).toBeNull();
+    }
+  });
+
+  it("reports the part a drawing shows", async () => {
+    const s = await loadStyle("koh-face");
+    expect(resolved(s, { seed: "a", hair: "curtains", eyewear: "none" })).toMatchObject({ hair: "curtains", eyewear: "none" });
   });
 });

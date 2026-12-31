@@ -7,7 +7,8 @@ it. Free, no sign-up, and AI agents can make avatars through an MCP server.
 **Live:** https://koh.a6n.ai  ·  **Editor:** https://koh.a6n.ai/create  ·  **For agents:** https://koh.a6n.ai/llms.txt
 
 ## What you can make
-Faces and tool icons in koh's own line-and-halftone style, plus Gaze, Lorelei,
+Faces and tool icons in koh's own line-and-halftone style, Koh AI (DiceBear's
+CC0 Gaze artwork), plus Lorelei,
 Open peeps, Notionists, Critters and Thumbs. Every style is a
 [DiceBear style definition](https://github.com/dicebear/schema) drawn by
 `@dicebear/core`.

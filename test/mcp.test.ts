@@ -15,13 +15,13 @@ describe("mcp", () => {
 
   it("rejects unknown styles, options and sizes", async () => {
     for (const args of [{ style: "nope" }, { style: "koh-face", options: { hair: "nope" } }, { style: "koh-face", size: 7 }]) expect((await call("create_avatar", args)).isError).toBe(true);
-    expect((await call("team_sheet", { style: "gaze", seeds: Array(SHEET_MAX + 1).fill("a") })).isError).toBe(true);
+    expect((await call("team_sheet", { style: "koh-ai", seeds: Array(SHEET_MAX + 1).fill("a") })).isError).toBe(true);
     expect((await call("nothing", {})).isError).toBe(true);
   });
 
   it("lists options, variants and a team sheet", async () => {
     expect((await body("list_options", { style: "koh-tool" })).properties.object.enum).toContain("bell");
-    expect((await body("avatar_variants", { style: "gaze", count: 3, seed: "v" })).avatars).toHaveLength(3);
+    expect((await body("avatar_variants", { style: "koh-ai", count: 3, seed: "v" })).avatars).toHaveLength(3);
     expect((await body("team_sheet", { style: "lorelei", seeds: ["ana", "bo"] })).sheetUrl).toBe("https://x/sheet/lorelei.png?seeds=ana%2Cbo&cols=2");
   });
 });

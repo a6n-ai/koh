@@ -6,7 +6,8 @@ export const PNG_SIZES = [16, 32, 64, 128, 256, 512, 1024, 2048];
 const LOADERS = {
   "koh-face": () => import("./styles/koh-face.json"),
   "koh-tool": () => import("./styles/koh-tool.json"),
-  gaze: () => import("@dicebear/styles/gaze.json"),
+  // DiceBear's CC0 "Gaze" artwork.
+  "koh-ai": () => import("@dicebear/styles/gaze.json"),
   lorelei: () => import("@dicebear/styles/lorelei.json"),
   "open-peeps": () => import("@dicebear/styles/open-peeps.json"),
   notionists: () => import("@dicebear/styles/notionists.json"),
@@ -66,7 +67,7 @@ function ownIds(svg: string): string {
   return svg.replace(/(\sid="|url\(#|href="#)([\w-]+)/g, `$1$2-${tag}`);
 }
 
-export function draw(s: Loaded, picks: Picks): string {
+function avatar(s: Loaded, picks: Picks) {
   const options: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(withPaint(s, picks))) {
     if (s.parts.some((p) => p.key === k)) {
@@ -75,7 +76,15 @@ export function draw(s: Loaded, picks: Picks): string {
       if (!off) options[`${k}Variant`] = v;
     } else options[k] = k === "seed" ? v : `#${v}`;
   }
-  return ownIds(new Avatar(s.style, options).toString());
+  return new Avatar(s.style, options);
+}
+
+export const draw = (s: Loaded, picks: Picks): string => ownIds(avatar(s, picks).toString());
+
+// What each part actually shows, including the choices the seed made.
+export function resolved(s: Loaded, picks: Picks): Picks {
+  const out = avatar(s, picks).toJSON().options as Record<string, unknown>;
+  return Object.fromEntries(s.parts.map((p) => [p.key, String(out[`${p.key}Variant`] ?? "none")]));
 }
 
 export const imagePath = (id: StyleId, picks: Picks, type: "svg" | "png" = "svg", size?: number) =>

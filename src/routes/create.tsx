@@ -1,8 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { ORIGIN } from "../lib/site";
+import { presets } from "../lib/presets";
 import { A6nMark, Icon, REDO, UNDO } from "../components/brand";
-import { PNG_SIZES, STYLE_IDS, checkPicks, draw, withPaint, imagePath, isStyle, loadStyle, type Loaded, type Picks, type StyleId } from "../lib/dicebear";
+import { PNG_SIZES, STYLE_IDS, checkPicks, draw, resolved, withPaint, imagePath, isStyle, loadStyle, type Loaded, type Picks, type StyleId } from "../lib/dicebear";
 
 export const Route = createFileRoute("/create")({
   validateSearch: (s: Record<string, unknown>) => Object.fromEntries(Object.entries(s).map(([k, v]) => [k, String(v)])) as Record<string, string>,
@@ -16,7 +17,7 @@ export const Route = createFileRoute("/create")({
   component: Editor,
 });
 
-const label = (k: string) => k.replace(/Color$/, " colour").replace(/([a-z])([A-Z])/g, "$1 $2").replace(/-/g, " ").replace(/^./, (c) => c.toUpperCase());
+const label = (k: string) => k.replace(/Color$/, " colour").replace(/([a-z])([A-Z])/g, "$1 $2").replace(/-/g, " ").replace(/^./, (c) => c.toUpperCase()).replace(/\bai\b/i, "AI");
 // Data URIs keep each thumbnail's SVG ids apart.
 const uri = (svg: string) => `data:image/svg+xml,${encodeURIComponent(svg)}`;
 // koh-face thumbnails zoom to the part, so eyes and noses are big enough to tell apart.
@@ -28,16 +29,63 @@ const CROPS: Record<string, string> = {
   nose: "219 257 82 82",
   eyewear: "158 165 197 197",
 };
-const crop = (svg: string, id: StyleId, key: string) => (id === "koh-face" && CROPS[key] ? svg.replace('viewBox="0 0 512 512"', `viewBox="${CROPS[key]}"`) : svg);
+// Objects put their faces at different heights, so tool thumbnails zoom less.
+const TOOL_CROPS: Record<string, string> = { eyes: "128 128 256 256", mouth: "128 144 256 256", blush: "128 128 256 256" };
+const crop = (svg: string, id: StyleId, key: string) => {
+  const box = id === "koh-face" ? CROPS[key] : id === "koh-tool" ? TOOL_CROPS[key] : undefined;
+  return box ? svg.replace('viewBox="0 0 512 512"', `viewBox="${box}"`) : svg;
+};
+// Fills sit with their colour in the Colours tab. hairDetail follows the hair colour by itself.
 const PAINT_OF: Record<string, string> = { skinColor: "skin", hairColor: "hairFill", accentColor: "fill" };
+const PAINTS = Object.values(PAINT_OF);
+const HIDDEN = ["hairDetailColor"];
+const LOOKS = "looks";
+const COLOURS = "colours";
 const randomSeed = () => Math.random().toString(36).slice(2, 10);
+
+function StyleMenu({ id, onPick }: { id: StyleId; onPick: (next: StyleId) => void }) {
+  const [open, setOpen] = useState(false);
+  const [thumbs, setThumbs] = useState<Partial<Record<StyleId, string>>>({});
+  useEffect(() => {
+    for (const s of open ? STYLE_IDS : [id]) loadStyle(s).then((l) => setThumbs((t) => ({ ...t, [s]: uri(draw(l, { seed: "koh" })) })));
+  }, [open, id]);
+  return (
+    <div className="style-menu">
+      <button className="style-current" aria-expanded={open} aria-label="Avatar style" onClick={() => setOpen((o) => !o)}>
+        {thumbs[id] ? <img src={thumbs[id]} alt="" /> : <i />}
+        <span>{label(id)}</span>
+        <b aria-hidden="true">▾</b>
+      </button>
+      {open && (
+        <>
+          <button className="scrim" aria-label="Close style list" onClick={() => setOpen(false)} />
+          <div className="style-list">
+            {STYLE_IDS.map((s) => (
+              <button
+                key={s}
+                className={s === id ? "on" : ""}
+                onClick={() => {
+                  setOpen(false);
+                  onPick(s);
+                }}
+              >
+                {thumbs[s] ? <img src={thumbs[s]} alt="" /> : <i />}
+                <span>{label(s)}</span>
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
 
 function Editor() {
   const { style: from, ...shared } = Route.useSearch();
   const [id, setId] = useState<StyleId>(from && isStyle(from) ? from : "koh-face");
   const [hist, setHist] = useState<{ past: Picks[]; now: Picks; future: Picks[] }>({ past: [], now: { seed: "koh", ...shared }, future: [] });
   const [style, setStyle] = useState<Loaded | null>(null);
-  const [tab, setTab] = useState("");
+  const [tab, setTab] = useState(LOOKS);
   const [menu, setMenu] = useState(false);
   const [copied, setCopied] = useState(false);
   const picks = hist.now;
@@ -53,27 +101,53 @@ function Editor() {
       // A shared link may carry parts this style does not have; drop them.
       setHist((h) => ({ ...h, now: Object.fromEntries(Object.entries(h.now).filter(([k, v]) => !checkPicks(s, { [k]: v }))) }));
       setStyle(s);
-      setTab(s.parts[0]?.key ?? s.colors[0].key);
     });
     return () => {
       live = false;
     };
   }, [id]);
 
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (!(e.metaKey || e.ctrlKey) || e.key.toLowerCase() !== "z" || e.target instanceof HTMLInputElement) return;
+      e.preventDefault();
+      if (e.shiftKey) redo();
+      else undo();
+    };
+    addEventListener("keydown", onKey);
+    return () => removeEventListener("keydown", onKey);
+  }, []);
+
   const query = new URLSearchParams(picks).toString();
   useEffect(() => {
     history.replaceState(null, "", `?style=${id}&${query}`);
   }, [id, query]);
 
-  const set = (k: string, v: string) => commit(style ? withPaint(style, { ...omitPaint(k), [k]: v }) : { ...picks, [k]: v });
   // A newly picked colour switches its paint on, even if another paint was chosen before.
-  const omitPaint = (k: string) => Object.fromEntries(Object.entries(picks).filter(([p]) => p !== PAINT_OF[k]));
-  const part = style?.parts.find((p) => p.key === tab);
-  const color = style?.colors.find((c) => c.key === tab);
+  const set = (k: string, v: string) => {
+    const rest = Object.fromEntries(Object.entries(picks).filter(([p]) => p !== PAINT_OF[k]));
+    commit(style ? withPaint(style, { ...rest, [k]: v }) : { ...rest, [k]: v });
+  };
+  const unset = (...keys: string[]) => commit(Object.fromEntries(Object.entries(picks).filter(([k]) => !keys.includes(k))));
   const pickStyle = (next: StyleId) => {
+    if (next === id) return;
     setId(next);
+    setTab(LOOKS);
     setHist({ past: [], now: { seed: picks.seed ?? "koh" }, future: [] });
   };
+
+  const parts = style?.parts.filter((p) => !PAINTS.includes(p.key)) ?? [];
+  const colors = style?.colors.filter((c) => !HIDDEN.includes(c.key)) ?? [];
+  const part = parts.find((p) => p.key === tab);
+  const shown = style ? resolved(style, picks) : {};
+  const changed = Object.keys(picks).some((k) => k !== "seed");
+  const thumb = (next: Picks, key = "") => uri(crop(draw(style!, next), id, key));
+  const nav = (key: string, text: string) => (
+    <button key={key} className={"cat" + (tab === key ? " on" : "")} aria-current={tab === key} onClick={() => setTab(key)}>
+      {text}
+      {picks[key] !== undefined && <i className="dot" title="Changed" />}
+    </button>
+  );
 
   return (
     <div className="app">
@@ -84,47 +158,76 @@ function Editor() {
           <span className="brand-sep" />
           <span className="brand-product">koh</span>
         </Link>
-        <select className="style-select" aria-label="Avatar style" value={id} onChange={(e) => pickStyle(e.target.value as StyleId)}>
-          {STYLE_IDS.map((s) => (
-            <option key={s} value={s}>
-              {label(s)}
-            </option>
-          ))}
-        </select>
-        {style &&
-          [...style.parts, ...style.colors].map((f) => (
-            <button key={f.key} className={"cat" + (f.key === tab ? " on" : "")} onClick={() => setTab(f.key)}>
-              {!("variants" in f) && <span className="ico bgico" style={{ background: picks[f.key] ? `#${picks[f.key]}` : f.palette[0] }} />}
-              {label(f.key)}
-            </button>
-          ))}
+        <StyleMenu id={id} onPick={pickStyle} />
+        {nav(LOOKS, "Looks")}
+        {nav(COLOURS, "Colours")}
+        <h3>Parts</h3>
+        {parts.map((p) => nav(p.key, label(p.key)))}
       </nav>
 
       <section className="panel">
         <header>
-          <h2>{style ? label(tab) : "Loading…"}</h2>
+          <h2>{label(tab)}</h2>
+          {part && picks[part.key] !== undefined && (
+            <button className="chip" onClick={() => unset(part.key)}>
+              Reset
+            </button>
+          )}
+          {!part && changed && (
+            <button className="chip" onClick={() => commit({ seed: picks.seed ?? "koh" })}>
+              Reset all
+            </button>
+          )}
         </header>
-        {style && part && (
+        {!style && <p className="loading">Loading…</p>}
+        {style && tab === LOOKS && (
           <div className="grid">
-            {[...(part.optional ? ["none"] : []), ...part.variants].map((v) => (
-              <button key={v} title={v} aria-label={`${part.key} ${v}`} className={"tile" + (picks[part.key] === v ? " on" : "")} onClick={() => set(part.key, v)}>
-                <img src={uri(crop(draw(style, { ...picks, ...(id === "koh-face" && part.key === "eyes" ? { eyewear: "none" } : {}), [part.key]: v }), id, part.key))} alt="" loading="lazy" />
+            {presets(id, style).map((p) => (
+              <button key={p.name} className="tile look" title={p.name} onClick={() => commit({ seed: picks.seed ?? "koh", ...withPaint(style, p.picks) })}>
+                <img src={thumb({ seed: picks.seed ?? "koh", ...p.picks })} alt="" loading="lazy" />
+                <span>{p.name}</span>
               </button>
             ))}
           </div>
         )}
-        {color && (
-          <>
-            <label className="picker">
-              <input type="color" value={picks[color.key] ? `#${picks[color.key]}` : "#000000"} onChange={(e) => set(color.key, e.target.value.slice(1))} />
-              <span>{picks[color.key] ? `#${picks[color.key]}` : "Pick any colour"}</span>
-            </label>
-            <div className="bgs">
-              {color.palette.map((c) => (
-                <button key={c} title={c} aria-label={c} className={"bgdot" + (`#${picks[color.key]}` === c ? " on" : "")} style={{ background: c }} onClick={() => set(color.key, c.slice(1))} />
-              ))}
-            </div>
-          </>
+        {style && tab === COLOURS && (
+          <div className="colours">
+            {colors.map((c) => {
+              const paint = style.parts.find((p) => p.key === PAINT_OF[c.key]);
+              const value = picks[c.key] ? `#${picks[c.key]}` : undefined;
+              return (
+                <fieldset key={c.key}>
+                  <legend>{label(c.key.replace(/Color$/, ""))}</legend>
+                  {paint && (
+                    <div className="paints">
+                      {paint.variants.map((v) => (
+                        <button key={v} className={"chip" + (shown[paint.key] === v ? " on" : "")} onClick={() => set(paint.key, v)}>
+                          {label(v)}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                  <div className="swatches">
+                    {c.palette.map((hex) => (
+                      <button key={hex} title={hex} aria-label={`${label(c.key)} ${hex}`} className={"bgdot" + (value === hex ? " on" : "")} style={{ background: hex }} onClick={() => set(c.key, hex.slice(1))} />
+                    ))}
+                    <label className={"bgdot custom" + (value && !c.palette.includes(value) ? " on" : "")} title="Any colour" style={value && !c.palette.includes(value) ? { background: value } : undefined}>
+                      <input type="color" aria-label={`Any ${label(c.key)}`} value={value ?? c.palette[0]} onChange={(e) => set(c.key, e.target.value.slice(1))} />
+                    </label>
+                  </div>
+                </fieldset>
+              );
+            })}
+          </div>
+        )}
+        {style && part && (
+          <div className="grid">
+            {[...(part.optional ? ["none"] : []), ...part.variants.filter((v) => !(part.optional && v === "none"))].map((v) => (
+              <button key={v} title={label(v)} aria-label={`${part.key} ${v}`} aria-pressed={shown[part.key] === v} className={"tile" + (shown[part.key] === v ? " on" : "")} onClick={() => set(part.key, v)}>
+                {v === "none" ? <span className="none">None</span> : <img src={thumb({ ...picks, ...(id === "koh-face" && part.key === "eyes" ? { eyewear: "none" } : {}), [part.key]: v }, part.key)} alt="" loading="lazy" />}
+              </button>
+            ))}
+          </div>
         )}
       </section>
 
@@ -133,7 +236,7 @@ function Editor() {
           ×
         </Link>
         <div className="save">
-          <button className="btn primary" onClick={() => setMenu((m) => !m)}>
+          <button className="btn primary" aria-expanded={menu} onClick={() => setMenu((m) => !m)}>
             Save ›
           </button>
           {menu && (
@@ -149,15 +252,6 @@ function Editor() {
               <a href={imagePath(id, picks)} download={`${id}.svg`}>
                 Download SVG
               </a>
-              <button
-                onClick={() => {
-                  navigator.clipboard.writeText(location.href);
-                  setCopied(true);
-                  setTimeout(() => setCopied(false), 1200);
-                }}
-              >
-                {copied ? "Copied" : "Copy link"}
-              </button>
             </div>
           )}
         </div>
@@ -166,11 +260,24 @@ function Editor() {
           <div className="art">{style && <img src={uri(draw(style, picks))} alt={`${label(id)} avatar`} />}</div>
         </div>
         <div className="actions">
-          <input className="seed" aria-label="Seed" title="Seed: the same text always draws the same avatar" value={picks.seed ?? ""} maxLength={64} onChange={(e) => set("seed", e.target.value)} />
-          <button className="btn primary" onClick={() => commit({ seed: randomSeed() })}>
+          <button className="btn primary big" onClick={() => commit({ ...picks, seed: randomSeed() })} title="Same look, new person">
             Shuffle
           </button>
+          <button
+            className="btn big"
+            onClick={() => {
+              navigator.clipboard.writeText(location.href);
+              setCopied(true);
+              setTimeout(() => setCopied(false), 1200);
+            }}
+          >
+            {copied ? "Copied ✓" : "Copy link"}
+          </button>
         </div>
+        <label className="seed-field">
+          Name or seed
+          <input className="seed" value={picks.seed ?? ""} maxLength={64} onChange={(e) => commit({ ...picks, seed: e.target.value })} />
+        </label>
         <div className="history">
           <button className="icon-btn" title="Undo" aria-label="Undo" disabled={!hist.past.length} onClick={undo}>
             <Icon d={UNDO} />
