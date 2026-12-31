@@ -74,7 +74,9 @@ function avatar(s: Loaded, picks: Picks) {
       const off = v === "none" && s.parts.some((p) => p.key === k && p.optional);
       options[`${k}Probability`] = off ? 0 : 100;
       if (!off) options[`${k}Variant`] = v;
-    } else options[k] = k === "seed" ? v : `#${v}`;
+    } else if (k === "seed") options.seed = v;
+    // Anything this style lacks is left out: the renderer throws on unknown options.
+    else if (s.colors.some((c) => c.key === k)) options[k] = `#${v}`;
   }
   return new Avatar(s.style, options);
 }

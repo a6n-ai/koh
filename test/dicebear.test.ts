@@ -73,4 +73,9 @@ describe("dicebear styles", () => {
     const s = await loadStyle("koh-face");
     expect(resolved(s, { seed: "a", hair: "curtains", eyewear: "none" })).toMatchObject({ hair: "curtains", eyewear: "none" });
   });
+
+  it("ignores parts another style owns instead of throwing", async () => {
+    const tool = await loadStyle("koh-tool");
+    expect(draw(tool, { seed: "a", accessory: "partyHat", skinColor: "ffffff" })).toBe(draw(tool, { seed: "a" }));
+  });
 });

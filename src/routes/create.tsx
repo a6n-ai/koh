@@ -84,7 +84,9 @@ function Editor() {
   const { style: from, ...shared } = Route.useSearch();
   const [id, setId] = useState<StyleId>(from && isStyle(from) ? from : "koh-face");
   const [hist, setHist] = useState<{ past: Picks[]; now: Picks; future: Picks[] }>({ past: [], now: { seed: "koh", ...shared }, future: [] });
-  const [style, setStyle] = useState<Loaded | null>(null);
+  // Held with its id, so a style never draws another style's parts while the next one loads.
+  const [loaded, setLoaded] = useState<{ id: StyleId; style: Loaded } | null>(null);
+  const style = loaded?.id === id ? loaded.style : null;
   const [tab, setTab] = useState(LOOKS);
   const [menu, setMenu] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -95,12 +97,11 @@ function Editor() {
 
   useEffect(() => {
     let live = true;
-    setStyle(null);
     loadStyle(id).then((s) => {
       if (!live) return;
       // A shared link may carry parts this style does not have; drop them.
       setHist((h) => ({ ...h, now: Object.fromEntries(Object.entries(h.now).filter(([k, v]) => !checkPicks(s, { [k]: v }))) }));
-      setStyle(s);
+      setLoaded({ id, style: s });
     });
     return () => {
       live = false;
