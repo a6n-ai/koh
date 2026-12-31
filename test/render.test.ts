@@ -17,7 +17,7 @@ describe("renderer", () => {
           only(el, ["type", "name", "attributes", "children", "animations", "value"], file);
           for (const a of el.animations ?? []) {
             only(a, ["name", "duration", "easing", "origin", "tracks"], file);
-            only(a.tracks, ["translateX", "translateY", "scaleX", "scaleY", "opacity"], file);
+            only(a.tracks, ["translateX", "translateY", "rotate", "scaleX", "scaleY", "opacity"], file);
           }
           expect(["element", "component", "text"], file).toContain(el.type);
           if (el.type === "text") continue;

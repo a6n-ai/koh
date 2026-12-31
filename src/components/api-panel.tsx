@@ -23,7 +23,7 @@ export function ApiPanel({ id, style, picks }: { id: StyleId; style: Loaded; pic
           ))}
         </select>
       </div>
-      {out.type === "png" && picks.animate && <p>PNG is a still. Use SVG to keep the movement.</p>}
+      {out.type === "png" && picks.animate && <p>PNG is a still. Use SVG to keep the movement, or add t=seconds for one frame of it.</p>}
       {snippets(id, picks, out).map((s) => (
         <section key={s.name}>
           <header>

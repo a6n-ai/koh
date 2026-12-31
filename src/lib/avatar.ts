@@ -1,4 +1,4 @@
-import { render, type Definition, type Options } from "./render";
+import { render, type Definition, type Measure, type Options } from "./render";
 
 export const PNG_SIZES = [16, 32, 64, 128, 256, 512, 1024, 2048];
 
@@ -46,6 +46,10 @@ export function checkPicks(s: Loaded, picks: Picks): string | null {
       if (v !== "1") return "animate must be 1";
       continue;
     }
+    if (k === "t") {
+      if (!/^\d{1,4}(\.\d{1,3})?$/.test(v)) return "t must be seconds, such as 2.5";
+      continue;
+    }
     const part = s.parts.find((p) => p.key === k);
     if (part) {
       if (!(v === "none" && part.optional) && !part.variants.includes(v)) return `unknown ${k}`;
@@ -71,10 +75,14 @@ function options(s: Loaded, picks: Picks): Options {
     if (part) variants[k] = v === "none" && part.optional ? null : v;
     else if (s.colors.some((c) => c.key === k)) colors[k.slice(0, -5)] = `#${v}`;
   }
-  return { seed: picks.seed, variants, colors, animate: picks.animate === "1" };
+  return { seed: picks.seed, variants, colors, animate: picks.animate === "1", t: picks.t === undefined ? undefined : Number(picks.t) };
 }
 
-export const draw = (s: Loaded, picks: Picks): string => ownIds(render(s.def, options(s, picks)).svg);
+export type Frame = { box?: Measure; transparent?: boolean };
+export const draw = (s: Loaded, picks: Picks, frame?: Frame): string => ownIds(render(s.def, { ...options(s, picks), ...frame }).svg);
+
+// How long the movement takes to come back to where it started.
+export const loopSeconds = (s: Loaded, picks: Picks): number => render(s.def, { ...options(s, picks), animate: true, t: undefined }).loop;
 
 // What each part actually shows, including the choices the seed made.
 export function resolved(s: Loaded, picks: Picks): Picks {
@@ -98,6 +106,7 @@ export function optionsSchema(id: StyleId, s: Loaded) {
       ["seed", { type: "string", maxLength: 64 }],
       ["size", { type: "integer", enum: PNG_SIZES }],
       ["animate", { type: "string", enum: ["1"], description: "Movement. SVG only; PNG is a still." }],
+      ["t", { type: "string", pattern: "^\\d{1,4}(\\.\\d{1,3})?$", description: "One frame of the movement, at this many seconds. SVG and PNG." }],
       ...s.parts.map((p) => [p.key, { type: "string", enum: p.optional ? ["none", ...p.variants] : p.variants }]),
       ...s.colors.map((c) => [c.key, { type: "string", pattern: "^[0-9a-fA-F]{6}$" }]),
     ]),

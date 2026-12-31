@@ -5,6 +5,7 @@ import { presets } from "../lib/presets";
 import { ApiPanel } from "../components/api-panel";
 import { A6nMark, Icon, REDO, UNDO } from "../components/brand";
 import { PNG_SIZES, STYLE_IDS, checkPicks, draw, resolved, imagePath, isStyle, loadStyle, type Loaded, type Picks, type StyleId } from "../lib/avatar";
+import { KINDS, exportVideo, type Kind } from "../lib/video";
 
 export const Route = createFileRoute("/create")({
   validateSearch: (s: Record<string, unknown>) => Object.fromEntries(Object.entries(s).map(([k, v]) => [k, String(v)])) as Record<string, string>,
@@ -71,14 +72,17 @@ function StyleMenu({ id, onPick }: { id: StyleId; onPick: (next: StyleId) => voi
 }
 
 function Editor() {
-  const { style: from, ...shared } = Route.useSearch();
+  // A frame time freezes the picture, which an editor never wants.
+  const { style: from, t: _frame, ...still } = Route.useSearch() as Picks;
   const [id, setId] = useState<StyleId>(from && isStyle(from) ? from : "folk");
-  const [hist, setHist] = useState<{ past: Picks[]; now: Picks; future: Picks[] }>({ past: [], now: { seed: "koh", ...shared }, future: [] });
+  const [hist, setHist] = useState<{ past: Picks[]; now: Picks; future: Picks[] }>({ past: [], now: { seed: "koh", ...still }, future: [] });
   // Held with its id, so a style never draws another style's parts while the next one loads.
   const [loaded, setLoaded] = useState<{ id: StyleId; style: Loaded } | null>(null);
   const style = loaded?.id === id ? loaded.style : null;
   const [tab, setTab] = useState(LOOKS);
   const [menu, setMenu] = useState(false);
+  // What a video export is doing, or why it failed.
+  const [video, setVideo] = useState("");
   const [copied, setCopied] = useState(false);
   const picks = hist.now;
   const commit = (now: Picks) => setHist((h) => ({ past: [...h.past, h.now].slice(-50), now, future: [] }));
@@ -114,6 +118,19 @@ function Editor() {
     history.replaceState(null, "", `?style=${id}&${query}`);
   }, [id, query]);
 
+  const save = async (kind: Kind) => {
+    if (!style || video.endsWith("%")) return;
+    try {
+      setVideo("Making 0%");
+      const file = await exportVideo(style, picks, kind, 1024, (done) => setVideo(`Making ${Math.floor(done * 100)}%`));
+      const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(file), download: `${id}.${KINDS[kind].ext}` });
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+      setVideo("");
+    } catch (error) {
+      setVideo(error instanceof Error ? error.message : "Export failed");
+    }
+  };
   const set = (k: string, v: string) => commit({ ...picks, [k]: v });
   // What a new look or a reset carries over.
   const kept: Picks = { seed: picks.seed ?? "koh", ...(picks.animate && { animate: picks.animate }) };
@@ -233,8 +250,15 @@ function Editor() {
               <a href={imagePath(id, picks)} download={`${id}.svg`}>
                 Download SVG
               </a>
+              <div className="menu-label">Animation, 1024 px</div>
+              {(Object.keys(KINDS) as Kind[]).map((kind) => (
+                <button key={kind} onClick={() => save(kind)}>
+                  {KINDS[kind].label}
+                </button>
+              ))}
             </div>
           )}
+          {video && <p role="status">{video}</p>}
         </div>
         <div className="circle">
           <div className="disc" />

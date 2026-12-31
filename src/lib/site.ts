@@ -20,7 +20,7 @@ ${tools}
 ## Plain URLs
 
 - Styles: ${STYLE_IDS.join(", ")}
-- Image: ${ORIGIN}/s/<style>.svg?seed=ana or .png. Add &size= (${PNG_SIZES.join(", ")}), &animate=1 (SVG movement), <part>=<value> or <name>Color=<rrggbb>.
+- Image: ${ORIGIN}/s/<style>.svg?seed=ana or .png. Add &size= (${PNG_SIZES.join(", ")}), &animate=1 (SVG movement), &t=<seconds> (one frame of it, SVG or PNG), <part>=<value> or <name>Color=<rrggbb>.
 - Options: ${ORIGIN}/s/<style>.json is the JSON Schema of a style's options; ${ORIGIN}/schema.json lists them all.
 - Sheet: ${ORIGIN}/sheet/<style>.png?seeds=ana,bo&cols=2 puts up to 12 avatars on one image.
 - Editor: ${ORIGIN}/create?style=<style>&seed=ana

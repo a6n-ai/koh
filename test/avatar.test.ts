@@ -87,10 +87,12 @@ describe("avatar styles", () => {
       const moving = draw(s, { seed: "a", animate: "1" });
       expect(moving, id).toContain("prefers-reduced-motion");
       // A definition with movements of its own plays those instead of the bob.
-      expect(moving, id).toMatch(/class="koh-bob"|@keyframes koh-[a-z0-9]+\{/);
+      expect(moving, id).toMatch(/@keyframes koh-[a-z0-9]+\{/);
     }
     const face = await loadStyle("folk");
-    expect(draw(face, { seed: "a", animate: "1" })).toContain('class="koh-blink"');
+    expect(draw(face, { seed: "a", animate: "1" })).toContain("scale(1,0.1)");
+    // Heads and faces move, not only eyelids.
+    expect(draw(face, { seed: "a", animate: "1" })).toContain("rotate(-4deg)");
     expect(checkPicks(face, { animate: "yes" })).not.toBeNull();
   });
 });

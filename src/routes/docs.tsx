@@ -100,7 +100,8 @@ function Docs() {
           <li><b>Looks</b> are presets. They change the expression or colours and keep your seed.</li>
           <li><b>Colours</b> and <b>Parts</b> change one thing at a time. <b>Reset</b> returns to what the seed chose.</li>
           <li><b>Shuffle</b> picks a new seed. <b>Name or seed</b> takes your own.</li>
-          <li><b>Animate</b> adds movement. <b>Copy link</b> shares the exact avatar. <b>Save</b> downloads PNG or SVG.</li>
+          <li><b>Animate</b> moves the eyes, mouth and head. <b>Copy link</b> shares the exact avatar. <b>Save</b> downloads PNG or SVG.</li>
+          <li>For video editors, <b>Save</b> also makes one seamless loop: PNG frames (.zip) for Premiere, DaVinci Resolve or After Effects, transparent WebM for HyperFrames, and MP4 for everything else. PNG frames and WebM are transparent, except Kit and Mono, which keep their background. MP4 always has one.</li>
           <li>Cmd or Ctrl with Z undoes.</li>
         </ul>
 
@@ -190,6 +191,7 @@ function Docs() {
               ["seed", "Any text up to 64 characters."],
               ["size", `${PNG_SIZES.join(", ")}. Default 512.`],
               ["animate", "1 adds movement to SVG. PNG is a still."],
+              ["t", "Seconds into the movement: one still frame, in SVG or PNG."],
               ["<part>", "A variant name of that part, or none where the part is optional."],
               ["<name>Color", "Six hex digits without #, such as ff0000. Any colour, not only the palette."],
               ["seeds", `Sheet only: 1 to ${SHEET_MAX} seeds separated by commas.`],

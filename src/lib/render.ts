@@ -11,10 +11,10 @@ export function initialsOf(seed: string): string {
 }
 type Variable = { type: "variable"; name: string };
 // A "text" node has only a `value`.
+export type Animation = { name: string; duration: number; easing?: string; origin?: { x: number; y: number }; tracks: Partial<Record<Track, { keyframes: Frame[] }>> };
 export type Element = { type: "element" | "component" | "text"; name: string; value?: Variable; attributes?: Record<string, string | Ref | Variable>; children?: Element[]; animations?: Animation[] };
 type Frame = { at: number; value: number; easing?: string };
-type Track = "translateX" | "translateY" | "scaleX" | "scaleY" | "opacity";
-type Animation = { name: string; duration: number; easing?: string; origin?: { x: number; y: number }; tracks: Partial<Record<Track, { keyframes: Frame[] }>> };
+type Track = "translateX" | "translateY" | "rotate" | "scaleX" | "scaleY" | "opacity";
 type Variant = { elements: Element[]; weight?: number; hides?: string[] };
 type Component = {
   width: number;
@@ -34,7 +34,11 @@ export type Definition = {
   colors?: Record<string, Palette>;
 };
 // `variants` holds picks: a variant name, or null to leave the slot empty. `colors` holds #rrggbb.
-export type Options = { seed?: string; variants?: Record<string, string | null>; colors?: Record<string, string>; animate?: boolean };
+export type Options = { seed?: string; variants?: Record<string, string | null>; colors?: Record<string, string>; animate?: boolean;
+  // Seconds into the movement. Draws that one frame into the SVG itself, with no CSS.
+  t?: number; box?: Measure; transparent?: boolean };
+// The bounding box of some markup, for movements that turn about their own centre.
+export type Measure = (markup: string) => { x: number; y: number; width: number; height: number } | undefined;
 
 // A number in [0, 1) that depends only on the text: FNV-1a, then MurmurHash3's finaliser to spread it.
 function chance(text: string): number {
@@ -73,29 +77,108 @@ function once<T>(cache: Map<string, T | undefined>, key: string, make: () => T |
 
 const EASING: Record<string, string> = { linear: "linear", ease: "ease", easeIn: "ease-in", easeOut: "ease-out", easeInOut: "ease-in-out" };
 
-// One CSS rule per distinct movement, named by its content so two avatars on a page cannot clash.
-function movement({ duration, easing = "linear", origin, tracks }: Animation) {
+// CSS's named easings as cubic-bezier control points.
+const BEZIER: Record<string, [number, number, number, number]> = { ease: [0.25, 0.1, 0.25, 1], easeIn: [0.42, 0, 1, 1], easeOut: [0, 0, 0.58, 1], easeInOut: [0.42, 0, 0.58, 1] };
+
+function ease(name: string, x: number): number {
+  const points = BEZIER[name];
+  if (!points) return x;
+  const [x1, y1, x2, y2] = points;
+  const at = (u: number, a: number, b: number) => 3 * u * (1 - u) ** 2 * a + 3 * u ** 2 * (1 - u) * b + u ** 3;
+  let low = 0;
+  let high = 1;
+  for (let i = 0; i < 30; i++) {
+    const mid = (low + high) / 2;
+    if (at(mid, x1, x2) < x) low = mid;
+    else high = mid;
+  }
+  return at((low + high) / 2, y1, y2);
+}
+
+// The frames every track shares, so the CSS and a single sampled frame move alike.
+function timeline({ easing = "linear", tracks }: Animation) {
   const stops = [...new Set(Object.values(tracks).flatMap((t) => t.keyframes.map((k) => k.at)))].sort((a, b) => a - b);
-  const valueAt = (track: Track, at: number, otherwise: number) => {
+  const valueAt = (track: Track, at: number) => {
     const frames = tracks[track]?.keyframes;
-    if (!frames?.length) return otherwise;
+    if (!frames?.length) return track === "scaleX" || track === "scaleY" || track === "opacity" ? 1 : 0;
     const next = frames.findIndex((k) => k.at >= at);
     const to = frames[next < 0 ? frames.length - 1 : next];
     const from = frames[next < 0 ? frames.length - 1 : Math.max(next - 1, 0)];
     return round(to.at === from.at || at >= to.at ? to.value : from.value + ((at - from.at) / (to.at - from.at)) * (to.value - from.value));
   };
-  const frames = stops.map((at) => {
-    const own = Object.values(tracks).flatMap((t) => t.keyframes).find((k) => k.at === at && k.easing)?.easing;
-    const move = `transform:translate(${valueAt("translateX", at, 0)}px,${valueAt("translateY", at, 0)}px) scale(${valueAt("scaleX", at, 1)},${valueAt("scaleY", at, 1)})`;
-    return `${at}%{${move}${tracks.opacity ? `;opacity:${valueAt("opacity", at, 1)}` : ""}${own ? `;animation-timing-function:${EASING[own] ?? "linear"}` : ""}}`;
+  return stops.map((at) => ({
+    at,
+    easing: Object.values(tracks).flatMap((t) => t.keyframes).find((k) => k.at === at && k.easing)?.easing ?? easing,
+    values: { translateX: valueAt("translateX", at), translateY: valueAt("translateY", at), rotate: valueAt("rotate", at), scaleX: valueAt("scaleX", at), scaleY: valueAt("scaleY", at), opacity: valueAt("opacity", at) },
+  }));
+}
+
+// One CSS rule per distinct movement, named by its content so two avatars on a page cannot clash.
+function movement(animation: Animation, duration: number) {
+  const { easing = "linear", origin, tracks } = animation;
+  const frames = timeline(animation).map(({ at, easing: own, values: v }) => {
+    const move = `transform:translate(${v.translateX}px,${v.translateY}px) rotate(${v.rotate}deg) scale(${v.scaleX},${v.scaleY})`;
+    return `${at}%{${move}${tracks.opacity ? `;opacity:${v.opacity}` : ""}${own !== easing ? `;animation-timing-function:${EASING[own] ?? "linear"}` : ""}}`;
   });
   const pivot = origin ? `transform-box:view-box;transform-origin:${origin.x}px ${origin.y}px` : "transform-box:fill-box;transform-origin:center";
-  const body = `animation-duration:${duration}s;animation-timing-function:${EASING[easing] ?? "linear"};animation-iteration-count:infinite;${pivot}`;
+  const body = `animation-duration:${round(duration)}s;animation-timing-function:${EASING[easing] ?? "linear"};animation-iteration-count:infinite;${pivot}`;
   const name = `koh-${Math.floor(chance(body + frames.join("")) * 2 ** 32).toString(36)}`;
   return { name, css: `.${name}{animation-name:${name};${body}}@keyframes ${name}{${frames.join("")}}` };
 }
 
-export function render(def: Definition, { seed = "", variants: picks = {}, colors: picked = {}, animate = false }: Options) {
+// The same movement stopped at `t` seconds, as attributes any SVG reader understands.
+function freeze(animation: Animation, duration: number, t: number, markup: string, box: Measure | undefined, canvas: { width: number; height: number }): string {
+  const frames = timeline(animation);
+  const at = ((t % duration) / duration) * 100;
+  const next = frames.findIndex((f) => f.at > at);
+  const to = frames[next < 0 ? frames.length - 1 : next];
+  const from = frames[next < 0 ? frames.length - 1 : Math.max(next - 1, 0)];
+  const u = to.at === from.at ? 1 : ease(from.easing, (at - from.at) / (to.at - from.at));
+  const value = (track: Track) => round(from.values[track] + (to.values[track] - from.values[track]) * u);
+  const [x, y, turn, sx, sy, opacity] = [value("translateX"), value("translateY"), value("rotate"), value("scaleX"), value("scaleY"), value("opacity")];
+  let transform = x || y ? `translate(${x} ${y})` : "";
+  if (turn || sx !== 1 || sy !== 1) {
+    const found = animation.origin ? undefined : box?.(markup);
+    const ox = animation.origin?.x ?? (found ? found.x + found.width / 2 : canvas.width / 2);
+    const oy = animation.origin?.y ?? (found ? found.y + found.height / 2 : canvas.height / 2);
+    transform = `translate(${round(x + ox)} ${round(y + oy)}) rotate(${turn}) scale(${sx} ${sy}) translate(${round(-ox)} ${round(-oy)})`;
+  }
+  const attrs = (transform && ` transform="${transform}"`) + (animation.tracks.opacity ? ` opacity="${opacity}"` : "");
+  return attrs ? `<g${attrs}>${markup}</g>` : markup;
+}
+
+// Parts that sit on a face.
+const FEATURES = new Set(["eyes", "eyebrows", "mouth", "nose", "glasses", "freckles", "cheeks", "details", "expression", "beard", "facialHair", "mask", "accessories"]);
+
+// What a face does in eight seconds: look about, turn and tilt the head, talk, hop.
+function livelyMoves(width: number, height: number) {
+  const track = (...frames: [number, number][]) => ({ keyframes: frames.map(([at, value]) => ({ at, value: round(value) })) });
+  const make = (name: string, tracks: Animation["tracks"], more: Partial<Animation> = {}): Animation => ({ name, duration: 8, easing: "easeInOut", tracks, ...more });
+  const side = width * 0.022;
+  return {
+    turn: make("turn", {
+      translateX: track([0, 0], [12, 0], [20, -side], [34, -side], [52, side], [68, side], [78, 0], [100, 0]),
+      translateY: track([0, 0], [34, 0], [44, height * 0.015], [52, 0], [100, 0]),
+    }),
+    // Pivots at the neck end and sits a little low and large, so tilting shows no edge below and the top stays in.
+    head: make(
+      "head",
+      {
+        rotate: track([0, 0], [12, 0], [20, -4], [34, -4], [52, 4], [68, 4], [80, 0], [100, 0]),
+        translateY: track([0, height * 0.05], [80, height * 0.05], [84, height * 0.06], [89, height * 0.035], [94, height * 0.05], [100, height * 0.05]),
+        scaleX: track([0, 1.05], [80, 1.05], [84, 1.075], [89, 1.04], [94, 1.05], [100, 1.05]),
+        scaleY: track([0, 1.05], [80, 1.05], [84, 1.025], [89, 1.045], [94, 1.05], [100, 1.05]),
+      },
+      { origin: { x: width / 2, y: height } },
+    ),
+    look: make("look", { translateX: track([0, 0], [38, 0], [41, width * 0.018], [48, width * 0.018], [51, -width * 0.018], [58, -width * 0.018], [61, 0], [100, 0]) }),
+    blink: make("blink", { scaleY: track([0, 1], [90, 1], [94, 0.1], [98, 1], [100, 1]) }, { duration: 4, easing: "ease" }),
+    talk: make("talk", { scaleX: track([0, 1], [58, 1], [62, 1.12], [66, 0.96], [70, 1.1], [76, 1], [100, 1]), scaleY: track([0, 1], [58, 1], [62, 1.4], [66, 0.85], [70, 1.3], [76, 1], [100, 1]) }),
+    brows: make("brows", { translateY: track([0, 0], [18, 0], [24, -height * 0.022], [34, -height * 0.022], [42, 0], [100, 0]) }),
+  };
+}
+
+export function render(def: Definition, { seed = "", variants: picks = {}, colors: picked = {}, animate = false, t, box, transparent = false }: Options) {
   const random = (key: string) => chance(`${seed}\n${key}`);
   const shown = new Map<string, string | undefined>();
   const painted = new Map<string, string | undefined>();
@@ -150,16 +233,36 @@ export function render(def: Definition, { seed = "", variants: picks = {}, color
       .map(([key, value]) => ` ${key}="${escape(typeof value === "string" ? value : value.type === "variable" ? (variables[value.name] ?? "") : (color(value.name) ?? "none"))}"`)
       .join("");
 
+  // The movements the drawn parts bring, so their loop is known before anything moves.
+  const movements = (list: Element[] = []): Animation[] =>
+    list.flatMap((el) => {
+      const name = el.type === "component" ? variant(el.name) : undefined;
+      const inside = el.type === "component" ? (name ? def.components[el.name].variants[name].elements : []) : el.children;
+      return [...(el.animations ?? []), ...movements(inside)];
+    });
+  const moving = animate || t !== undefined;
+  const found = moving ? movements(def.canvas.elements) : [];
+  // A definition that moves more than its eyelids plays its own movements; the rest get koh's.
+  const own = found.some((a) => a.name !== "blink");
+  const blinks = found.some((a) => a.name === "blink");
+  const lively = livelyMoves(def.canvas.width, def.canvas.height);
+  const loop = own ? Math.max(...found.map((a) => a.duration)) : lively.head.duration;
+
+  // Every movement fits the loop a whole number of times, so the last frame meets the first.
+  function move(animation: Animation, markup: string): string {
+    const duration = loop / Math.max(1, Math.round(loop / animation.duration));
+    if (t !== undefined) return freeze(animation, duration, t, markup, box, def.canvas);
+    const { name, css } = movement(animation, duration);
+    moves.set(name, css);
+    // A wrapper, so CSS does not replace the element's own transform.
+    return `<g class="${name}">${markup}</g>`;
+  }
+
   const elements = (list: Element[] = []): string => list.map(element).join("");
 
   function element(el: Element): string {
     let markup = el.type === "component" ? slot(el) : plain(el);
-    for (const animation of (animate && markup && el.animations) || []) {
-      const { name, css } = movement(animation);
-      moves.set(name, css);
-      // A wrapper, so CSS does not replace the element's own transform.
-      markup = `<g class="${name}">${markup}</g>`;
-    }
+    for (const animation of (moving && markup && el.animations) || []) markup = move(animation, markup);
     return markup;
   }
 
@@ -180,6 +283,9 @@ export function render(def: Definition, { seed = "", variants: picks = {}, color
     return inner ? `${open}>${inner}</${el.name}>` : `${open}/>`;
   }
 
+  // A beard holding a mouth turns once, not twice.
+  let turning = false;
+
   function slot(el: Element): string {
     const name = variant(el.name);
     if (!name) return "";
@@ -198,28 +304,31 @@ export function render(def: Definition, { seed = "", variants: picks = {}, color
     ]
       .filter(Boolean)
       .join(" ");
+    const turns = !turning && FEATURES.has(el.name);
+    if (turns) turning = true;
     let inner = elements(variants[name].elements);
+    if (turns) turning = false;
     // Its own group: a CSS transform would replace the placing one on the slot's group.
-    if (animate && inner && el.name === "eyes") inner = `<g class="koh-blink">${inner}</g>`;
+    if (moving && !own && inner && FEATURES.has(el.name)) {
+      // Features sliding over the head read as the head turning; each then does its own thing.
+      const extra = el.name === "eyes" ? [...(blinks ? [] : [lively.blink]), lively.look] : el.name === "mouth" ? [lively.talk] : el.name === "eyebrows" ? [lively.brows] : [];
+      for (const animation of turns ? [...extra, lively.turn] : extra) inner = move(animation, inner);
+    }
     return `<g${attributes({ ...el.attributes, ...(transform && { transform }) })} data-part="${el.name}">${inner}</g>`;
   }
 
   const { width, height } = def.canvas;
+  // Resolved even when not painted, because other colours are chosen against it.
   const background = color("background");
-  const behind = background ? `<rect width="${width}" height="${height}" fill="${escape(background)}"/>` : "";
+  const behind = background && !transparent ? `<rect width="${width}" height="${height}" fill="${escape(background)}"/>` : "";
   let body = elements(def.canvas.elements);
-  // A definition with movements of its own plays those; the rest get a bob and a blink.
-  // Bobs downwards only, so a cut-off bust never shows a gap under it.
-  const own = moves.size > 0;
-  const css = own
-    ? [...moves.values()].join("")
-    : `.koh-bob{animation:koh-bob-${height} 3.6s ease-in-out infinite}.koh-blink{transform-box:fill-box;transform-origin:center;animation:koh-blink 4.6s infinite}@keyframes koh-bob-${height}{50%{transform:translateY(${round(height * 0.015)}px)}}@keyframes koh-blink{0%,92%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}`;
-  const motion = animate ? `<style>@media (prefers-reduced-motion:no-preference){${css}}</style>` : "";
-  if (animate && !own) body = `<g class="koh-bob">${body}</g>`;
+  if (moving && !own) body = move(lively.head, body);
+  // A frozen frame has no CSS, and asking for one is asking for it to show, whatever the motion setting.
+  const motion = moves.size ? `<style>@media (prefers-reduced-motion:no-preference){${[...moves.values()].join("")}}</style>` : "";
   const { source, creator, license } = def.meta;
   const credit = license?.text ?? [source?.name, creator?.name, license?.name].filter(Boolean).join(" · ");
   // Some art runs past the canvas; an image embedding this SVG must not show it.
   const defs = `<defs><clipPath id="canvas"><rect width="${width}" height="${height}"/></clipPath>${[...shared.values()].join("")}</defs>`;
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}"${attributes(def.attributes)} aria-hidden="true"><metadata>${escape(credit)}</metadata>${motion}${defs}<g clip-path="url(#canvas)">${behind}${body}</g></svg>`;
-  return { svg, variant };
+  return { svg, variant, loop };
 }

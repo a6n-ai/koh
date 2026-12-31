@@ -8,7 +8,8 @@ it. Free, no sign-up, and AI agents can make avatars through an MCP server.
 
 ## What you can make
 Folk, Kit, Spark, Ink, Crew, Sketch, Sprite,
-Pebble, Blob, Orb, Mood and Mono. Add `animate=1` to an SVG link for movement. Every style is a
+Pebble, Blob, Orb, Mood and Mono. Add `animate=1` to an SVG link for movement, or `t=2.5` for one frame of it.
+The editor exports a loop as PNG frames, WebM (both transparent except for Kit and Mono) or MP4. Every style is a
 [DiceBear style definition](https://github.com/dicebear/schema) drawn by koh's
 own renderer.
 

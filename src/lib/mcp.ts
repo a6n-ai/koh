@@ -1,4 +1,5 @@
 import { PNG_SIZES, STYLE_IDS, checkPicks, draw, imagePath, isStyle, loadStyle, optionsSchema, sized, type Picks, type StyleId } from "./avatar";
+import type { Measure } from "./render";
 import { SHEET_MAX } from "./sheet";
 
 export type Json = Record<string, unknown>;
@@ -57,7 +58,8 @@ const links = (id: StyleId, picks: Picks, origin: string, n: number) => ({
   pngUrl: `${origin}${imagePath(id, picks, "png", n)}`,
 });
 
-async function run(name: string, args: Json, origin: string): Promise<unknown> {
+// The frame measurer is WASM, so the server hands it in: the docs page imports this file.
+async function run(name: string, args: Json, origin: string, measure?: () => Promise<Measure>): Promise<unknown> {
   if (name === "list_styles") return { styles: STYLE_IDS };
   if (!TOOLS.some((t) => t.name === name)) throw new ToolError(`unknown tool ${name}`);
   const id = styleOf(args.style);
@@ -66,7 +68,7 @@ async function run(name: string, args: Json, origin: string): Promise<unknown> {
   if (name === "create_avatar") {
     const n = sizeOf(args);
     const { s, picks } = await picksOf(id, args, base);
-    return { style: id, options: picks, ...links(id, picks, origin, n), svg: sized(draw(s, picks), n) };
+    return { style: id, options: picks, ...links(id, picks, origin, n), svg: sized(draw(s, picks, picks.t === undefined || !measure ? undefined : { box: await measure() }), n) };
   }
   if (name === "avatar_variants") {
     const count = args.count === undefined ? 4 : Number(args.count);
@@ -83,7 +85,7 @@ async function run(name: string, args: Json, origin: string): Promise<unknown> {
   return { sheetUrl: `${origin}/sheet/${id}.png?${query}`, sheetSvgUrl: `${origin}/sheet/${id}.svg?${query}` };
 }
 
-export async function handleMcp(msg: Rpc, origin: string): Promise<Json | null> {
+export async function handleMcp(msg: Rpc, origin: string, measure?: () => Promise<Measure>): Promise<Json | null> {
   const id = msg.id ?? null;
   const ok = (r: unknown) => ({ jsonrpc: "2.0", id, result: r });
   const fail = (code: number, message: string) => ({ jsonrpc: "2.0", id, error: { code, message } });
@@ -98,7 +100,7 @@ export async function handleMcp(msg: Rpc, origin: string): Promise<Json | null> 
     case "tools/call": {
       const p = msg.params ?? {};
       try {
-        const out = await run(String(p.name), (p.arguments ?? {}) as Json, origin);
+        const out = await run(String(p.name), (p.arguments ?? {}) as Json, origin, measure);
         return ok({ content: [{ type: "text", text: JSON.stringify(out) }] });
       } catch (e) {
         if (e instanceof ToolError) return ok({ isError: true, content: [{ type: "text", text: e.message }] });

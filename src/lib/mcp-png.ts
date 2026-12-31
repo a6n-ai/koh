@@ -1,5 +1,5 @@
 import { type Json, type Rpc, handleMcp, sizeOf } from "./mcp";
-import { renderPng } from "./png";
+import { measurer, renderPng } from "./png";
 
 const b64 = (u: Uint8Array) => {
   let s = "";
@@ -11,7 +11,7 @@ const b64 = (u: Uint8Array) => {
 export const wantsPng = (msg: Rpc) => msg.method === "tools/call" && (msg.params?.arguments as Json | undefined)?.format === "png";
 
 export async function handleMcpAsync(msg: Rpc, origin: string, allowPng = true): Promise<Json | null> {
-  const res = await handleMcp(msg, origin);
+  const res = await handleMcp(msg, origin, measurer);
   const args = (msg.params?.arguments ?? {}) as Json;
   if (!res || !wantsPng(msg)) return res;
   const r = res.result as { isError?: boolean; content: Json[] } | undefined;
