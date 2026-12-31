@@ -5,7 +5,7 @@ const look = (name: string, picks: Picks): Preset => ({ name, picks });
 
 // A preset is applied over the current seed, so the same person tries on each look.
 const CURATED: Partial<Record<StyleId, Preset[]>> = {
-  "koh-face": [
+  "folk": [
     look("Studio", { backgroundColor: "ffffff" }),
     look("Mint", { backgroundColor: "cef0e9", clothesColor: "219e6e" }),
     look("Sky", { backgroundColor: "e1e9fe", clothesColor: "2f67cd" }),
@@ -19,7 +19,7 @@ const CURATED: Partial<Record<StyleId, Preset[]>> = {
     look("Smart", { glasses: "panto", clothes: "blazer", mouth: "smile" }),
     look("Cool", { glasses: "shades", clothes: "hoodie", mouth: "smirk" }),
   ],
-  "koh-tool": [
+  "kit": [
     look("Classic", { accentColor: "f2b632", eyes: "dot", mouth: "smile", extra: "none", backgroundColor: "ffffff" }),
     look("Gradient", { fill: "grad0", eyes: "dot", mouth: "smile", blush: "none", extra: "none", backgroundColor: "ffffff" }),
     look("Happy", { accentColor: "ff7aa8", eyes: "happy", mouth: "grin", blush: "blush", backgroundColor: "ffd5dc" }),

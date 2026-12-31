@@ -49,14 +49,14 @@ describe("renderer", () => {
     }
     expect(hashes).toMatchInlineSnapshot(`
       {
-        "critters": "beab1b08bf857ccd",
-        "koh-ai": "24678113caf2d97e",
-        "koh-face": "3223fd2e67129884",
-        "koh-tool": "7d79dde5cc23f26f",
-        "lorelei": "78fac6c1351a991f",
-        "notionists": "4003fb0a2f771db8",
-        "open-peeps": "9eab4cae9b0e1050",
-        "thumbs": "21163c5d22216480",
+        "crew": "9eab4cae9b0e1050",
+        "folk": "1d25a13b28a84c22",
+        "ink": "78fac6c1351a991f",
+        "kit": "7d79dde5cc23f26f",
+        "pebble": "21163c5d22216480",
+        "sketch": "4003fb0a2f771db8",
+        "spark": "9c3a818f66332c05",
+        "sprite": "beab1b08bf857ccd",
       }
     `);
   }, 30000);

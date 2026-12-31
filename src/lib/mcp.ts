@@ -5,7 +5,7 @@ export type Json = Record<string, unknown>;
 export type Rpc = { id?: unknown; method?: unknown; params?: Json };
 class ToolError extends Error {}
 
-const style = { type: "string", enum: STYLE_IDS, description: "Avatar style. koh-face, koh-tool and koh-ai are a good start." };
+const style = { type: "string", enum: STYLE_IDS, description: "Avatar style. folk, kit and spark are a good start." };
 const seed = { type: "string", maxLength: 64, description: "The same seed always draws the same avatar." };
 const options = { type: "object", additionalProperties: { type: "string" }, description: "Parts and colours of the style; see list_options. Colours are rrggbb." };
 const size = { type: "integer", enum: PNG_SIZES };

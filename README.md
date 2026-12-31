@@ -7,8 +7,8 @@ it. Free, no sign-up, and AI agents can make avatars through an MCP server.
 **Live:** https://koh.a6n.ai  ·  **Editor:** https://koh.a6n.ai/create  ·  **For agents:** https://koh.a6n.ai/llms.txt
 
 ## What you can make
-Koh face, Koh tool, Koh AI, Lorelei, Open peeps, Notionists, Critters and
-Thumbs. Add `animate=1` to an SVG link for a bob and blink. Every style is a
+Folk, Kit, Spark, Ink, Crew, Sketch, Sprite and
+Pebble. Add `animate=1` to an SVG link for a bob and blink. Every style is a
 [DiceBear style definition](https://github.com/dicebear/schema) drawn by koh's
 own renderer.
 
@@ -45,8 +45,8 @@ pnpm build
 - `src/routes/create.tsx`: the editor, built from each style's definition.
 
 ## Art
-Koh face and Koh AI are based on "Jonna" and "Gaze" by
-[DiceBear](https://www.dicebear.com/styles/), both CC0 1.0. Koh tool is original
+Folk and Spark are based on "Jonna" and "Gaze" by
+[DiceBear](https://www.dicebear.com/styles/), both CC0 1.0. Kit is original
 to this repo, except bodies derived from [Lucide](https://lucide.dev/license)
 icons (ISC, Copyright (c) Lucide Contributors). The other styles are CC0 artwork
 from DiceBear.

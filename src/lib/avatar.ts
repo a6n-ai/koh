@@ -5,14 +5,14 @@ export const PNG_SIZES = [16, 32, 64, 128, 256, 512, 1024, 2048];
 // Definition files kept in the repo, CC0 artwork only: CC BY would need visible credit.
 // Face and AI started from DiceBear's "Jonna" and "Gaze".
 const LOADERS = {
-  "koh-face": () => import("./styles/koh-face.json"),
-  "koh-tool": () => import("./styles/koh-tool.json"),
-  "koh-ai": () => import("./styles/koh-ai.json"),
-  lorelei: () => import("./styles/lorelei.json"),
-  "open-peeps": () => import("./styles/open-peeps.json"),
-  notionists: () => import("./styles/notionists.json"),
-  critters: () => import("./styles/critters.json"),
-  thumbs: () => import("./styles/thumbs.json"),
+  "folk": () => import("./styles/folk.json"),
+  "kit": () => import("./styles/kit.json"),
+  "spark": () => import("./styles/spark.json"),
+  "ink": () => import("./styles/ink.json"),
+  "crew": () => import("./styles/crew.json"),
+  "sketch": () => import("./styles/sketch.json"),
+  "sprite": () => import("./styles/sprite.json"),
+  "pebble": () => import("./styles/pebble.json"),
 };
 
 export type StyleId = keyof typeof LOADERS;
@@ -51,7 +51,7 @@ export function checkPicks(s: Loaded, picks: Picks): string | null {
   return null;
 }
 
-// koh-tool's accent only shows on its solid paint, so picking a colour picks that paint too.
+// kit's accent only shows on its solid paint, so picking a colour picks that paint too.
 const PAINT: Record<string, [part: string, variant: string]> = { accentColor: ["fill", "accent"] };
 
 export function withPaint(s: Loaded, picks: Picks): Picks {

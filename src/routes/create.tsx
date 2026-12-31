@@ -10,23 +10,23 @@ export const Route = createFileRoute("/create")({
   loaderDeps: ({ search }) => search,
   // A shared link previews as the avatar it opens.
   head: ({ match }) => {
-    const { style = "koh-face", face: _old, ...picks } = match.search;
+    const { style = "folk", face: _old, ...picks } = match.search;
     const image = isStyle(style) ? `${ORIGIN}${imagePath(style, picks, "png", 1024)}` : undefined;
     return { meta: [{ title: "Editor - Personas by a6n" }, ...(image ? [{ property: "og:image", content: image }, { name: "twitter:image", content: image }, { name: "twitter:card", content: "summary_large_image" }] : [])] };
   },
   component: Editor,
 });
 
-const label = (k: string) => k.replace(/Color$/, " colour").replace(/([a-z])([A-Z])/g, "$1 $2").replace(/-/g, " ").replace(/^./, (c) => c.toUpperCase()).replace(/\bai\b/i, "AI");
+const label = (k: string) => k.replace(/Color$/, " colour").replace(/([a-z])([A-Z])/g, "$1 $2").replace(/-/g, " ").replace(/^./, (c) => c.toUpperCase());
 // Data URIs keep each thumbnail's SVG ids apart.
 const uri = (svg: string) => `data:image/svg+xml,${encodeURIComponent(svg)}`;
-// koh-face thumbnails zoom to the part, so eyes and noses are big enough to tell apart.
-// Zoomed to the part, so eyes and noses are big enough to tell apart. Koh face draws on a 200 box.
+// folk thumbnails zoom to the part, so eyes and noses are big enough to tell apart.
+// Zoomed to the part, so eyes and noses are big enough to tell apart. Folk draws on a 200 box.
 const CROPS: Record<string, string> = { eyes: "50 52 70 70", eyebrows: "50 40 70 70", nose: "60 72 50 50", mouth: "54 82 64 64", glasses: "42 45 86 86", facialHair: "40 65 90 90" };
 // Objects put their faces at different heights, so tool thumbnails zoom less.
 const TOOL_CROPS: Record<string, string> = { eyes: "128 128 256 256", mouth: "128 144 256 256", blush: "128 128 256 256" };
 const crop = (svg: string, id: StyleId, key: string) => {
-  const box = id === "koh-face" ? CROPS[key] : id === "koh-tool" ? TOOL_CROPS[key] : undefined;
+  const box = id === "folk" ? CROPS[key] : id === "kit" ? TOOL_CROPS[key] : undefined;
   return box ? svg.replace(/viewBox="[^"]*"/, `viewBox="${box}"`) : svg;
 };
 // A fill sits with its colour in the Colours tab.
@@ -75,7 +75,7 @@ function StyleMenu({ id, onPick }: { id: StyleId; onPick: (next: StyleId) => voi
 
 function Editor() {
   const { style: from, ...shared } = Route.useSearch();
-  const [id, setId] = useState<StyleId>(from && isStyle(from) ? from : "koh-face");
+  const [id, setId] = useState<StyleId>(from && isStyle(from) ? from : "folk");
   const [hist, setHist] = useState<{ past: Picks[]; now: Picks; future: Picks[] }>({ past: [], now: { seed: "koh", ...shared }, future: [] });
   // Held with its id, so a style never draws another style's parts while the next one loads.
   const [loaded, setLoaded] = useState<{ id: StyleId; style: Loaded } | null>(null);
@@ -220,7 +220,7 @@ function Editor() {
           <div className="grid">
             {[...(part.optional ? ["none"] : []), ...part.variants.filter((v) => !(part.optional && v === "none"))].map((v) => (
               <button key={v} title={label(v)} aria-label={`${part.key} ${v}`} aria-pressed={shown[part.key] === v} className={"tile" + (shown[part.key] === v ? " on" : "")} onClick={() => set(part.key, v)}>
-                {v === "none" ? <span className="none">None</span> : <img src={thumb({ ...picks, ...(id === "koh-face" && part.key === "eyes" ? { glasses: "none" } : {}), [part.key]: v }, part.key)} alt="" loading="lazy" />}
+                {v === "none" ? <span className="none">None</span> : <img src={thumb({ ...picks, ...(id === "folk" && part.key === "eyes" ? { glasses: "none" } : {}), [part.key]: v }, part.key)} alt="" loading="lazy" />}
               </button>
             ))}
           </div>

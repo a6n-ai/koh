@@ -12,7 +12,7 @@ describe("avatar styles", () => {
   });
 
   it("applies a pick and rejects values the style does not have", async () => {
-    const s = await loadStyle("koh-face");
+    const s = await loadStyle("folk");
     const hair = s.parts.find((p) => p.key === "hair")!;
     const two = hair.variants.slice(0, 2).map((v) => draw(s, { seed: "a", hair: v }));
     expect(two[0]).not.toBe(two[1]);
@@ -35,26 +35,26 @@ describe("avatar styles", () => {
     }
   }, 30000);
 
-  it("draws every koh face and tool part", async () => {
-    for (const id of ["koh-face", "koh-tool"] as const) {
+  it("draws every folk and kit part", async () => {
+    for (const id of ["folk", "kit"] as const) {
       const s = await loadStyle(id);
       for (const p of s.parts) for (const v of p.variants) expect(draw(s, { seed: "a", [p.key]: v }), `${id} ${p.key}=${v}`).toContain("<svg");
     }
   }, 30000);
 
   it("shows a picked colour whatever paint the seed chose", async () => {
-    for (const [id, key] of [["koh-face", "skinColor"], ["koh-face", "hairColor"], ["koh-tool", "accentColor"]] as const) {
+    for (const [id, key] of [["folk", "skinColor"], ["folk", "hairColor"], ["kit", "accentColor"]] as const) {
       const s = await loadStyle(id);
       for (let i = 0; i < 10; i++) {
         const base = { seed: `c${i}`, hair: "curtains" };
-        const picks = id === "koh-face" ? base : { seed: base.seed };
+        const picks = id === "folk" ? base : { seed: base.seed };
         expect(draw(s, { ...picks, [key]: "ff0000" }), `${id} ${key} ${i}`).toContain("#ff0000");
       }
     }
   });
 
   it("gives different drawings different ids", async () => {
-    const s = await loadStyle("koh-tool");
+    const s = await loadStyle("kit");
     const ids = (v: string) => [...v.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]);
     const a = draw(s, { seed: "a", accentColor: "ff0000" }), b = draw(s, { seed: "a", accentColor: "00ff00" });
     expect(ids(a).filter((i) => ids(b).includes(i))).toEqual([]);
@@ -70,12 +70,12 @@ describe("avatar styles", () => {
   });
 
   it("reports the part a drawing shows", async () => {
-    const s = await loadStyle("koh-face");
+    const s = await loadStyle("folk");
     expect(resolved(s, { seed: "a", hair: "curtains", glasses: "none" })).toMatchObject({ hair: "curtains", glasses: "none" });
   });
 
   it("ignores parts another style owns instead of throwing", async () => {
-    const tool = await loadStyle("koh-tool");
+    const tool = await loadStyle("kit");
     expect(draw(tool, { seed: "a", accessory: "partyHat", skinColor: "ffffff" })).toBe(draw(tool, { seed: "a" }));
   });
 
@@ -87,7 +87,7 @@ describe("avatar styles", () => {
       expect(moving, id).toContain("prefers-reduced-motion");
       expect(moving, id).toContain('class="koh-bob"');
     }
-    const face = await loadStyle("koh-face");
+    const face = await loadStyle("folk");
     expect(draw(face, { seed: "a", animate: "1" })).toContain('class="koh-blink"');
     expect(checkPicks(face, { animate: "yes" })).not.toBeNull();
   });

@@ -5,7 +5,7 @@ import { draw, loadStyle, type Loaded, type StyleId } from "../lib/avatar";
 
 export const Route = createFileRoute("/")({ component: Landing });
 
-const WALL: StyleId[] = ["koh-face", "koh-face", "koh-tool", "koh-ai"];
+const WALL: StyleId[] = ["folk", "folk", "kit", "spark"];
 const COUNT = 66;
 const uri = (svg: string) => `data:image/svg+xml,${encodeURIComponent(svg)}`;
 const styleAt = (k: number) => (k * 7) % WALL.length;
