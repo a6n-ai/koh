@@ -7,8 +7,8 @@ it. Free, no sign-up, and AI agents can make avatars through an MCP server.
 **Live:** https://koh.a6n.ai  ·  **Editor:** https://koh.a6n.ai/create  ·  **For agents:** https://koh.a6n.ai/llms.txt
 
 ## What you can make
-Folk, Kit, Spark, Ink, Crew, Sketch, Sprite and
-Pebble. Add `animate=1` to an SVG link for a bob and blink. Every style is a
+Folk, Kit, Spark, Ink, Crew, Sketch, Sprite,
+Pebble, Blob, Orb, Mood and Mono. Add `animate=1` to an SVG link for movement. Every style is a
 [DiceBear style definition](https://github.com/dicebear/schema) drawn by koh's
 own renderer.
 
@@ -49,7 +49,8 @@ pnpm build
 Folk and Spark are based on "Jonna" and "Gaze" by
 [DiceBear](https://www.dicebear.com/styles/), both CC0 1.0. Kit is built from [Lucide](https://lucide.dev/license)
 icons (ISC, Copyright (c) Lucide Contributors). The other styles are CC0 artwork
-from DiceBear.
+from DiceBear. Initials are set in
+[Geist](https://github.com/vercel/geist-font) (OFL-1.1).
 
 ## Licence
 The code is [AGPL-3.0-only](LICENSE), like Relay and Realm. Running a modified

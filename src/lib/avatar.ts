@@ -2,7 +2,7 @@ import { render, type Definition, type Options } from "./render";
 
 export const PNG_SIZES = [16, 32, 64, 128, 256, 512, 1024, 2048];
 
-// Definition files kept in the repo, CC0 artwork only: CC BY would need visible credit.
+// Definition files kept in the repo. CC0 or ISC artwork only: CC BY would need visible credit.
 // Face and AI started from DiceBear's "Jonna" and "Gaze".
 const LOADERS = {
   "folk": () => import("./styles/folk.json"),
@@ -13,6 +13,10 @@ const LOADERS = {
   "sketch": () => import("./styles/sketch.json"),
   "sprite": () => import("./styles/sprite.json"),
   "pebble": () => import("./styles/pebble.json"),
+  "blob": () => import("./styles/blob.json"),
+  "orb": () => import("./styles/orb.json"),
+  "mood": () => import("./styles/mood.json"),
+  "mono": () => import("./styles/mono.json"),
 };
 
 export type StyleId = keyof typeof LOADERS;
@@ -93,7 +97,7 @@ export function optionsSchema(id: StyleId, s: Loaded) {
     properties: Object.fromEntries([
       ["seed", { type: "string", maxLength: 64 }],
       ["size", { type: "integer", enum: PNG_SIZES }],
-      ["animate", { type: "string", enum: ["1"], description: "Bob and blink. SVG only; PNG is a still." }],
+      ["animate", { type: "string", enum: ["1"], description: "Movement. SVG only; PNG is a still." }],
       ...s.parts.map((p) => [p.key, { type: "string", enum: p.optional ? ["none", ...p.variants] : p.variants }]),
       ...s.colors.map((c) => [c.key, { type: "string", pattern: "^[0-9a-fA-F]{6}$" }]),
     ]),

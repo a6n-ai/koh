@@ -1,11 +1,29 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { A6nMark, SiteHead } from "../components/brand";
-import { PNG_SIZES, STYLE_IDS } from "../lib/avatar";
+import { PNG_SIZES, STYLE_IDS, type StyleId } from "../lib/avatar";
 import { TOOLS } from "../lib/mcp";
 import { ORIGIN } from "../lib/site";
 
+// What each style is, and whose art it is. A new style will not typecheck until it is listed.
+const ABOUT: Record<StyleId, [string, string]> = {
+  folk: ["People with hair, glasses and clothes", "DiceBear “Jonna”, CC0"],
+  kit: ["Soft icons for tools and teams", "Lucide, ISC"],
+  spark: ["Mascots for AI agents", "DiceBear “Gaze”, CC0"],
+  ink: ["Black line portraits", "DiceBear, CC0"],
+  crew: ["Hand-drawn people", "DiceBear, CC0"],
+  sketch: ["Editorial line people", "DiceBear, CC0"],
+  sprite: ["Small creatures", "DiceBear, CC0"],
+  pebble: ["Thumb characters", "DiceBear, CC0"],
+  blob: ["Flat shapes with faces", "DiceBear “Shape Face”, CC0"],
+  orb: ["Turning 3D shapes that move", "DiceBear “Gaze 3D”, CC0"],
+  mood: ["Round faces with expressions", "DiceBear, CC0"],
+  mono: ["Initials from a name or email", "DiceBear, CC0; set in Geist, OFL"],
+};
+
 const TOC: [string, string][] = [
   ["start", "Quick start"],
+  ["editor", "Editor"],
+  ["seeds", "Seeds"],
   ["mcp", "MCP tools"],
   ["images", "Images"],
   ["styles", "Styles"],
@@ -41,7 +59,7 @@ function Docs() {
       </SiteHead>
       <main className="docs">
         <h1>Docs</h1>
-        <p className="lead">Make faces, tool icons, mascots and more from an AI agent or a plain URL. Free, no sign-up, no key.</p>
+        <p className="lead">Make faces, initials, icons, mascots and more from an AI agent or a plain URL. Free, no sign-up, no key.</p>
         <nav className="toc" aria-label="On this page">
           {TOC.map(([id, label]) => (
             <a key={id} href={`#${id}`}>
@@ -62,6 +80,26 @@ function Docs() {
         <p>
           Agents can also read <a href="/llms.txt">/llms.txt</a> and the <a href="/.well-known/mcp/server-card.json">server card</a>.
         </p>
+
+        <h2 id="editor">Editor</h2>
+        <ul>
+          <li>Pick a style at the top left.</li>
+          <li><b>Looks</b> are presets. They change the expression or colours and keep your seed.</li>
+          <li><b>Colours</b> and <b>Parts</b> change one thing at a time. <b>Reset</b> returns to what the seed chose.</li>
+          <li><b>Shuffle</b> picks a new seed. <b>Name or seed</b> takes your own.</li>
+          <li><b>Animate</b> adds movement. <b>Copy link</b> shares the exact avatar. <b>Save</b> downloads PNG or SVG.</li>
+          <li>Cmd or Ctrl with Z undoes.</li>
+        </ul>
+
+        <h2 id="seeds">Seeds</h2>
+        <p>
+          A seed is any text up to 64 characters, such as a name, an email or a user id. The same style and seed always draw the same avatar, so you can store
+          the URL and nothing else. <code>mono</code> writes the seed’s initials. To fix one thing and let the seed choose the rest, add it to the URL:
+        </p>
+        <pre>
+          <code>{`<img src="${ORIGIN}/s/mood.svg?seed=ana&mouth=grin&animate=1">`}</code>
+        </pre>
+        <p>A seed is visible in the URL, so pass an id if you would rather not share a name or email.</p>
 
         <h2 id="mcp">MCP tools</h2>
         <p>Parts you leave out follow the seed, so the same seed repeats an avatar.</p>
@@ -118,14 +156,19 @@ function Docs() {
         </p>
 
         <h2 id="styles">Styles</h2>
-        <p>Each link is the option list of one style.</p>
-        <ul>
+        <p>Each name links to the style’s options. Add <code>animate=1</code> to an SVG link for movement; PNG is a still.</p>
+        <div className="gallery">
           {STYLE_IDS.map((id) => (
-            <li key={id}>
-              <a href={`/s/${id}.json`}>{id}</a>
-            </li>
+            <figure key={id}>
+              <img src={`/s/${id}.svg?seed=koh`} alt="" width={96} height={96} loading="lazy" />
+              <figcaption>
+                <a href={`/s/${id}.json`}>{id}</a>
+                <span>{ABOUT[id][0]}</span>
+                <small>{ABOUT[id][1]}</small>
+              </figcaption>
+            </figure>
           ))}
-        </ul>
+        </div>
 
         <h2 id="limits">Limits</h2>
         <ul>

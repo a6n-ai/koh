@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { STYLE_IDS, draw, loadStyle } from "../src/lib/avatar";
 
 const DIR = new URL("../src/lib/styles/", import.meta.url);
-const ELEMENTS = ["circle", "clipPath", "defs", "ellipse", "g", "line", "linearGradient", "mask", "path", "pattern", "polygon", "polyline", "rect", "stop"];
+const ELEMENTS = ["circle", "clipPath", "defs", "ellipse", "g", "line", "linearGradient", "mask", "path", "pattern", "polygon", "polyline", "rect", "stop", "text"];
 const only = (value: object | undefined, allowed: string[], where: string) => expect(Object.keys(value ?? {}).filter((k) => !allowed.includes(k)), where).toEqual([]);
 
 describe("renderer", () => {
@@ -14,14 +14,19 @@ describe("renderer", () => {
       const def = JSON.parse(readFileSync(new URL(file, DIR), "utf8"));
       const walk = (list: any[] = []) => {
         for (const el of list) {
-          only(el, ["type", "name", "attributes", "children"], file);
-          expect(["element", "component"], file).toContain(el.type);
+          only(el, ["type", "name", "attributes", "children", "animations", "value"], file);
+          for (const a of el.animations ?? []) {
+            only(a, ["name", "duration", "easing", "origin", "tracks"], file);
+            only(a.tracks, ["translateX", "translateY", "scaleX", "scaleY", "opacity"], file);
+          }
+          expect(["element", "component", "text"], file).toContain(el.type);
+          if (el.type === "text") continue;
           if (el.type === "element") expect(ELEMENTS, file).toContain(el.name);
           else expect(Object.keys(def.components), file).toContain(el.name);
           for (const [key, value] of Object.entries(el.attributes ?? {})) {
             expect(key, file).toMatch(/^(?!on)[a-zA-Z][\w:-]*$/);
             expect(key === "href" && !String(value).startsWith("#"), file).toBe(false);
-            if (typeof value !== "string") expect((value as { type: string }).type, file).toBe("color");
+            if (typeof value !== "string") expect(["color", "variable"], file).toContain((value as { type: string }).type);
           }
           walk(el.children);
         }
@@ -49,10 +54,14 @@ describe("renderer", () => {
     }
     expect(hashes).toMatchInlineSnapshot(`
       {
+        "blob": "394f624ac736cf1c",
         "crew": "9eab4cae9b0e1050",
         "folk": "1d25a13b28a84c22",
         "ink": "78fac6c1351a991f",
-        "kit": "e809a9cfa0231125",
+        "kit": "4299c5018c3b237d",
+        "mono": "90f4c315766100ba",
+        "mood": "89132abcabbeece7",
+        "orb": "ae103895e2525933",
         "pebble": "21163c5d22216480",
         "sketch": "4003fb0a2f771db8",
         "spark": "9c3a818f66332c05",
@@ -60,4 +69,19 @@ describe("renderer", () => {
       }
     `);
   }, 30000);
+});
+
+it("plays a definition's own movements only when asked", async () => {
+  const s = await loadStyle("orb");
+  expect(draw(s, { seed: "a" })).not.toContain("@keyframes");
+  const moving = draw(s, { seed: "a", animate: "1" });
+  expect(moving).toContain("@keyframes koh-");
+  expect(moving).not.toMatch(/koh-bob|NaN|undefined/);
+});
+
+it("writes a name's initials, escaped", async () => {
+  const s = await loadStyle("mono");
+  expect(draw(s, { seed: "Ana Maria Lima" })).toContain(">AL</text>");
+  expect(draw(s, { seed: "bo@example.com" })).toContain(">BO</text>");
+  expect(draw(s, { seed: "<b> &" })).toContain(">B</text>");
 });

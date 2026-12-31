@@ -3,7 +3,18 @@
 
 type Range = { min: number; max: number };
 type Ref = { type: "color"; name: string };
-export type Element = { type: "element" | "component"; name: string; attributes?: Record<string, string | Ref>; children?: Element[] };
+// Up to two letters from a name or an email address: "Ana Lima" is AL, "ana@x.com" is AN.
+export function initialsOf(seed: string): string {
+  const words = seed.split("@")[0].match(/[\p{L}\p{N}]+/gu) ?? [];
+  const [first = [], last = []] = [Array.from(words[0] ?? ""), Array.from(words.length > 1 ? words.at(-1)! : "")];
+  return (last.length ? first[0] + last[0] : first.slice(0, 2).join("")).toUpperCase();
+}
+type Variable = { type: "variable"; name: string };
+// A "text" node has only a `value`.
+export type Element = { type: "element" | "component" | "text"; name: string; value?: Variable; attributes?: Record<string, string | Ref | Variable>; children?: Element[]; animations?: Animation[] };
+type Frame = { at: number; value: number; easing?: string };
+type Track = "translateX" | "translateY" | "scaleX" | "scaleY" | "opacity";
+type Animation = { name: string; duration: number; easing?: string; origin?: { x: number; y: number }; tracks: Partial<Record<Track, { keyframes: Frame[] }>> };
 type Variant = { elements: Element[]; weight?: number; hides?: string[] };
 type Component = {
   width: number;
@@ -60,11 +71,36 @@ function once<T>(cache: Map<string, T | undefined>, key: string, make: () => T |
   return cache.get(key);
 }
 
+const EASING: Record<string, string> = { linear: "linear", ease: "ease", easeIn: "ease-in", easeOut: "ease-out", easeInOut: "ease-in-out" };
+
+// One CSS rule per distinct movement, named by its content so two avatars on a page cannot clash.
+function movement({ duration, easing = "linear", origin, tracks }: Animation) {
+  const stops = [...new Set(Object.values(tracks).flatMap((t) => t.keyframes.map((k) => k.at)))].sort((a, b) => a - b);
+  const valueAt = (track: Track, at: number, otherwise: number) => {
+    const frames = tracks[track]?.keyframes;
+    if (!frames?.length) return otherwise;
+    const next = frames.findIndex((k) => k.at >= at);
+    const to = frames[next < 0 ? frames.length - 1 : next];
+    const from = frames[next < 0 ? frames.length - 1 : Math.max(next - 1, 0)];
+    return round(to.at === from.at || at >= to.at ? to.value : from.value + ((at - from.at) / (to.at - from.at)) * (to.value - from.value));
+  };
+  const frames = stops.map((at) => {
+    const own = Object.values(tracks).flatMap((t) => t.keyframes).find((k) => k.at === at && k.easing)?.easing;
+    const move = `transform:translate(${valueAt("translateX", at, 0)}px,${valueAt("translateY", at, 0)}px) scale(${valueAt("scaleX", at, 1)},${valueAt("scaleY", at, 1)})`;
+    return `${at}%{${move}${tracks.opacity ? `;opacity:${valueAt("opacity", at, 1)}` : ""}${own ? `;animation-timing-function:${EASING[own] ?? "linear"}` : ""}}`;
+  });
+  const pivot = origin ? `transform-box:view-box;transform-origin:${origin.x}px ${origin.y}px` : "transform-box:fill-box;transform-origin:center";
+  const body = `animation-duration:${duration}s;animation-timing-function:${EASING[easing] ?? "linear"};animation-iteration-count:infinite;${pivot}`;
+  const name = `koh-${Math.floor(chance(body + frames.join("")) * 2 ** 32).toString(36)}`;
+  return { name, css: `.${name}{animation-name:${name};${body}}@keyframes ${name}{${frames.join("")}}` };
+}
+
 export function render(def: Definition, { seed = "", variants: picks = {}, colors: picked = {}, animate = false }: Options) {
   const random = (key: string) => chance(`${seed}\n${key}`);
   const shown = new Map<string, string | undefined>();
   const painted = new Map<string, string | undefined>();
   const shared = new Map<string, string>();
+  const moves = new Map<string, string>();
 
   const hidden = (slot: string) =>
     Object.entries(def.components).some(([other, { variants }]) => {
@@ -105,15 +141,30 @@ export function render(def: Definition, { seed = "", variants: picks = {}, color
     });
   }
 
-  const attributes = (values: Record<string, string | Ref> = {}) =>
+  const letters = initialsOf(seed);
+  // What a definition may ask to have written into it.
+  const variables: Record<string, string> = { initials: letters, initial: Array.from(letters)[0] ?? "", fontFamily: "Geist, system-ui, sans-serif", fontWeight: "600" };
+
+  const attributes = (values: Record<string, string | Ref | Variable> = {}) =>
     Object.entries(values)
-      .map(([key, value]) => ` ${key}="${escape(typeof value === "string" ? value : (color(value.name) ?? "none"))}"`)
+      .map(([key, value]) => ` ${key}="${escape(typeof value === "string" ? value : value.type === "variable" ? (variables[value.name] ?? "") : (color(value.name) ?? "none"))}"`)
       .join("");
 
   const elements = (list: Element[] = []): string => list.map(element).join("");
 
   function element(el: Element): string {
-    if (el.type === "component") return slot(el);
+    let markup = el.type === "component" ? slot(el) : plain(el);
+    for (const animation of (animate && markup && el.animations) || []) {
+      const { name, css } = movement(animation);
+      moves.set(name, css);
+      // A wrapper, so CSS does not replace the element's own transform.
+      markup = `<g class="${name}">${markup}</g>`;
+    }
+    return markup;
+  }
+
+  function plain(el: Element): string {
+    if (el.type === "text") return escape(variables[el.value?.name ?? ""] ?? "");
     if (el.name === "defs") {
       // Gathered at the top once, however often a slot brings them.
       for (const child of el.children ?? []) {
@@ -157,11 +208,14 @@ export function render(def: Definition, { seed = "", variants: picks = {}, color
   const background = color("background");
   const behind = background ? `<rect width="${width}" height="${height}" fill="${escape(background)}"/>` : "";
   let body = elements(def.canvas.elements);
+  // A definition with movements of its own plays those; the rest get a bob and a blink.
   // Bobs downwards only, so a cut-off bust never shows a gap under it.
-  const motion = animate
-    ? `<style>@media (prefers-reduced-motion:no-preference){.koh-bob{animation:koh-bob-${height} 3.6s ease-in-out infinite}.koh-blink{transform-box:fill-box;transform-origin:center;animation:koh-blink 4.6s infinite}@keyframes koh-bob-${height}{50%{transform:translateY(${round(height * 0.015)}px)}}@keyframes koh-blink{0%,92%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}}</style>`
-    : "";
-  if (animate) body = `<g class="koh-bob">${body}</g>`;
+  const own = moves.size > 0;
+  const css = own
+    ? [...moves.values()].join("")
+    : `.koh-bob{animation:koh-bob-${height} 3.6s ease-in-out infinite}.koh-blink{transform-box:fill-box;transform-origin:center;animation:koh-blink 4.6s infinite}@keyframes koh-bob-${height}{50%{transform:translateY(${round(height * 0.015)}px)}}@keyframes koh-blink{0%,92%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}`;
+  const motion = animate ? `<style>@media (prefers-reduced-motion:no-preference){${css}}</style>` : "";
+  if (animate && !own) body = `<g class="koh-bob">${body}</g>`;
   const { source, creator, license } = def.meta;
   const credit = license?.text ?? [source?.name, creator?.name, license?.name].filter(Boolean).join(" · ");
   // Some art runs past the canvas; an image embedding this SVG must not show it.

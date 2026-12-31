@@ -43,7 +43,7 @@ describe("avatar styles", () => {
   }, 30000);
 
   it("shows a picked colour whatever paint the seed chose", async () => {
-    for (const [id, key] of [["folk", "skinColor"], ["folk", "hairColor"], ["kit", "tileColor"]] as const) {
+    for (const [id, key] of [["folk", "skinColor"], ["folk", "hairColor"], ["kit", "backgroundColor"]] as const) {
       const s = await loadStyle(id);
       for (let i = 0; i < 10; i++) {
         const base = { seed: `c${i}`, hair: "curtains" };
@@ -54,9 +54,10 @@ describe("avatar styles", () => {
   });
 
   it("gives different drawings different ids", async () => {
-    const s = await loadStyle("kit");
+    const s = await loadStyle("mood");
     const ids = (v: string) => [...v.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]);
-    const a = draw(s, { seed: "a", tileColor: "ff0000" }), b = draw(s, { seed: "a", tileColor: "00ff00" });
+    const a = draw(s, { seed: "a", faceColor: "ff0000" }), b = draw(s, { seed: "a", faceColor: "00ff00" });
+    expect(ids(a).length).toBeGreaterThan(0);
     expect(ids(a).filter((i) => ids(b).includes(i))).toEqual([]);
   });
 
@@ -85,7 +86,8 @@ describe("avatar styles", () => {
       expect(draw(s, { seed: "a" }), id).not.toContain("<style>");
       const moving = draw(s, { seed: "a", animate: "1" });
       expect(moving, id).toContain("prefers-reduced-motion");
-      expect(moving, id).toContain('class="koh-bob"');
+      // A definition with movements of its own plays those instead of the bob.
+      expect(moving, id).toMatch(/class="koh-bob"|@keyframes koh-[a-z0-9]+\{/);
     }
     const face = await loadStyle("folk");
     expect(draw(face, { seed: "a", animate: "1" })).toContain('class="koh-blink"');
