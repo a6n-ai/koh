@@ -4293,7 +4293,7 @@
        "type": "element",
        "name": "path",
        "attributes": {
-        "d": "M126 196 C116 88 392 88 386 196 L368 186 L356 198 L338 182 L322 196 L300 178 L282 194 L262 180 L244 196 L224 180 L204 194 L188 182 L168 196 L152 184 L126 196Z",
+        "d": "M126 196 C116 76 392 76 386 196 L368 186 L356 198 L338 182 L322 196 L300 178 L282 194 L262 180 L244 196 L224 180 L204 194 L188 182 L168 196 L152 184 L126 196Z",
         "fill": "url(#kohHair)",
         "stroke": "#16121f",
         "stroke-width": "7",
@@ -6614,7 +6614,7 @@
        "type": "element",
        "name": "path",
        "attributes": {
-        "d": "M130 196 C130 90 382 90 382 196 Q256 164 130 196Z",
+        "d": "M130 196 C130 74 382 74 382 196 Q256 164 130 196Z",
         "fill": "url(#kohHair)",
         "stroke": "#16121f",
         "stroke-width": "7",
@@ -6885,7 +6885,7 @@
        "type": "element",
        "name": "path",
        "attributes": {
-        "d": "M384 190 Q358 198 332 190 Q304 198 276 190 Q248 198 220 190 Q192 198 164 190 Q146 196 128 190 C124 88 388 88 384 190Z",
+        "d": "M384 190 Q358 198 332 190 Q304 198 276 190 Q248 198 220 190 Q192 198 164 190 Q146 196 128 190 C124 74 388 74 384 190Z",
         "fill": "url(#kohHair)",
         "stroke": "none",
         "stroke-width": "7",
@@ -7715,7 +7715,7 @@
        "type": "element",
        "name": "path",
        "attributes": {
-        "d": "M124 240 C112 116 400 116 388 240 Q388 164 256 152 Q124 164 124 240Z",
+        "d": "M124 240 C112 60 400 60 388 240 Q388 164 256 152 Q124 164 124 240Z",
         "fill": "url(#kohHair)",
         "stroke": "#16121f",
         "stroke-width": "7",
@@ -8082,6 +8082,15 @@
       {
        "type": "component",
        "name": "mouth"
+      },
+      {
+       "type": "element",
+       "name": "path",
+       "attributes": {
+        "d": "M146 190 C130 70 382 70 366 190Z",
+        "fill": "url(#kohHair)",
+        "stroke": "none"
+       }
       },
       {
        "type": "element",
