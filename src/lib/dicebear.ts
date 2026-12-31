@@ -1,7 +1,12 @@
 import { Avatar, OptionsDescriptor, Style } from "@dicebear/core";
 
-// CC0 styles only: CC BY ones would need visible credit.
+export const PNG_SIZES = [16, 32, 64, 128, 256, 512, 1024, 2048];
+
+// koh's own two, then CC0 styles only: CC BY ones would need visible credit.
 const LOADERS = {
+  "koh-face": () => import("./styles/koh-face.json"),
+  "koh-tool": () => import("./styles/koh-tool.json"),
+  gaze: () => import("@dicebear/styles/gaze.json"),
   lorelei: () => import("@dicebear/styles/lorelei.json"),
   "open-peeps": () => import("@dicebear/styles/open-peeps.json"),
   notionists: () => import("@dicebear/styles/notionists.json"),
@@ -44,13 +49,52 @@ export function checkPicks(s: Loaded, picks: Picks): string | null {
   return null;
 }
 
+// koh's colours only show on their solid paint, so picking a colour picks that paint too.
+const PAINT: Record<string, [part: string, variant: string]> = { skinColor: ["skin", "solid"], hairColor: ["hairFill", "solid"], accentColor: ["fill", "accent"] };
+
+export function withPaint(s: Loaded, picks: Picks): Picks {
+  const out = { ...picks };
+  for (const [color, [part, variant]] of Object.entries(PAINT)) if (color in out && !(part in out) && s.parts.some((p) => p.key === part)) out[part] = variant;
+  return out;
+}
+
+// SVGs inlined on one page share ids, so each drawing gets its own.
+function ownIds(svg: string): string {
+  let h = 2166136261;
+  for (let i = 0; i < svg.length; i++) h = Math.imul(h ^ svg.charCodeAt(i), 16777619);
+  const tag = (h >>> 0).toString(36);
+  return svg.replace(/(\sid="|url\(#|href="#)([\w-]+)/g, `$1$2-${tag}`);
+}
+
 export function draw(s: Loaded, picks: Picks): string {
   const options: Record<string, unknown> = {};
-  for (const [k, v] of Object.entries(picks)) {
+  for (const [k, v] of Object.entries(withPaint(s, picks))) {
     if (s.parts.some((p) => p.key === k)) {
-      options[`${k}Probability`] = v === "none" ? 0 : 100;
-      if (v !== "none") options[`${k}Variant`] = v;
+      const off = v === "none" && s.parts.some((p) => p.key === k && p.optional);
+      options[`${k}Probability`] = off ? 0 : 100;
+      if (!off) options[`${k}Variant`] = v;
     } else options[k] = k === "seed" ? v : `#${v}`;
   }
-  return new Avatar(s.style, options).toString();
+  return ownIds(new Avatar(s.style, options).toString());
+}
+
+export const imagePath = (id: StyleId, picks: Picks, type: "svg" | "png" = "svg", size?: number) =>
+  `/s/${id}.${type}?${new URLSearchParams(size ? { ...picks, size: String(size) } : picks)}`;
+
+export const sized = (svg: string, size: number) => svg.replace("<svg ", `<svg width="${size}" height="${size}" `);
+
+// JSON Schema of everything `checkPicks` accepts for one style.
+export function optionsSchema(id: StyleId, s: Loaded) {
+  return {
+    $schema: "https://json-schema.org/draft/2020-12/schema",
+    title: `${id} avatar options`,
+    type: "object",
+    additionalProperties: false,
+    properties: Object.fromEntries([
+      ["seed", { type: "string", maxLength: 64 }],
+      ["size", { type: "integer", enum: PNG_SIZES }],
+      ...s.parts.map((p) => [p.key, { type: "string", enum: p.optional ? ["none", ...p.variants] : p.variants }]),
+      ...s.colors.map((c) => [c.key, { type: "string", pattern: "^[0-9a-fA-F]{6}$" }]),
+    ]),
+  };
 }

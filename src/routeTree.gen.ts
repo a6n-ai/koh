@@ -15,12 +15,8 @@ import { Route as DocsRouteImport } from './routes/docs'
 import { Route as LlmsDottxtRouteImport } from './routes/llms[.]txt'
 import { Route as McpRouteImport } from './routes/mcp'
 import { Route as SchemaDotjsonRouteImport } from './routes/schema[.]json'
-import { Route as StylesRouteImport } from './routes/styles'
-import { Route as ACodeRouteImport } from './routes/a.$code'
-import { Route as KitCodeRouteImport } from './routes/kit.$code'
-import { Route as OgCodeRouteImport } from './routes/og.$code'
 import { Route as SFileRouteImport } from './routes/s.$file'
-import { Route as SheetCodesRouteImport } from './routes/sheet.$codes'
+import { Route as SheetFileRouteImport } from './routes/sheet.$file'
 import { Route as DotwellKnownMcpServerCardDotjsonRouteImport } from './routes/[.]well-known.mcp.server-card[.]json'
 
 const IndexRoute = IndexRouteImport.update({
@@ -53,34 +49,14 @@ const SchemaDotjsonRoute = SchemaDotjsonRouteImport.update({
   path: '/schema.json',
   getParentRoute: () => rootRouteImport,
 } as any)
-const StylesRoute = StylesRouteImport.update({
-  id: '/styles',
-  path: '/styles',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ACodeRoute = ACodeRouteImport.update({
-  id: '/a/$code',
-  path: '/a/$code',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const KitCodeRoute = KitCodeRouteImport.update({
-  id: '/kit/$code',
-  path: '/kit/$code',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const OgCodeRoute = OgCodeRouteImport.update({
-  id: '/og/$code',
-  path: '/og/$code',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const SFileRoute = SFileRouteImport.update({
   id: '/s/$file',
   path: '/s/$file',
   getParentRoute: () => rootRouteImport,
 } as any)
-const SheetCodesRoute = SheetCodesRouteImport.update({
-  id: '/sheet/$codes',
-  path: '/sheet/$codes',
+const SheetFileRoute = SheetFileRouteImport.update({
+  id: '/sheet/$file',
+  path: '/sheet/$file',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DotwellKnownMcpServerCardDotjsonRoute =
@@ -97,12 +73,8 @@ export interface FileRoutesByFullPath {
   '/llms.txt': typeof LlmsDottxtRoute
   '/mcp': typeof McpRoute
   '/schema.json': typeof SchemaDotjsonRoute
-  '/styles': typeof StylesRoute
-  '/a/$code': typeof ACodeRoute
-  '/kit/$code': typeof KitCodeRoute
-  '/og/$code': typeof OgCodeRoute
   '/s/$file': typeof SFileRoute
-  '/sheet/$codes': typeof SheetCodesRoute
+  '/sheet/$file': typeof SheetFileRoute
   '/.well-known/mcp/server-card.json': typeof DotwellKnownMcpServerCardDotjsonRoute
 }
 export interface FileRoutesByTo {
@@ -112,12 +84,8 @@ export interface FileRoutesByTo {
   '/llms.txt': typeof LlmsDottxtRoute
   '/mcp': typeof McpRoute
   '/schema.json': typeof SchemaDotjsonRoute
-  '/styles': typeof StylesRoute
-  '/a/$code': typeof ACodeRoute
-  '/kit/$code': typeof KitCodeRoute
-  '/og/$code': typeof OgCodeRoute
   '/s/$file': typeof SFileRoute
-  '/sheet/$codes': typeof SheetCodesRoute
+  '/sheet/$file': typeof SheetFileRoute
   '/.well-known/mcp/server-card.json': typeof DotwellKnownMcpServerCardDotjsonRoute
 }
 export interface FileRoutesById {
@@ -128,12 +96,8 @@ export interface FileRoutesById {
   '/llms.txt': typeof LlmsDottxtRoute
   '/mcp': typeof McpRoute
   '/schema.json': typeof SchemaDotjsonRoute
-  '/styles': typeof StylesRoute
-  '/a/$code': typeof ACodeRoute
-  '/kit/$code': typeof KitCodeRoute
-  '/og/$code': typeof OgCodeRoute
   '/s/$file': typeof SFileRoute
-  '/sheet/$codes': typeof SheetCodesRoute
+  '/sheet/$file': typeof SheetFileRoute
   '/.well-known/mcp/server-card.json': typeof DotwellKnownMcpServerCardDotjsonRoute
 }
 export interface FileRouteTypes {
@@ -145,12 +109,8 @@ export interface FileRouteTypes {
     | '/llms.txt'
     | '/mcp'
     | '/schema.json'
-    | '/styles'
-    | '/a/$code'
-    | '/kit/$code'
-    | '/og/$code'
     | '/s/$file'
-    | '/sheet/$codes'
+    | '/sheet/$file'
     | '/.well-known/mcp/server-card.json'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -160,12 +120,8 @@ export interface FileRouteTypes {
     | '/llms.txt'
     | '/mcp'
     | '/schema.json'
-    | '/styles'
-    | '/a/$code'
-    | '/kit/$code'
-    | '/og/$code'
     | '/s/$file'
-    | '/sheet/$codes'
+    | '/sheet/$file'
     | '/.well-known/mcp/server-card.json'
   id:
     | '__root__'
@@ -175,12 +131,8 @@ export interface FileRouteTypes {
     | '/llms.txt'
     | '/mcp'
     | '/schema.json'
-    | '/styles'
-    | '/a/$code'
-    | '/kit/$code'
-    | '/og/$code'
     | '/s/$file'
-    | '/sheet/$codes'
+    | '/sheet/$file'
     | '/.well-known/mcp/server-card.json'
   fileRoutesById: FileRoutesById
 }
@@ -191,12 +143,8 @@ export interface RootRouteChildren {
   LlmsDottxtRoute: typeof LlmsDottxtRoute
   McpRoute: typeof McpRoute
   SchemaDotjsonRoute: typeof SchemaDotjsonRoute
-  StylesRoute: typeof StylesRoute
-  ACodeRoute: typeof ACodeRoute
-  KitCodeRoute: typeof KitCodeRoute
-  OgCodeRoute: typeof OgCodeRoute
   SFileRoute: typeof SFileRoute
-  SheetCodesRoute: typeof SheetCodesRoute
+  SheetFileRoute: typeof SheetFileRoute
   DotwellKnownMcpServerCardDotjsonRoute: typeof DotwellKnownMcpServerCardDotjsonRoute
 }
 
@@ -244,34 +192,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SchemaDotjsonRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/styles': {
-      id: '/styles'
-      path: '/styles'
-      fullPath: '/styles'
-      preLoaderRoute: typeof StylesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/a/$code': {
-      id: '/a/$code'
-      path: '/a/$code'
-      fullPath: '/a/$code'
-      preLoaderRoute: typeof ACodeRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/kit/$code': {
-      id: '/kit/$code'
-      path: '/kit/$code'
-      fullPath: '/kit/$code'
-      preLoaderRoute: typeof KitCodeRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/og/$code': {
-      id: '/og/$code'
-      path: '/og/$code'
-      fullPath: '/og/$code'
-      preLoaderRoute: typeof OgCodeRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/s/$file': {
       id: '/s/$file'
       path: '/s/$file'
@@ -279,11 +199,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SFileRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/sheet/$codes': {
-      id: '/sheet/$codes'
-      path: '/sheet/$codes'
-      fullPath: '/sheet/$codes'
-      preLoaderRoute: typeof SheetCodesRouteImport
+    '/sheet/$file': {
+      id: '/sheet/$file'
+      path: '/sheet/$file'
+      fullPath: '/sheet/$file'
+      preLoaderRoute: typeof SheetFileRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/.well-known/mcp/server-card.json': {
@@ -303,12 +223,8 @@ const rootRouteChildren: RootRouteChildren = {
   LlmsDottxtRoute: LlmsDottxtRoute,
   McpRoute: McpRoute,
   SchemaDotjsonRoute: SchemaDotjsonRoute,
-  StylesRoute: StylesRoute,
-  ACodeRoute: ACodeRoute,
-  KitCodeRoute: KitCodeRoute,
-  OgCodeRoute: OgCodeRoute,
   SFileRoute: SFileRoute,
-  SheetCodesRoute: SheetCodesRoute,
+  SheetFileRoute: SheetFileRoute,
   DotwellKnownMcpServerCardDotjsonRoute: DotwellKnownMcpServerCardDotjsonRoute,
 }
 export const routeTree = rootRouteImport

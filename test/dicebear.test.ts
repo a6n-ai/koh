@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { STYLE_IDS, checkPicks, draw, loadStyle } from "../src/lib/dicebear";
+import { STYLE_IDS, checkPicks, draw, loadStyle, optionsSchema } from "../src/lib/dicebear";
 
 describe("dicebear styles", () => {
   it("lists options and draws every style, repeatably", async () => {
@@ -21,5 +21,41 @@ describe("dicebear styles", () => {
     expect(checkPicks(s, { beard: "none" })).toBeNull();
     expect(checkPicks(s, { hairColor: "red" })).not.toBeNull();
     expect(checkPicks(s, { rotate: "90" })).not.toBeNull();
+  });
+
+  it("publishes only values it accepts", async () => {
+    for (const id of STYLE_IDS) {
+      const s = await loadStyle(id);
+      const { properties } = optionsSchema(id, s);
+      for (const [key, rule] of Object.entries(properties) as [string, { enum?: (string | number)[] }][]) {
+        if (key === "size") continue;
+        for (const v of rule.enum ?? []) expect(checkPicks(s, { [key]: String(v) }), `${id} ${key}=${v}`).toBeNull();
+      }
+    }
+  }, 30000);
+
+  it("draws every koh face and tool part", async () => {
+    for (const id of ["koh-face", "koh-tool"] as const) {
+      const s = await loadStyle(id);
+      for (const p of s.parts) for (const v of p.variants) expect(draw(s, { seed: "a", [p.key]: v }), `${id} ${p.key}=${v}`).toContain("<svg");
+    }
+  }, 30000);
+
+  it("shows a picked colour whatever paint the seed chose", async () => {
+    for (const [id, key] of [["koh-face", "skinColor"], ["koh-face", "hairColor"], ["koh-tool", "accentColor"]] as const) {
+      const s = await loadStyle(id);
+      for (let i = 0; i < 10; i++) {
+        const base = { seed: `c${i}`, hair: "curtains" };
+        const picks = id === "koh-face" ? base : { seed: base.seed };
+        expect(draw(s, { ...picks, [key]: "ff0000" }), `${id} ${key} ${i}`).toContain("#ff0000");
+      }
+    }
+  });
+
+  it("gives different drawings different ids", async () => {
+    const s = await loadStyle("koh-tool");
+    const ids = (v: string) => [...v.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]);
+    const a = draw(s, { seed: "a", accentColor: "ff0000" }), b = draw(s, { seed: "a", accentColor: "00ff00" });
+    expect(ids(a).filter((i) => ids(b).includes(i))).toEqual([]);
   });
 });

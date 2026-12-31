@@ -1,0 +1,5070 @@
+{
+ "$schema": "https://cdn.hopjs.net/npm/@dicebear/schema@3.3.0/dist/definition.min.json",
+ "meta": {
+  "creator": {
+   "name": "koh"
+  }
+ },
+ "canvas": {
+  "width": 512,
+  "height": 512,
+  "elements": [
+   {
+    "type": "element",
+    "name": "defs",
+    "attributes": {},
+    "children": [
+     {
+      "type": "element",
+      "name": "pattern",
+      "attributes": {
+       "id": "ht",
+       "width": "7.5",
+       "height": "7.5",
+       "patternUnits": "userSpaceOnUse",
+       "patternTransform": "rotate(24)"
+      },
+      "children": [
+       {
+        "type": "element",
+        "name": "rect",
+        "attributes": {
+         "width": "7.5",
+         "height": "7.5",
+         "fill": "#fff"
+        }
+       },
+       {
+        "type": "element",
+        "name": "circle",
+        "attributes": {
+         "cx": "2.2",
+         "cy": "2.2",
+         "r": "2.3",
+         "fill": "#16121f"
+        }
+       }
+      ]
+     },
+     {
+      "type": "element",
+      "name": "pattern",
+      "attributes": {
+       "id": "hs",
+       "width": "5",
+       "height": "5",
+       "patternUnits": "userSpaceOnUse",
+       "patternTransform": "rotate(24)"
+      },
+      "children": [
+       {
+        "type": "element",
+        "name": "rect",
+        "attributes": {
+         "width": "5",
+         "height": "5",
+         "fill": "#fff"
+        }
+       },
+       {
+        "type": "element",
+        "name": "circle",
+        "attributes": {
+         "cx": "1.5",
+         "cy": "1.5",
+         "r": "1.15",
+         "fill": "#16121f"
+        }
+       }
+      ]
+     },
+     {
+      "type": "element",
+      "name": "pattern",
+      "attributes": {
+       "id": "htl",
+       "width": "11",
+       "height": "11",
+       "patternUnits": "userSpaceOnUse",
+       "patternTransform": "rotate(24)"
+      },
+      "children": [
+       {
+        "type": "element",
+        "name": "rect",
+        "attributes": {
+         "width": "11",
+         "height": "11",
+         "fill": "#fff"
+        }
+       },
+       {
+        "type": "element",
+        "name": "circle",
+        "attributes": {
+         "cx": "2.6",
+         "cy": "2.6",
+         "r": "1.7",
+         "fill": "#16121f"
+        }
+       }
+      ]
+     },
+     {
+      "type": "element",
+      "name": "linearGradient",
+      "attributes": {
+       "id": "kg0",
+       "x1": "0",
+       "y1": "0",
+       "x2": "1",
+       "y2": "1"
+      },
+      "children": [
+       {
+        "type": "element",
+        "name": "stop",
+        "attributes": {
+         "offset": "0",
+         "stop-color": "#b99cff"
+        }
+       },
+       {
+        "type": "element",
+        "name": "stop",
+        "attributes": {
+         "offset": "1",
+         "stop-color": "#ff7aa8"
+        }
+       }
+      ]
+     },
+     {
+      "type": "element",
+      "name": "linearGradient",
+      "attributes": {
+       "id": "kg1",
+       "x1": "0",
+       "y1": "0",
+       "x2": "1",
+       "y2": "1"
+      },
+      "children": [
+       {
+        "type": "element",
+        "name": "stop",
+        "attributes": {
+         "offset": "0",
+         "stop-color": "#ffd84f"
+        }
+       },
+       {
+        "type": "element",
+        "name": "stop",
+        "attributes": {
+         "offset": "1",
+         "stop-color": "#ff7aa8"
+        }
+       }
+      ]
+     },
+     {
+      "type": "element",
+      "name": "linearGradient",
+      "attributes": {
+       "id": "kg2",
+       "x1": "0",
+       "y1": "0",
+       "x2": "1",
+       "y2": "1"
+      },
+      "children": [
+       {
+        "type": "element",
+        "name": "stop",
+        "attributes": {
+         "offset": "0",
+         "stop-color": "#a0e7e5"
+        }
+       },
+       {
+        "type": "element",
+        "name": "stop",
+        "attributes": {
+         "offset": "1",
+         "stop-color": "#59a5ff"
+        }
+       }
+      ]
+     },
+     {
+      "type": "element",
+      "name": "linearGradient",
+      "attributes": {
+       "id": "kg3",
+       "x1": "0",
+       "y1": "0",
+       "x2": "1",
+       "y2": "1"
+      },
+      "children": [
+       {
+        "type": "element",
+        "name": "stop",
+        "attributes": {
+         "offset": "0",
+         "stop-color": "#d7ff4a"
+        }
+       },
+       {
+        "type": "element",
+        "name": "stop",
+        "attributes": {
+         "offset": "1",
+         "stop-color": "#a0e7e5"
+        }
+       }
+      ]
+     },
+     {
+      "type": "element",
+      "name": "linearGradient",
+      "attributes": {
+       "id": "kg4",
+       "x1": "0",
+       "y1": "0",
+       "x2": "1",
+       "y2": "1"
+      },
+      "children": [
+       {
+        "type": "element",
+        "name": "stop",
+        "attributes": {
+         "offset": "0",
+         "stop-color": "#ffd1a8"
+        }
+       },
+       {
+        "type": "element",
+        "name": "stop",
+        "attributes": {
+         "offset": "1",
+         "stop-color": "#ff9a3c"
+        }
+       }
+      ]
+     },
+     {
+      "type": "element",
+      "name": "linearGradient",
+      "attributes": {
+       "id": "kg5",
+       "x1": "0",
+       "y1": "0",
+       "x2": "1",
+       "y2": "1"
+      },
+      "children": [
+       {
+        "type": "element",
+        "name": "stop",
+        "attributes": {
+         "offset": "0",
+         "stop-color": "#7ee081"
+        }
+       },
+       {
+        "type": "element",
+        "name": "stop",
+        "attributes": {
+         "offset": "1",
+         "stop-color": "#00c8e0"
+        }
+       }
+      ]
+     },
+     {
+      "type": "element",
+      "name": "linearGradient",
+      "attributes": {
+       "id": "kg6",
+       "x1": "0",
+       "y1": "0",
+       "x2": "1",
+       "y2": "1"
+      },
+      "children": [
+       {
+        "type": "element",
+        "name": "stop",
+        "attributes": {
+         "offset": "0",
+         "stop-color": "#b99cff"
+        }
+       },
+       {
+        "type": "element",
+        "name": "stop",
+        "attributes": {
+         "offset": "1",
+         "stop-color": "#a0e7e5"
+        }
+       }
+      ]
+     },
+     {
+      "type": "element",
+      "name": "linearGradient",
+      "attributes": {
+       "id": "kg7",
+       "x1": "0",
+       "y1": "0",
+       "x2": "1",
+       "y2": "1"
+      },
+      "children": [
+       {
+        "type": "element",
+        "name": "stop",
+        "attributes": {
+         "offset": "0",
+         "stop-color": "#f2b632"
+        }
+       },
+       {
+        "type": "element",
+        "name": "stop",
+        "attributes": {
+         "offset": "1",
+         "stop-color": "#ff7aa8"
+        }
+       }
+      ]
+     },
+     {
+      "type": "element",
+      "name": "pattern",
+      "attributes": {
+       "id": "hg",
+       "width": "9",
+       "height": "9",
+       "patternUnits": "userSpaceOnUse",
+       "patternTransform": "rotate(45)"
+      },
+      "children": [
+       {
+        "type": "element",
+        "name": "rect",
+        "attributes": {
+         "width": "9",
+         "height": "9",
+         "fill": "#fff"
+        }
+       },
+       {
+        "type": "element",
+        "name": "circle",
+        "attributes": {
+         "cx": "4.5",
+         "cy": "4.5",
+         "r": "3.3",
+         "fill": "#16121f"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "component",
+    "name": "fill"
+   },
+   {
+    "type": "element",
+    "name": "g",
+    "attributes": {
+     "transform": "translate(256 262) scale(0.78) translate(-256 -285)"
+    },
+    "children": [
+     {
+      "type": "component",
+      "name": "object"
+     },
+     {
+      "type": "component",
+      "name": "extra"
+     }
+    ]
+   }
+  ]
+ },
+ "components": {
+  "fill": {
+   "width": 512,
+   "height": 512,
+   "variants": {
+    "accent": {
+     "elements": [
+      {
+       "type": "element",
+       "name": "linearGradient",
+       "attributes": {
+        "id": "kohBody"
+       },
+       "children": [
+        {
+         "type": "element",
+         "name": "stop",
+         "attributes": {
+          "offset": "0",
+          "stop-color": {
+           "type": "color",
+           "name": "accent"
+          }
+         }
+        },
+        {
+         "type": "element",
+         "name": "stop",
+         "attributes": {
+          "offset": "1",
+          "stop-color": {
+           "type": "color",
+           "name": "accent"
+          }
+         }
+        }
+       ]
+      }
+     ]
+    },
+    "grad0": {
+     "elements": [
+      {
+       "type": "element",
+       "name": "linearGradient",
+       "attributes": {
+        "id": "kohBody",
+        "x1": "0",
+        "y1": "0",
+        "x2": "1",
+        "y2": "1"
+       },
+       "children": [
+        {
+         "type": "element",
+         "name": "stop",
+         "attributes": {
+          "offset": "0",
+          "stop-color": "#b99cff"
+         }
+        },
+        {
+         "type": "element",
+         "name": "stop",
+         "attributes": {
+          "offset": "1",
+          "stop-color": "#ff7aa8"
+         }
+        }
+       ]
+      }
+     ]
+    },
+    "grad1": {
+     "elements": [
+      {
+       "type": "element",
+       "name": "linearGradient",
+       "attributes": {
+        "id": "kohBody",
+        "x1": "0",
+        "y1": "0",
+        "x2": "1",
+        "y2": "1"
+       },
+       "children": [
+        {
+         "type": "element",
+         "name": "stop",
+         "attributes": {
+          "offset": "0",
+          "stop-color": "#ffd84f"
+         }
+        },
+        {
+         "type": "element",
+         "name": "stop",
+         "attributes": {
+          "offset": "1",
+          "stop-color": "#ff7aa8"
+         }
+        }
+       ]
+      }
+     ]
+    },
+    "grad2": {
+     "elements": [
+      {
+       "type": "element",
+       "name": "linearGradient",
+       "attributes": {
+        "id": "kohBody",
+        "x1": "0",
+        "y1": "0",
+        "x2": "1",
+        "y2": "1"
+       },
+       "children": [
+        {
+         "type": "element",
+         "name": "stop",
+         "attributes": {
+          "offset": "0",
+          "stop-color": "#a0e7e5"
+         }
+        },
+        {
+         "type": "element",
+         "name": "stop",
+         "attributes": {
+          "offset": "1",
+          "stop-color": "#59a5ff"
+         }
+        }
+       ]
+      }
+     ]
+    },
+    "grad3": {
+     "elements": [
+      {
+       "type": "element",
+       "name": "linearGradient",
+       "attributes": {
+        "id": "kohBody",
+        "x1": "0",
+        "y1": "0",
+        "x2": "1",
+        "y2": "1"
+       },
+       "children": [
+        {
+         "type": "element",
+         "name": "stop",
+         "attributes": {
+          "offset": "0",
+          "stop-color": "#d7ff4a"
+         }
+        },
+        {
+         "type": "element",
+         "name": "stop",
+         "attributes": {
+          "offset": "1",
+          "stop-color": "#a0e7e5"
+         }
+        }
+       ]
+      }
+     ]
+    },
+    "grad4": {
+     "elements": [
+      {
+       "type": "element",
+       "name": "linearGradient",
+       "attributes": {
+        "id": "kohBody",
+        "x1": "0",
+        "y1": "0",
+        "x2": "1",
+        "y2": "1"
+       },
+       "children": [
+        {
+         "type": "element",
+         "name": "stop",
+         "attributes": {
+          "offset": "0",
+          "stop-color": "#ffd1a8"
+         }
+        },
+        {
+         "type": "element",
+         "name": "stop",
+         "attributes": {
+          "offset": "1",
+          "stop-color": "#ff9a3c"
+         }
+        }
+       ]
+      }
+     ]
+    },
+    "grad5": {
+     "elements": [
+      {
+       "type": "element",
+       "name": "linearGradient",
+       "attributes": {
+        "id": "kohBody",
+        "x1": "0",
+        "y1": "0",
+        "x2": "1",
+        "y2": "1"
+       },
+       "children": [
+        {
+         "type": "element",
+         "name": "stop",
+         "attributes": {
+          "offset": "0",
+          "stop-color": "#7ee081"
+         }
+        },
+        {
+         "type": "element",
+         "name": "stop",
+         "attributes": {
+          "offset": "1",
+          "stop-color": "#00c8e0"
+         }
+        }
+       ]
+      }
+     ]
+    },
+    "grad6": {
+     "elements": [
+      {
+       "type": "element",
+       "name": "linearGradient",
+       "attributes": {
+        "id": "kohBody",
+        "x1": "0",
+        "y1": "0",
+        "x2": "1",
+        "y2": "1"
+       },
+       "children": [
+        {
+         "type": "element",
+         "name": "stop",
+         "attributes": {
+          "offset": "0",
+          "stop-color": "#b99cff"
+         }
+        },
+        {
+         "type": "element",
+         "name": "stop",
+         "attributes": {
+          "offset": "1",
+          "stop-color": "#a0e7e5"
+         }
+        }
+       ]
+      }
+     ]
+    },
+    "grad7": {
+     "elements": [
+      {
+       "type": "element",
+       "name": "linearGradient",
+       "attributes": {
+        "id": "kohBody",
+        "x1": "0",
+        "y1": "0",
+        "x2": "1",
+        "y2": "1"
+       },
+       "children": [
+        {
+         "type": "element",
+         "name": "stop",
+         "attributes": {
+          "offset": "0",
+          "stop-color": "#f2b632"
+         }
+        },
+        {
+         "type": "element",
+         "name": "stop",
+         "attributes": {
+          "offset": "1",
+          "stop-color": "#ff7aa8"
+         }
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "object": {
+   "width": 512,
+   "height": 512,
+   "variants": {
+    "chat": {
+     "elements": [
+      {
+       "type": "element",
+       "name": "path",
+       "attributes": {
+        "d": "M150 120 H362 Q432 120 432 190 V290 Q432 360 362 360 H300 L236 428 V360 H150 Q80 360 80 290 V190 Q80 120 150 120Z",
+        "fill": "url(#kohBody)",
+        "stroke": "#16121f",
+        "stroke-width": "8",
+        "stroke-linejoin": "round",
+        "stroke-linecap": "round"
+       }
+      },
+      {
+       "type": "element",
+       "name": "g",
+       "attributes": {
+        "transform": "translate(256 230) scale(1) translate(-256 -250)"
+       },
+       "children": [
+        {
+         "type": "component",
+         "name": "blush"
+        },
+        {
+         "type": "component",
+         "name": "eyes"
+        },
+        {
+         "type": "component",
+         "name": "mouth"
+        }
+       ]
+      }
+     ]
+    },
+    "bell": {
+     "elements": [
+      {
+       "type": "element",
+       "name": "path",
+       "attributes": {
+        "d": "M256 92 C170 92 140 170 140 260 C140 330 110 350 100 384 H412 C402 350 372 330 372 260 C372 170 342 92 256 92Z",
+        "fill": "url(#kohBody)",
+        "stroke": "#16121f",
+        "stroke-width": "8",
+        "stroke-linejoin": "round",
+        "stroke-linecap": "round"
+       }
+      },
+      {
+       "type": "element",
+       "name": "circle",
+       "attributes": {
+        "cx": "256",
+        "cy": "412",
+        "r": "26",
+        "fill": "url(#kohBody)",
+        "stroke": "#16121f",
+        "stroke-width": "8",
+        "stroke-linejoin": "round",
+        "stroke-linecap": "round"
+       }
+      },
+      {
+       "type": "element",
+       "name": "g",
+       "attributes": {
+        "transform": "translate(256 250) scale(1) translate(-256 -250)"
+       },
+       "children": [
+        {
+         "type": "component",
+         "name": "blush"
+        },
+        {
+         "type": "component",
+         "name": "eyes"
+        },
+        {
+         "type": "component",
+         "name": "mouth"
+        }
+       ]
+      }
+     ]
+    },
+    "book": {
+     "elements": [
+      {
+       "type": "element",
+       "name": "rect",
+       "attributes": {
+        "x": "130",
+        "y": "96",
+        "width": "252",
+        "height": "336",
+        "rx": "20",
+        "fill": "url(#kohBody)",
+        "stroke": "#16121f",
+        "stroke-width": "8",
+        "stroke-linejoin": "round",
+        "stroke-linecap": "round"
+       }
+      },
+      {
+       "type": "element",
+       "name": "path",
+       "attributes": {
+        "d": "M176 96 V432",
+        "fill": "none",
+        "stroke": "#16121f",
+        "stroke-width": "8",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round"
+       }
+      },
+      {
+       "type": "element",
+       "name": "path",
+       "attributes": {
+        "d": "M382 120 V404",
+        "fill": "none",
+        "stroke": "#16121f",
+        "stroke-width": "5",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round"
+       }
+      },
+      {
+       "type": "element",
+       "name": "g",
+       "attributes": {
+        "transform": "translate(280 250) scale(0.731) translate(-256 -250)"
+       },
+       "children": [
+        {
+         "type": "component",
+         "name": "blush"
+        },
+        {
+         "type": "component",
+         "name": "eyes"
+        },
+        {
+         "type": "component",
+         "name": "mouth"
+        }
+       ]
+      }
+     ]
+    },
+    "calendar": {
+     "elements": [
+      {
+       "type": "element",
+       "name": "rect",
+       "attributes": {
+        "x": "100",
+        "y": "130",
+        "width": "312",
+        "height": "298",
+        "rx": "30",
+        "fill": "url(#kohBody)",
+        "stroke": "#16121f",
+        "stroke-width": "8",
+        "stroke-linejoin": "round",
+        "stroke-linecap": "round"
+       }
+      },
+      {
+       "type": "element",
+       "name": "rect",
+       "attributes": {
+        "x": "124",
+        "y": "214",
+        "width": "264",
+        "height": "190",
+        "rx": "10",
+        "fill": "#fff",
+        "stroke": "#16121f",
+        "stroke-width": "6"
+       }
+      },
+      {
+       "type": "element",
+       "name": "path",
+       "attributes": {
+        "d": "M180 100 V160 M332 100 V160",
+        "fill": "none",
+        "stroke": "#16121f",
+        "stroke-width": "18",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round"
+       }
+      },
+      {
+       "type": "element",
+       "name": "g",
+       "attributes": {
+        "transform": "translate(256 284) scale(1) translate(-256 -250)"
+       },
+       "children": [
+        {
+         "type": "component",
+         "name": "blush"
+        },
+        {
+         "type": "component",
+         "name": "eyes"
+        },
+        {
+         "type": "component",
+         "name": "mouth"
+        }
+       ]
+      }
+     ]
+    },
+    "envelope": {
+     "elements": [
+      {
+       "type": "element",
+       "name": "rect",
+       "attributes": {
+        "x": "80",
+        "y": "150",
+        "width": "352",
+        "height": "240",
+        "rx": "28",
+        "fill": "url(#kohBody)",
+        "stroke": "#16121f",
+        "stroke-width": "8",
+        "stroke-linejoin": "round",
+        "stroke-linecap": "round"
+       }
+      },
+      {
+       "type": "element",
+       "name": "path",
+       "attributes": {
+        "d": "M92 168 L256 276 L420 168",
+        "fill": "none",
+        "stroke": "#16121f",
+        "stroke-width": "8",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round"
+       }
+      },
+      {
+       "type": "element",
+       "name": "g",
+       "attributes": {
+        "transform": "translate(256 300) scale(0.923) translate(-256 -250)"
+       },
+       "children": [
+        {
+         "type": "component",
+         "name": "blush"
+        },
+        {
+         "type": "component",
+         "name": "eyes"
+        },
+        {
+         "type": "component",
+         "name": "mouth"
+        }
+       ]
+      }
+     ]
+    },
+    "timer": {
+     "elements": [
+      {
+       "type": "element",
+       "name": "g",
+       "attributes": {
+        "transform": "translate(52 72) scale(17)",
+        "fill": "url(#kohBody)",
+        "stroke": "#16121f",
+        "stroke-width": "0.47",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round"
+       },
+       "children": [
+        {
+         "type": "element",
+         "name": "line",
+         "attributes": {
+          "x1": "10",
+          "x2": "14",
+          "y1": "2",
+          "y2": "2"
+         }
+        },
+        {
+         "type": "element",
+         "name": "line",
+         "attributes": {
+          "x1": "12",
+          "x2": "15",
+          "y1": "14",
+          "y2": "11"
+         }
+        },
+        {
+         "type": "element",
+         "name": "circle",
+         "attributes": {
+          "cx": "12",
+          "cy": "14",
+          "r": "8"
+         }
+        }
+       ]
+      },
+      {
+       "type": "element",
+       "name": "g",
+       "attributes": {
+        "transform": "translate(255 281) scale(1) translate(-256 -250)"
+       },
+       "children": [
+        {
+         "type": "component",
+         "name": "blush"
+        },
+        {
+         "type": "component",
+         "name": "eyes"
+        },
+        {
+         "type": "component",
+         "name": "mouth"
+        }
+       ]
+      }
+     ]
+    },
+    "bag": {
+     "elements": [
+      {
+       "type": "element",
+       "name": "path",
+       "attributes": {
+        "d": "M120 180 H392 L416 424 H96Z",
+        "fill": "url(#kohBody)",
+        "stroke": "#16121f",
+        "stroke-width": "8",
+        "stroke-linejoin": "round",
+        "stroke-linecap": "round"
+       }
+      },
+      {
+       "type": "element",
+       "name": "path",
+       "attributes": {
+        "d": "M192 190 V150 A64 64 0 0 1 320 150 V190",
+        "fill": "none",
+        "stroke": "#16121f",
+        "stroke-width": "10",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round"
+       }
+      },
+      {
+       "type": "element",
+       "name": "g",
+       "attributes": {
+        "transform": "translate(256 290) scale(1) translate(-256 -250)"
+       },
+       "children": [
+        {
+         "type": "component",
+         "name": "blush"
+        },
+        {
+         "type": "component",
+         "name": "eyes"
+        },
+        {
+         "type": "component",
+         "name": "mouth"
+        }
+       ]
+      }
+     ]
+    },
+    "pin": {
+     "elements": [
+      {
+       "type": "element",
+       "name": "path",
+       "attributes": {
+        "d": "M256 448 C212 388 120 326 120 232 A136 136 0 0 1 392 232 C392 326 300 388 256 448Z",
+        "fill": "url(#kohBody)",
+        "stroke": "#16121f",
+        "stroke-width": "8",
+        "stroke-linejoin": "round",
+        "stroke-linecap": "round"
+       }
+      },
+      {
+       "type": "element",
+       "name": "g",
+       "attributes": {
+        "transform": "translate(256 218) scale(1) translate(-256 -250)"
+       },
+       "children": [
+        {
+         "type": "component",
+         "name": "blush"
+        },
+        {
+         "type": "component",
+         "name": "eyes"
+        },
+        {
+         "type": "component",
+         "name": "mouth"
+        }
+       ]
+      }
+     ]
+    },
+    "checklist": {
+     "elements": [
+      {
+       "type": "element",
+       "name": "rect",
+       "attributes": {
+        "x": "120",
+        "y": "108",
+        "width": "272",
+        "height": "332",
+        "rx": "28",
+        "fill": "url(#kohBody)",
+        "stroke": "#16121f",
+        "stroke-width": "8",
+        "stroke-linejoin": "round",
+        "stroke-linecap": "round"
+       }
+      },
+      {
+       "type": "element",
+       "name": "rect",
+       "attributes": {
+        "x": "190",
+        "y": "82",
+        "width": "132",
+        "height": "54",
+        "rx": "16",
+        "fill": "#fff",
+        "stroke": "#16121f",
+        "stroke-width": "8"
+       }
+      },
+      {
+       "type": "element",
+       "name": "g",
+       "attributes": {
+        "transform": "translate(256 246) scale(1) translate(-256 -250)"
+       },
+       "children": [
+        {
+         "type": "component",
+         "name": "blush"
+        },
+        {
+         "type": "component",
+         "name": "eyes"
+        },
+        {
+         "type": "component",
+         "name": "mouth"
+        }
+       ]
+      }
+     ]
+    },
+    "box": {
+     "elements": [
+      {
+       "type": "element",
+       "name": "rect",
+       "attributes": {
+        "x": "100",
+        "y": "150",
+        "width": "312",
+        "height": "278",
+        "rx": "22",
+        "fill": "url(#kohBody)",
+        "stroke": "#16121f",
+        "stroke-width": "8",
+        "stroke-linejoin": "round",
+        "stroke-linecap": "round"
+       }
+      },
+      {
+       "type": "element",
+       "name": "rect",
+       "attributes": {
+        "x": "84",
+        "y": "110",
+        "width": "344",
+        "height": "68",
+        "rx": "18",
+        "fill": "#fff",
+        "stroke": "#16121f",
+        "stroke-width": "8"
+       }
+      },
+      {
+       "type": "element",
+       "name": "path",
+       "attributes": {
+        "d": "M226 110 V178 M286 110 V178",
+        "fill": "none",
+        "stroke": "#16121f",
+        "stroke-width": "6",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round"
+       }
+      },
+      {
+       "type": "element",
+       "name": "g",
+       "attributes": {
+        "transform": "translate(256 290) scale(1) translate(-256 -250)"
+       },
+       "children": [
+        {
+         "type": "component",
+         "name": "blush"
+        },
+        {
+         "type": "component",
+         "name": "eyes"
+        },
+        {
+         "type": "component",
+         "name": "mouth"
+        }
+       ]
+      }
+     ]
+    },
+    "star": {
+     "elements": [
+      {
+       "type": "element",
+       "name": "path",
+       "attributes": {
+        "d": "M256 112 L309 217 L425 235 L342 318 L361 434 L256 380 L151 434 L170 318 L87 235 L203 217Z",
+        "fill": "url(#kohBody)",
+        "stroke": "#16121f",
+        "stroke-width": "8",
+        "stroke-linejoin": "round",
+        "stroke-linecap": "round"
+       }
+      },
+      {
+       "type": "element",
+       "name": "g",
+       "attributes": {
+        "transform": "translate(256 282) scale(0.654) translate(-256 -250)"
+       },
+       "children": [
+        {
+         "type": "component",
+         "name": "blush"
+        },
+        {
+         "type": "component",
+         "name": "eyes"
+        },
+        {
+         "type": "component",
+         "name": "mouth"
+        }
+       ]
+      }
+     ]
+    },
+    "cloud": {
+     "elements": [
+      {
+       "type": "element",
+       "name": "path",
+       "attributes": {
+        "d": "M150 392 C70 392 60 296 128 286 C120 196 216 150 276 196 C330 150 424 190 410 276 C470 288 466 392 392 392Z",
+        "fill": "url(#kohBody)",
+        "stroke": "#16121f",
+        "stroke-width": "8",
+        "stroke-linejoin": "round",
+        "stroke-linecap": "round"
+       }
+      },
+      {
+       "type": "element",
+       "name": "g",
+       "attributes": {
+        "transform": "translate(256 286) scale(1) translate(-256 -250)"
+       },
+       "children": [
+        {
+         "type": "component",
+         "name": "blush"
+        },
+        {
+         "type": "component",
+         "name": "eyes"
+        },
+        {
+         "type": "component",
+         "name": "mouth"
+        }
+       ]
+      }
+     ]
+    },
+    "heart": {
+     "elements": [
+      {
+       "type": "element",
+       "name": "path",
+       "attributes": {
+        "d": "M256 436 C110 336 64 240 108 168 C150 110 232 120 256 190 C280 120 362 110 404 168 C448 240 402 336 256 436Z",
+        "fill": "url(#kohBody)",
+        "stroke": "#16121f",
+        "stroke-width": "8",
+        "stroke-linejoin": "round",
+        "stroke-linecap": "round"
+       }
+      },
+      {
+       "type": "element",
+       "name": "g",
+       "attributes": {
+        "transform": "translate(256 244) scale(1) translate(-256 -250)"
+       },
+       "children": [
+        {
+         "type": "component",
+         "name": "blush"
+        },
+        {
+         "type": "component",
+         "name": "eyes"
+        },
+        {
+         "type": "component",
+         "name": "mouth"
+        }
+       ]
+      }
+     ]
+    },
+    "bulb": {
+     "elements": [
+      {
+       "type": "element",
+       "name": "path",
+       "attributes": {
+        "d": "M256 90 C170 90 120 156 120 226 C120 282 156 306 176 338 V376 H336 V338 C356 306 392 282 392 226 C392 156 342 90 256 90Z",
+        "fill": "url(#kohBody)",
+        "stroke": "#16121f",
+        "stroke-width": "8",
+        "stroke-linejoin": "round",
+        "stroke-linecap": "round"
+       }
+      },
+      {
+       "type": "element",
+       "name": "rect",
+       "attributes": {
+        "x": "190",
+        "y": "376",
+        "width": "132",
+        "height": "44",
+        "rx": "14",
+        "fill": "#fff",
+        "stroke": "#16121f",
+        "stroke-width": "8"
+       }
+      },
+      {
+       "type": "element",
+       "name": "g",
+       "attributes": {
+        "transform": "translate(256 224) scale(1) translate(-256 -250)"
+       },
+       "children": [
+        {
+         "type": "component",
+         "name": "blush"
+        },
+        {
+         "type": "component",
+         "name": "eyes"
+        },
+        {
+         "type": "component",
+         "name": "mouth"
+        }
+       ]
+      }
+     ]
+    },
+    "search": {
+     "elements": [
+      {
+       "type": "element",
+       "name": "path",
+       "attributes": {
+        "d": "M340 340 L426 426",
+        "fill": "none",
+        "stroke": "#16121f",
+        "stroke-width": "36",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round"
+       }
+      },
+      {
+       "type": "element",
+       "name": "circle",
+       "attributes": {
+        "cx": "238",
+        "cy": "240",
+        "r": "150",
+        "fill": "url(#kohBody)",
+        "stroke": "#16121f",
+        "stroke-width": "8",
+        "stroke-linejoin": "round",
+        "stroke-linecap": "round"
+       }
+      },
+      {
+       "type": "element",
+       "name": "g",
+       "attributes": {
+        "transform": "translate(238 226) scale(1) translate(-256 -250)"
+       },
+       "children": [
+        {
+         "type": "component",
+         "name": "blush"
+        },
+        {
+         "type": "component",
+         "name": "eyes"
+        },
+        {
+         "type": "component",
+         "name": "mouth"
+        }
+       ]
+      }
+     ]
+    },
+    "messageCircle": {
+     "elements": [
+      {
+       "type": "element",
+       "name": "g",
+       "attributes": {
+        "transform": "translate(52 72) scale(17)",
+        "fill": "url(#kohBody)",
+        "stroke": "#16121f",
+        "stroke-width": "0.47",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round"
+       },
+       "children": [
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "d": "M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"
+         }
+        }
+       ]
+      },
+      {
+       "type": "element",
+       "name": "g",
+       "attributes": {
+        "transform": "translate(255 248) scale(1) translate(-256 -250)"
+       },
+       "children": [
+        {
+         "type": "component",
+         "name": "blush"
+        },
+        {
+         "type": "component",
+         "name": "eyes"
+        },
+        {
+         "type": "component",
+         "name": "mouth"
+        }
+       ]
+      }
+     ]
+    },
+    "contact": {
+     "elements": [
+      {
+       "type": "element",
+       "name": "g",
+       "attributes": {
+        "transform": "translate(52 72) scale(17)",
+        "fill": "url(#kohBody)",
+        "stroke": "#16121f",
+        "stroke-width": "0.47",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round"
+       },
+       "children": [
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "d": "M16 2v2"
+         }
+        },
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "d": "M7 21v-2a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v2"
+         }
+        },
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "d": "M8 2v2"
+         }
+        },
+        {
+         "type": "element",
+         "name": "circle",
+         "attributes": {
+          "cx": "12",
+          "cy": "10",
+          "r": "3"
+         }
+        },
+        {
+         "type": "element",
+         "name": "rect",
+         "attributes": {
+          "x": "3",
+          "y": "3",
+          "width": "18",
+          "height": "18",
+          "rx": "2"
+         }
+        }
+       ]
+      },
+      {
+       "type": "element",
+       "name": "g",
+       "attributes": {
+        "transform": "translate(255 247) scale(1) translate(-256 -250)"
+       },
+       "children": [
+        {
+         "type": "component",
+         "name": "blush"
+        },
+        {
+         "type": "component",
+         "name": "eyes"
+        },
+        {
+         "type": "component",
+         "name": "mouth"
+        }
+       ]
+      }
+     ]
+    },
+    "shoppingBag": {
+     "elements": [
+      {
+       "type": "element",
+       "name": "g",
+       "attributes": {
+        "transform": "translate(52 72) scale(17)",
+        "fill": "url(#kohBody)",
+        "stroke": "#16121f",
+        "stroke-width": "0.47",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round"
+       },
+       "children": [
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "d": "M16 10a4 4 0 0 1-8 0"
+         }
+        },
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "d": "M3.103 6.034h17.794"
+         }
+        },
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "d": "M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z"
+         }
+        }
+       ]
+      },
+      {
+       "type": "element",
+       "name": "g",
+       "attributes": {
+        "transform": "translate(255 230) scale(1) translate(-256 -250)"
+       },
+       "children": [
+        {
+         "type": "component",
+         "name": "blush"
+        },
+        {
+         "type": "component",
+         "name": "eyes"
+        },
+        {
+         "type": "component",
+         "name": "mouth"
+        }
+       ]
+      }
+     ]
+    },
+    "house": {
+     "elements": [
+      {
+       "type": "element",
+       "name": "g",
+       "attributes": {
+        "transform": "translate(52 72) scale(17)",
+        "fill": "url(#kohBody)",
+        "stroke": "#16121f",
+        "stroke-width": "0.47",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round"
+       },
+       "children": [
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "d": "M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"
+         }
+        },
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "d": "M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"
+         }
+        }
+       ]
+      },
+      {
+       "type": "element",
+       "name": "g",
+       "attributes": {
+        "transform": "translate(254 257) scale(1) translate(-256 -250)"
+       },
+       "children": [
+        {
+         "type": "component",
+         "name": "blush"
+        },
+        {
+         "type": "component",
+         "name": "eyes"
+        },
+        {
+         "type": "component",
+         "name": "mouth"
+        }
+       ]
+      }
+     ]
+    },
+    "shield": {
+     "elements": [
+      {
+       "type": "element",
+       "name": "g",
+       "attributes": {
+        "transform": "translate(52 72) scale(17)",
+        "fill": "url(#kohBody)",
+        "stroke": "#16121f",
+        "stroke-width": "0.47",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round"
+       },
+       "children": [
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "d": "M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"
+         }
+        }
+       ]
+      },
+      {
+       "type": "element",
+       "name": "g",
+       "attributes": {
+        "transform": "translate(255 226) scale(1) translate(-256 -250)"
+       },
+       "children": [
+        {
+         "type": "component",
+         "name": "blush"
+        },
+        {
+         "type": "component",
+         "name": "eyes"
+        },
+        {
+         "type": "component",
+         "name": "mouth"
+        }
+       ]
+      }
+     ]
+    },
+    "clipboard": {
+     "elements": [
+      {
+       "type": "element",
+       "name": "g",
+       "attributes": {
+        "transform": "translate(52 72) scale(17)",
+        "fill": "url(#kohBody)",
+        "stroke": "#16121f",
+        "stroke-width": "0.47",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round"
+       },
+       "children": [
+        {
+         "type": "element",
+         "name": "rect",
+         "attributes": {
+          "width": "8",
+          "height": "4",
+          "x": "8",
+          "y": "2",
+          "rx": "1",
+          "ry": "1"
+         }
+        },
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "d": "M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"
+         }
+        }
+       ]
+      },
+      {
+       "type": "element",
+       "name": "g",
+       "attributes": {
+        "transform": "translate(255 220) scale(1) translate(-256 -250)"
+       },
+       "children": [
+        {
+         "type": "component",
+         "name": "blush"
+        },
+        {
+         "type": "component",
+         "name": "eyes"
+        },
+        {
+         "type": "component",
+         "name": "mouth"
+        }
+       ]
+      }
+     ]
+    },
+    "inbox": {
+     "elements": [
+      {
+       "type": "element",
+       "name": "g",
+       "attributes": {
+        "transform": "translate(52 72) scale(17)",
+        "fill": "url(#kohBody)",
+        "stroke": "#16121f",
+        "stroke-width": "0.47",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round"
+       },
+       "children": [
+        {
+         "type": "element",
+         "name": "polyline",
+         "attributes": {
+          "points": "22 12 16 12 14 15 10 15 8 12 2 12"
+         }
+        },
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "d": "M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11"
+         }
+        }
+       ]
+      },
+      {
+       "type": "element",
+       "name": "g",
+       "attributes": {
+        "transform": "translate(231 247) scale(1) translate(-256 -250)"
+       },
+       "children": [
+        {
+         "type": "component",
+         "name": "blush"
+        },
+        {
+         "type": "component",
+         "name": "eyes"
+        },
+        {
+         "type": "component",
+         "name": "mouth"
+        }
+       ]
+      }
+     ]
+    },
+    "receipt": {
+     "elements": [
+      {
+       "type": "element",
+       "name": "g",
+       "attributes": {
+        "transform": "translate(52 72) scale(17)",
+        "fill": "url(#kohBody)",
+        "stroke": "#16121f",
+        "stroke-width": "0.47",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round"
+       },
+       "children": [
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "d": "M12 17V7"
+         }
+        },
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "d": "M16 8h-6a2 2 0 0 0 0 4h4a2 2 0 0 1 0 4H8"
+         }
+        },
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "d": "M4 3a1 1 0 0 1 1-1 1.3 1.3 0 0 1 .7.2l.933.6a1.3 1.3 0 0 0 1.4 0l.934-.6a1.3 1.3 0 0 1 1.4 0l.933.6a1.3 1.3 0 0 0 1.4 0l.933-.6a1.3 1.3 0 0 1 1.4 0l.934.6a1.3 1.3 0 0 0 1.4 0l.933-.6A1.3 1.3 0 0 1 19 2a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1 1.3 1.3 0 0 1-.7-.2l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.934.6a1.3 1.3 0 0 1-1.4 0l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-1.4 0l-.934-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-.7.2 1 1 0 0 1-1-1z"
+         }
+        }
+       ]
+      },
+      {
+       "type": "element",
+       "name": "g",
+       "attributes": {
+        "transform": "translate(255 230) scale(1) translate(-256 -250)"
+       },
+       "children": [
+        {
+         "type": "component",
+         "name": "blush"
+        },
+        {
+         "type": "component",
+         "name": "eyes"
+        },
+        {
+         "type": "component",
+         "name": "mouth"
+        }
+       ]
+      }
+     ]
+    },
+    "mail": {
+     "elements": [
+      {
+       "type": "element",
+       "name": "g",
+       "attributes": {
+        "transform": "translate(52 72) scale(17)",
+        "fill": "url(#kohBody)",
+        "stroke": "#16121f",
+        "stroke-width": "0.47",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round"
+       },
+       "children": [
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "d": "m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"
+         }
+        },
+        {
+         "type": "element",
+         "name": "rect",
+         "attributes": {
+          "x": "2",
+          "y": "4",
+          "width": "20",
+          "height": "16",
+          "rx": "2"
+         }
+        }
+       ]
+      },
+      {
+       "type": "element",
+       "name": "g",
+       "attributes": {
+        "transform": "translate(221 247) scale(1) translate(-256 -250)"
+       },
+       "children": [
+        {
+         "type": "component",
+         "name": "blush"
+        },
+        {
+         "type": "component",
+         "name": "eyes"
+        },
+        {
+         "type": "component",
+         "name": "mouth"
+        }
+       ]
+      }
+     ]
+    },
+    "messageSquare": {
+     "elements": [
+      {
+       "type": "element",
+       "name": "g",
+       "attributes": {
+        "transform": "translate(52 72) scale(17)",
+        "fill": "url(#kohBody)",
+        "stroke": "#16121f",
+        "stroke-width": "0.47",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round"
+       },
+       "children": [
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "d": "M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"
+         }
+        }
+       ]
+      },
+      {
+       "type": "element",
+       "name": "g",
+       "attributes": {
+        "transform": "translate(221 230) scale(1) translate(-256 -250)"
+       },
+       "children": [
+        {
+         "type": "component",
+         "name": "blush"
+        },
+        {
+         "type": "component",
+         "name": "eyes"
+        },
+        {
+         "type": "component",
+         "name": "mouth"
+        }
+       ]
+      }
+     ]
+    },
+    "tablet": {
+     "elements": [
+      {
+       "type": "element",
+       "name": "g",
+       "attributes": {
+        "transform": "translate(52 72) scale(17)",
+        "fill": "url(#kohBody)",
+        "stroke": "#16121f",
+        "stroke-width": "0.47",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round"
+       },
+       "children": [
+        {
+         "type": "element",
+         "name": "rect",
+         "attributes": {
+          "width": "16",
+          "height": "20",
+          "x": "4",
+          "y": "2",
+          "rx": "2",
+          "ry": "2"
+         }
+        },
+        {
+         "type": "element",
+         "name": "line",
+         "attributes": {
+          "x1": "12",
+          "x2": "12.01",
+          "y1": "18",
+          "y2": "18"
+         }
+        }
+       ]
+      },
+      {
+       "type": "element",
+       "name": "g",
+       "attributes": {
+        "transform": "translate(255 213) scale(1) translate(-256 -250)"
+       },
+       "children": [
+        {
+         "type": "component",
+         "name": "blush"
+        },
+        {
+         "type": "component",
+         "name": "eyes"
+        },
+        {
+         "type": "component",
+         "name": "mouth"
+        }
+       ]
+      }
+     ]
+    },
+    "apple": {
+     "elements": [
+      {
+       "type": "element",
+       "name": "g",
+       "attributes": {
+        "transform": "translate(52 72) scale(17)",
+        "fill": "url(#kohBody)",
+        "stroke": "#16121f",
+        "stroke-width": "0.47",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round"
+       },
+       "children": [
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "d": "M12 6.528V3a1 1 0 0 1 1-1"
+         }
+        },
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "d": "M18.237 21A15 15 0 0 0 22 11a6 6 0 0 0-10-4.472A6 6 0 0 0 2 11a15.1 15.1 0 0 0 3.763 10 3 3 0 0 0 3.648.648 5.5 5.5 0 0 1 5.178 0A3 3 0 0 0 18.237 21"
+         }
+        }
+       ]
+      },
+      {
+       "type": "element",
+       "name": "g",
+       "attributes": {
+        "transform": "translate(222 274) scale(1) translate(-256 -250)"
+       },
+       "children": [
+        {
+         "type": "component",
+         "name": "blush"
+        },
+        {
+         "type": "component",
+         "name": "eyes"
+        },
+        {
+         "type": "component",
+         "name": "mouth"
+        }
+       ]
+      }
+     ]
+    },
+    "chartPie": {
+     "elements": [
+      {
+       "type": "element",
+       "name": "g",
+       "attributes": {
+        "transform": "translate(52 72) scale(17)",
+        "fill": "url(#kohBody)",
+        "stroke": "#16121f",
+        "stroke-width": "0.47",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round"
+       },
+       "children": [
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "d": "M21 12c.552 0 1.005-.449.95-.998a10 10 0 0 0-8.953-8.951c-.55-.055-.998.398-.998.95v8a1 1 0 0 0 1 1z"
+         }
+        },
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "d": "M21.21 15.89A10 10 0 1 1 8 2.83"
+         }
+        }
+       ]
+      },
+      {
+       "type": "element",
+       "name": "g",
+       "attributes": {
+        "transform": "translate(228 276) scale(1) translate(-256 -250)"
+       },
+       "children": [
+        {
+         "type": "component",
+         "name": "blush"
+        },
+        {
+         "type": "component",
+         "name": "eyes"
+        },
+        {
+         "type": "component",
+         "name": "mouth"
+        }
+       ]
+      }
+     ]
+    },
+    "bookOpen": {
+     "elements": [
+      {
+       "type": "element",
+       "name": "g",
+       "attributes": {
+        "transform": "translate(52 72) scale(17)",
+        "fill": "url(#kohBody)",
+        "stroke": "#16121f",
+        "stroke-width": "0.47",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round"
+       },
+       "children": [
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "d": "M12 5v16"
+         }
+        },
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "d": "M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"
+         }
+        }
+       ]
+      },
+      {
+       "type": "element",
+       "name": "g",
+       "attributes": {
+        "transform": "translate(216 242) scale(1) translate(-256 -250)"
+       },
+       "children": [
+        {
+         "type": "component",
+         "name": "blush"
+        },
+        {
+         "type": "component",
+         "name": "eyes"
+        },
+        {
+         "type": "component",
+         "name": "mouth"
+        }
+       ]
+      }
+     ]
+    },
+    "tv": {
+     "elements": [
+      {
+       "type": "element",
+       "name": "g",
+       "attributes": {
+        "transform": "translate(52 72) scale(17)",
+        "fill": "url(#kohBody)",
+        "stroke": "#16121f",
+        "stroke-width": "0.47",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round"
+       },
+       "children": [
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "d": "m17 2-5 5-5-5"
+         }
+        },
+        {
+         "type": "element",
+         "name": "rect",
+         "attributes": {
+          "width": "20",
+          "height": "15",
+          "x": "2",
+          "y": "7",
+          "rx": "2"
+         }
+        }
+       ]
+      },
+      {
+       "type": "element",
+       "name": "g",
+       "attributes": {
+        "transform": "translate(213 290) scale(1) translate(-256 -250)"
+       },
+       "children": [
+        {
+         "type": "component",
+         "name": "blush"
+        },
+        {
+         "type": "component",
+         "name": "eyes"
+        },
+        {
+         "type": "component",
+         "name": "mouth"
+        }
+       ]
+      }
+     ]
+    },
+    "folder": {
+     "elements": [
+      {
+       "type": "element",
+       "name": "g",
+       "attributes": {
+        "transform": "translate(52 72) scale(17)",
+        "fill": "url(#kohBody)",
+        "stroke": "#16121f",
+        "stroke-width": "0.47",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round"
+       },
+       "children": [
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "d": "M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"
+         }
+        }
+       ]
+      },
+      {
+       "type": "element",
+       "name": "g",
+       "attributes": {
+        "transform": "translate(212 257) scale(1) translate(-256 -250)"
+       },
+       "children": [
+        {
+         "type": "component",
+         "name": "blush"
+        },
+        {
+         "type": "component",
+         "name": "eyes"
+        },
+        {
+         "type": "component",
+         "name": "mouth"
+        }
+       ]
+      }
+     ]
+    },
+    "pizza": {
+     "elements": [
+      {
+       "type": "element",
+       "name": "g",
+       "attributes": {
+        "transform": "translate(52 72) scale(17)",
+        "fill": "url(#kohBody)",
+        "stroke": "#16121f",
+        "stroke-width": "0.47",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round"
+       },
+       "children": [
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "d": "m12 14-1 1"
+         }
+        },
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "d": "m13.75 18.25-1.25 1.42"
+         }
+        },
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "d": "M17.775 5.654a15.68 15.68 0 0 0-12.121 12.12"
+         }
+        },
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "d": "M18.8 9.3a1 1 0 0 0 2.1 7.7"
+         }
+        },
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "d": "M21.964 20.732a1 1 0 0 1-1.232 1.232l-18-5a1 1 0 0 1-.695-1.232A19.68 19.68 0 0 1 15.732 2.037a1 1 0 0 1 1.232.695z"
+         }
+        }
+       ]
+      },
+      {
+       "type": "element",
+       "name": "g",
+       "attributes": {
+        "transform": "translate(260 252) scale(1) translate(-256 -250)"
+       },
+       "children": [
+        {
+         "type": "component",
+         "name": "blush"
+        },
+        {
+         "type": "component",
+         "name": "eyes"
+        },
+        {
+         "type": "component",
+         "name": "mouth"
+        }
+       ]
+      }
+     ]
+    },
+    "tag": {
+     "elements": [
+      {
+       "type": "element",
+       "name": "g",
+       "attributes": {
+        "transform": "translate(52 72) scale(17)",
+        "fill": "url(#kohBody)",
+        "stroke": "#16121f",
+        "stroke-width": "0.47",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round"
+       },
+       "children": [
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "d": "M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"
+         }
+        },
+        {
+         "type": "element",
+         "name": "circle",
+         "attributes": {
+          "cx": "7.5",
+          "cy": "7.5",
+          "r": ".5",
+          "fill": "currentColor"
+         }
+        }
+       ]
+      },
+      {
+       "type": "element",
+       "name": "g",
+       "attributes": {
+        "transform": "translate(270 262) scale(1) translate(-256 -250)"
+       },
+       "children": [
+        {
+         "type": "component",
+         "name": "blush"
+        },
+        {
+         "type": "component",
+         "name": "eyes"
+        },
+        {
+         "type": "component",
+         "name": "mouth"
+        }
+       ]
+      }
+     ]
+    },
+    "briefcase": {
+     "elements": [
+      {
+       "type": "element",
+       "name": "g",
+       "attributes": {
+        "transform": "translate(52 72) scale(17)",
+        "fill": "url(#kohBody)",
+        "stroke": "#16121f",
+        "stroke-width": "0.47",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round"
+       },
+       "children": [
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "d": "M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"
+         }
+        },
+        {
+         "type": "element",
+         "name": "rect",
+         "attributes": {
+          "width": "20",
+          "height": "14",
+          "x": "2",
+          "y": "6",
+          "rx": "2"
+         }
+        }
+       ]
+      },
+      {
+       "type": "element",
+       "name": "g",
+       "attributes": {
+        "transform": "translate(204 264) scale(1) translate(-256 -250)"
+       },
+       "children": [
+        {
+         "type": "component",
+         "name": "blush"
+        },
+        {
+         "type": "component",
+         "name": "eyes"
+        },
+        {
+         "type": "component",
+         "name": "mouth"
+        }
+       ]
+      }
+     ]
+    },
+    "bookmark": {
+     "elements": [
+      {
+       "type": "element",
+       "name": "g",
+       "attributes": {
+        "transform": "translate(52 72) scale(17)",
+        "fill": "url(#kohBody)",
+        "stroke": "#16121f",
+        "stroke-width": "0.47",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round"
+       },
+       "children": [
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "d": "M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z"
+         }
+        }
+       ]
+      },
+      {
+       "type": "element",
+       "name": "g",
+       "attributes": {
+        "transform": "translate(255 213) scale(1) translate(-256 -250)"
+       },
+       "children": [
+        {
+         "type": "component",
+         "name": "blush"
+        },
+        {
+         "type": "component",
+         "name": "eyes"
+        },
+        {
+         "type": "component",
+         "name": "mouth"
+        }
+       ]
+      }
+     ]
+    },
+    "monitor": {
+     "elements": [
+      {
+       "type": "element",
+       "name": "g",
+       "attributes": {
+        "transform": "translate(52 72) scale(17)",
+        "fill": "url(#kohBody)",
+        "stroke": "#16121f",
+        "stroke-width": "0.47",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round"
+       },
+       "children": [
+        {
+         "type": "element",
+         "name": "rect",
+         "attributes": {
+          "width": "20",
+          "height": "14",
+          "x": "2",
+          "y": "3",
+          "rx": "2"
+         }
+        },
+        {
+         "type": "element",
+         "name": "line",
+         "attributes": {
+          "x1": "8",
+          "x2": "16",
+          "y1": "21",
+          "y2": "21"
+         }
+        },
+        {
+         "type": "element",
+         "name": "line",
+         "attributes": {
+          "x1": "12",
+          "x2": "12",
+          "y1": "17",
+          "y2": "21"
+         }
+        }
+       ]
+      },
+      {
+       "type": "element",
+       "name": "g",
+       "attributes": {
+        "transform": "translate(204 213) scale(1) translate(-256 -250)"
+       },
+       "children": [
+        {
+         "type": "component",
+         "name": "blush"
+        },
+        {
+         "type": "component",
+         "name": "eyes"
+        },
+        {
+         "type": "component",
+         "name": "mouth"
+        }
+       ]
+      }
+     ]
+    },
+    "presentation": {
+     "elements": [
+      {
+       "type": "element",
+       "name": "g",
+       "attributes": {
+        "transform": "translate(52 72) scale(17)",
+        "fill": "url(#kohBody)",
+        "stroke": "#16121f",
+        "stroke-width": "0.47",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round"
+       },
+       "children": [
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "d": "M2 3h20"
+         }
+        },
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "d": "M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3"
+         }
+        },
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "d": "m7 21 5-5 5 5"
+         }
+        }
+       ]
+      },
+      {
+       "type": "element",
+       "name": "g",
+       "attributes": {
+        "transform": "translate(215 203) scale(1) translate(-256 -250)"
+       },
+       "children": [
+        {
+         "type": "component",
+         "name": "blush"
+        },
+        {
+         "type": "component",
+         "name": "eyes"
+        },
+        {
+         "type": "component",
+         "name": "mouth"
+        }
+       ]
+      }
+     ]
+    },
+    "database": {
+     "elements": [
+      {
+       "type": "element",
+       "name": "g",
+       "attributes": {
+        "transform": "translate(52 72) scale(17)",
+        "fill": "url(#kohBody)",
+        "stroke": "#16121f",
+        "stroke-width": "0.47",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round"
+       },
+       "children": [
+        {
+         "type": "element",
+         "name": "ellipse",
+         "attributes": {
+          "cx": "12",
+          "cy": "5",
+          "rx": "9",
+          "ry": "3"
+         }
+        },
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "d": "M3 5v14a9 3 0 0 0 18 0V5"
+         }
+        },
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "d": "M3 12a9 3 0 0 0 18 0"
+         }
+        }
+       ]
+      },
+      {
+       "type": "element",
+       "name": "g",
+       "attributes": {
+        "transform": "translate(234 188) scale(1) translate(-256 -250)"
+       },
+       "children": [
+        {
+         "type": "component",
+         "name": "blush"
+        },
+        {
+         "type": "component",
+         "name": "eyes"
+        },
+        {
+         "type": "component",
+         "name": "mouth"
+        }
+       ]
+      }
+     ]
+    },
+    "coffee": {
+     "elements": [
+      {
+       "type": "element",
+       "name": "g",
+       "attributes": {
+        "transform": "translate(52 72) scale(17)",
+        "fill": "url(#kohBody)",
+        "stroke": "#16121f",
+        "stroke-width": "0.47",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round"
+       },
+       "children": [
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "d": "M10 2v2"
+         }
+        },
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "d": "M14 2v2"
+         }
+        },
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "d": "M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"
+         }
+        },
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "d": "M6 2v2"
+         }
+        }
+       ]
+      },
+      {
+       "type": "element",
+       "name": "g",
+       "attributes": {
+        "transform": "translate(213 290) scale(1) translate(-256 -250)"
+       },
+       "children": [
+        {
+         "type": "component",
+         "name": "blush"
+        },
+        {
+         "type": "component",
+         "name": "eyes"
+        },
+        {
+         "type": "component",
+         "name": "mouth"
+        }
+       ]
+      }
+     ]
+    },
+    "bellRing": {
+     "elements": [
+      {
+       "type": "element",
+       "name": "g",
+       "attributes": {
+        "transform": "translate(52 72) scale(17)",
+        "fill": "url(#kohBody)",
+        "stroke": "#16121f",
+        "stroke-width": "0.47",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round"
+       },
+       "children": [
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "d": "M10.268 21a2 2 0 0 0 3.464 0"
+         }
+        },
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "d": "M22 8c0-2.3-.8-4.3-2-6"
+         }
+        },
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "d": "M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"
+         }
+        },
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "d": "M4 2C2.8 3.7 2 5.7 2 8"
+         }
+        }
+       ]
+      },
+      {
+       "type": "element",
+       "name": "g",
+       "attributes": {
+        "transform": "translate(255 226) scale(1) translate(-256 -250)"
+       },
+       "children": [
+        {
+         "type": "component",
+         "name": "blush"
+        },
+        {
+         "type": "component",
+         "name": "eyes"
+        },
+        {
+         "type": "component",
+         "name": "mouth"
+        }
+       ]
+      }
+     ]
+    },
+    "graduationCap": {
+     "elements": [
+      {
+       "type": "element",
+       "name": "g",
+       "attributes": {
+        "transform": "translate(52 72) scale(17)",
+        "fill": "url(#kohBody)",
+        "stroke": "#16121f",
+        "stroke-width": "0.47",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round"
+       },
+       "children": [
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "d": "M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"
+         }
+        },
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "d": "M22 10v6"
+         }
+        },
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "d": "M6 12.5V16a6 3 0 0 0 12 0v-3.5"
+         }
+        }
+       ]
+      },
+      {
+       "type": "element",
+       "name": "g",
+       "attributes": {
+        "transform": "translate(255 235) scale(1) translate(-256 -250)"
+       },
+       "children": [
+        {
+         "type": "component",
+         "name": "blush"
+        },
+        {
+         "type": "component",
+         "name": "eyes"
+        },
+        {
+         "type": "component",
+         "name": "mouth"
+        }
+       ]
+      }
+     ]
+    },
+    "trophy": {
+     "elements": [
+      {
+       "type": "element",
+       "name": "g",
+       "attributes": {
+        "transform": "translate(52 72) scale(17)",
+        "fill": "url(#kohBody)",
+        "stroke": "#16121f",
+        "stroke-width": "0.47",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round"
+       },
+       "children": [
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "d": "M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2"
+         }
+        },
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "d": "M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2"
+         }
+        },
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "d": "M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3"
+         }
+        },
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "d": "M4 22h16"
+         }
+        },
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "d": "M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z"
+         }
+        },
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "d": "M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3"
+         }
+        }
+       ]
+      },
+      {
+       "type": "element",
+       "name": "g",
+       "attributes": {
+        "transform": "translate(255 179) scale(1) translate(-256 -250)"
+       },
+       "children": [
+        {
+         "type": "component",
+         "name": "blush"
+        },
+        {
+         "type": "component",
+         "name": "eyes"
+        },
+        {
+         "type": "component",
+         "name": "mouth"
+        }
+       ]
+      }
+     ]
+    },
+    "truck": {
+     "elements": [
+      {
+       "type": "element",
+       "name": "g",
+       "attributes": {
+        "transform": "translate(52 72) scale(17)",
+        "fill": "url(#kohBody)",
+        "stroke": "#16121f",
+        "stroke-width": "0.47",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round"
+       },
+       "children": [
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "d": "M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"
+         }
+        },
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "d": "M15 18H9"
+         }
+        },
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "d": "M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"
+         }
+        },
+        {
+         "type": "element",
+         "name": "circle",
+         "attributes": {
+          "cx": "17",
+          "cy": "18",
+          "r": "2"
+         }
+        },
+        {
+         "type": "element",
+         "name": "circle",
+         "attributes": {
+          "cx": "7",
+          "cy": "18",
+          "r": "2"
+         }
+        }
+       ]
+      },
+      {
+       "type": "element",
+       "name": "g",
+       "attributes": {
+        "transform": "translate(187 213) scale(1) translate(-256 -250)"
+       },
+       "children": [
+        {
+         "type": "component",
+         "name": "blush"
+        },
+        {
+         "type": "component",
+         "name": "eyes"
+        },
+        {
+         "type": "component",
+         "name": "mouth"
+        }
+       ]
+      }
+     ]
+    },
+    "smartphone": {
+     "elements": [
+      {
+       "type": "element",
+       "name": "g",
+       "attributes": {
+        "transform": "translate(52 72) scale(17)",
+        "fill": "url(#kohBody)",
+        "stroke": "#16121f",
+        "stroke-width": "0.47",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round"
+       },
+       "children": [
+        {
+         "type": "element",
+         "name": "rect",
+         "attributes": {
+          "x": "6",
+          "y": "2",
+          "width": "12",
+          "height": "20",
+          "rx": "2",
+          "ry": "2"
+         }
+        },
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "d": "M12 18h.01"
+         }
+        }
+       ]
+      },
+      {
+       "type": "element",
+       "name": "g",
+       "attributes": {
+        "transform": "translate(255 179) scale(1) translate(-256 -250)"
+       },
+       "children": [
+        {
+         "type": "component",
+         "name": "blush"
+        },
+        {
+         "type": "component",
+         "name": "eyes"
+        },
+        {
+         "type": "component",
+         "name": "mouth"
+        }
+       ]
+      }
+     ]
+    },
+    "flag": {
+     "elements": [
+      {
+       "type": "element",
+       "name": "g",
+       "attributes": {
+        "transform": "translate(52 72) scale(17)",
+        "fill": "url(#kohBody)",
+        "stroke": "#16121f",
+        "stroke-width": "0.47",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round"
+       },
+       "children": [
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "d": "M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528"
+         }
+        }
+       ]
+      },
+      {
+       "type": "element",
+       "name": "g",
+       "attributes": {
+        "transform": "translate(221 184) scale(1) translate(-256 -250)"
+       },
+       "children": [
+        {
+         "type": "component",
+         "name": "blush"
+        },
+        {
+         "type": "component",
+         "name": "eyes"
+        },
+        {
+         "type": "component",
+         "name": "mouth"
+        }
+       ]
+      }
+     ]
+    },
+    "notebook": {
+     "elements": [
+      {
+       "type": "element",
+       "name": "g",
+       "attributes": {
+        "transform": "translate(52 72) scale(17)",
+        "fill": "url(#kohBody)",
+        "stroke": "#16121f",
+        "stroke-width": "0.47",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round"
+       },
+       "children": [
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "d": "M2 6h4"
+         }
+        },
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "d": "M2 10h4"
+         }
+        },
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "d": "M2 14h4"
+         }
+        },
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "d": "M2 18h4"
+         }
+        },
+        {
+         "type": "element",
+         "name": "rect",
+         "attributes": {
+          "width": "16",
+          "height": "20",
+          "x": "4",
+          "y": "2",
+          "rx": "2"
+         }
+        },
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "d": "M16 2v20"
+         }
+        }
+       ]
+      },
+      {
+       "type": "element",
+       "name": "g",
+       "attributes": {
+        "transform": "translate(221 179) scale(1) translate(-256 -250)"
+       },
+       "children": [
+        {
+         "type": "component",
+         "name": "blush"
+        },
+        {
+         "type": "component",
+         "name": "eyes"
+        },
+        {
+         "type": "component",
+         "name": "mouth"
+        }
+       ]
+      }
+     ]
+    },
+    "beer": {
+     "elements": [
+      {
+       "type": "element",
+       "name": "g",
+       "attributes": {
+        "transform": "translate(52 72) scale(17)",
+        "fill": "url(#kohBody)",
+        "stroke": "#16121f",
+        "stroke-width": "0.47",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round"
+       },
+       "children": [
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "d": "M17 11h1a3 3 0 0 1 0 6h-1"
+         }
+        },
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "d": "M9 12v6"
+         }
+        },
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "d": "M13 12v6"
+         }
+        },
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "d": "M14 7.5c-1 0-1.44.5-3 .5s-2-.5-3-.5-1.72.5-2.5.5a2.5 2.5 0 0 1 0-5c.78 0 1.57.5 2.5.5S9.44 2 11 2s2 1.5 3 1.5 1.72-.5 2.5-.5a2.5 2.5 0 0 1 0 5c-.78 0-1.5-.5-2.5-.5"
+         }
+        },
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "d": "M5 8v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V8"
+         }
+        }
+       ]
+      },
+      {
+       "type": "element",
+       "name": "g",
+       "attributes": {
+        "transform": "translate(238 277) scale(1) translate(-256 -250)"
+       },
+       "children": [
+        {
+         "type": "component",
+         "name": "blush"
+        },
+        {
+         "type": "component",
+         "name": "eyes"
+        },
+        {
+         "type": "component",
+         "name": "mouth"
+        }
+       ]
+      }
+     ]
+    },
+    "shirt": {
+     "elements": [
+      {
+       "type": "element",
+       "name": "g",
+       "attributes": {
+        "transform": "translate(52 72) scale(17)",
+        "fill": "url(#kohBody)",
+        "stroke": "#16121f",
+        "stroke-width": "0.47",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round"
+       },
+       "children": [
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "d": "M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23"
+         }
+        }
+       ]
+      },
+      {
+       "type": "element",
+       "name": "g",
+       "attributes": {
+        "transform": "translate(255 247) scale(1) translate(-256 -250)"
+       },
+       "children": [
+        {
+         "type": "component",
+         "name": "blush"
+        },
+        {
+         "type": "component",
+         "name": "eyes"
+        },
+        {
+         "type": "component",
+         "name": "mouth"
+        }
+       ]
+      }
+     ]
+    },
+    "hospital": {
+     "elements": [
+      {
+       "type": "element",
+       "name": "g",
+       "attributes": {
+        "transform": "translate(52 72) scale(17)",
+        "fill": "url(#kohBody)",
+        "stroke": "#16121f",
+        "stroke-width": "0.47",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round"
+       },
+       "children": [
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "d": "M12 7v4"
+         }
+        },
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "d": "M14 21v-3a2 2 0 0 0-4 0v3"
+         }
+        },
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "d": "M14 9h-4"
+         }
+        },
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "d": "M18 11h2a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2h2"
+         }
+        },
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "d": "M18 21V5a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16"
+         }
+        }
+       ]
+      },
+      {
+       "type": "element",
+       "name": "g",
+       "attributes": {
+        "transform": "translate(255 196) scale(1) translate(-256 -250)"
+       },
+       "children": [
+        {
+         "type": "component",
+         "name": "blush"
+        },
+        {
+         "type": "component",
+         "name": "eyes"
+        },
+        {
+         "type": "component",
+         "name": "mouth"
+        }
+       ]
+      }
+     ]
+    },
+    "wallet": {
+     "elements": [
+      {
+       "type": "element",
+       "name": "g",
+       "attributes": {
+        "transform": "translate(52 72) scale(17)",
+        "fill": "url(#kohBody)",
+        "stroke": "#16121f",
+        "stroke-width": "0.47",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round"
+       },
+       "children": [
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "d": "M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"
+         }
+        },
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "d": "M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"
+         }
+        }
+       ]
+      },
+      {
+       "type": "element",
+       "name": "g",
+       "attributes": {
+        "transform": "translate(203 300) scale(1) translate(-256 -250)"
+       },
+       "children": [
+        {
+         "type": "component",
+         "name": "blush"
+        },
+        {
+         "type": "component",
+         "name": "eyes"
+        },
+        {
+         "type": "component",
+         "name": "mouth"
+        }
+       ]
+      }
+     ]
+    },
+    "award": {
+     "elements": [
+      {
+       "type": "element",
+       "name": "g",
+       "attributes": {
+        "transform": "translate(52 72) scale(17)",
+        "fill": "url(#kohBody)",
+        "stroke": "#16121f",
+        "stroke-width": "0.47",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round"
+       },
+       "children": [
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "d": "m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526"
+         }
+        },
+        {
+         "type": "element",
+         "name": "circle",
+         "attributes": {
+          "cx": "12",
+          "cy": "8",
+          "r": "6"
+         }
+        }
+       ]
+      },
+      {
+       "type": "element",
+       "name": "g",
+       "attributes": {
+        "transform": "translate(255 179) scale(1) translate(-256 -250)"
+       },
+       "children": [
+        {
+         "type": "component",
+         "name": "blush"
+        },
+        {
+         "type": "component",
+         "name": "eyes"
+        },
+        {
+         "type": "component",
+         "name": "mouth"
+        }
+       ]
+      }
+     ]
+    },
+    "lightbulb": {
+     "elements": [
+      {
+       "type": "element",
+       "name": "g",
+       "attributes": {
+        "transform": "translate(52 72) scale(17)",
+        "fill": "url(#kohBody)",
+        "stroke": "#16121f",
+        "stroke-width": "0.47",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round"
+       },
+       "children": [
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "d": "M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"
+         }
+        },
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "d": "M9 18h6"
+         }
+        },
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "d": "M10 22h4"
+         }
+        }
+       ]
+      },
+      {
+       "type": "element",
+       "name": "g",
+       "attributes": {
+        "transform": "translate(255 176) scale(0.981) translate(-256 -250)"
+       },
+       "children": [
+        {
+         "type": "component",
+         "name": "blush"
+        },
+        {
+         "type": "component",
+         "name": "eyes"
+        },
+        {
+         "type": "component",
+         "name": "mouth"
+        }
+       ]
+      }
+     ]
+    },
+    "bus": {
+     "elements": [
+      {
+       "type": "element",
+       "name": "g",
+       "attributes": {
+        "transform": "translate(52 72) scale(17)",
+        "fill": "url(#kohBody)",
+        "stroke": "#16121f",
+        "stroke-width": "0.47",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round"
+       },
+       "children": [
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "d": "M8 6v6"
+         }
+        },
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "d": "M15 6v6"
+         }
+        },
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "d": "M2 12h19.6"
+         }
+        },
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "d": "M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2s-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3"
+         }
+        },
+        {
+         "type": "element",
+         "name": "circle",
+         "attributes": {
+          "cx": "7",
+          "cy": "18",
+          "r": "2"
+         }
+        },
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "d": "M9 18h5"
+         }
+        },
+        {
+         "type": "element",
+         "name": "circle",
+         "attributes": {
+          "cx": "16",
+          "cy": "18",
+          "r": "2"
+         }
+        }
+       ]
+      },
+      {
+       "type": "element",
+       "name": "g",
+       "attributes": {
+        "transform": "translate(247 245) scale(0.981) translate(-256 -250)"
+       },
+       "children": [
+        {
+         "type": "component",
+         "name": "blush"
+        },
+        {
+         "type": "component",
+         "name": "eyes"
+        },
+        {
+         "type": "component",
+         "name": "mouth"
+        }
+       ]
+      }
+     ]
+    },
+    "gamepad2": {
+     "elements": [
+      {
+       "type": "element",
+       "name": "g",
+       "attributes": {
+        "transform": "translate(52 72) scale(17)",
+        "fill": "url(#kohBody)",
+        "stroke": "#16121f",
+        "stroke-width": "0.47",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round"
+       },
+       "children": [
+        {
+         "type": "element",
+         "name": "line",
+         "attributes": {
+          "x1": "6",
+          "x2": "10",
+          "y1": "11",
+          "y2": "11"
+         }
+        },
+        {
+         "type": "element",
+         "name": "line",
+         "attributes": {
+          "x1": "8",
+          "x2": "8",
+          "y1": "9",
+          "y2": "13"
+         }
+        },
+        {
+         "type": "element",
+         "name": "line",
+         "attributes": {
+          "x1": "15",
+          "x2": "15.01",
+          "y1": "12",
+          "y2": "12"
+         }
+        },
+        {
+         "type": "element",
+         "name": "line",
+         "attributes": {
+          "x1": "18",
+          "x2": "18.01",
+          "y1": "10",
+          "y2": "10"
+         }
+        },
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "d": "M17.32 5H6.68a4 4 0 0 0-3.978 3.59l-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258q-.01-.075-.017-.151A4 4 0 0 0 17.32 5"
+         }
+        }
+       ]
+      },
+      {
+       "type": "element",
+       "name": "g",
+       "attributes": {
+        "transform": "translate(191 226) scale(0.962) translate(-256 -250)"
+       },
+       "children": [
+        {
+         "type": "component",
+         "name": "blush"
+        },
+        {
+         "type": "component",
+         "name": "eyes"
+        },
+        {
+         "type": "component",
+         "name": "mouth"
+        }
+       ]
+      }
+     ]
+    },
+    "headphones": {
+     "elements": [
+      {
+       "type": "element",
+       "name": "g",
+       "attributes": {
+        "transform": "translate(52 72) scale(17)",
+        "fill": "url(#kohBody)",
+        "stroke": "#16121f",
+        "stroke-width": "0.47",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round"
+       },
+       "children": [
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "d": "M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"
+         }
+        }
+       ]
+      },
+      {
+       "type": "element",
+       "name": "g",
+       "attributes": {
+        "transform": "translate(245 190) scale(0.904) translate(-256 -250)"
+       },
+       "children": [
+        {
+         "type": "component",
+         "name": "blush"
+        },
+        {
+         "type": "component",
+         "name": "eyes"
+        },
+        {
+         "type": "component",
+         "name": "mouth"
+        }
+       ]
+      }
+     ]
+    },
+    "laptop": {
+     "elements": [
+      {
+       "type": "element",
+       "name": "g",
+       "attributes": {
+        "transform": "translate(52 72) scale(17)",
+        "fill": "url(#kohBody)",
+        "stroke": "#16121f",
+        "stroke-width": "0.47",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round"
+       },
+       "children": [
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "d": "M18 5a2 2 0 0 1 2 2v8.526a2 2 0 0 0 .212.897l1.068 2.127a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45l1.068-2.127A2 2 0 0 0 4 15.526V7a2 2 0 0 1 2-2z"
+         }
+        },
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "d": "M20.054 15.987H3.946"
+         }
+        }
+       ]
+      },
+      {
+       "type": "element",
+       "name": "g",
+       "attributes": {
+        "transform": "translate(213 222) scale(0.865) translate(-256 -250)"
+       },
+       "children": [
+        {
+         "type": "component",
+         "name": "blush"
+        },
+        {
+         "type": "component",
+         "name": "eyes"
+        },
+        {
+         "type": "component",
+         "name": "mouth"
+        }
+       ]
+      }
+     ]
+    },
+    "lock": {
+     "elements": [
+      {
+       "type": "element",
+       "name": "g",
+       "attributes": {
+        "transform": "translate(52 72) scale(17)",
+        "fill": "url(#kohBody)",
+        "stroke": "#16121f",
+        "stroke-width": "0.47",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round"
+       },
+       "children": [
+        {
+         "type": "element",
+         "name": "rect",
+         "attributes": {
+          "width": "18",
+          "height": "11",
+          "x": "3",
+          "y": "11",
+          "rx": "2",
+          "ry": "2"
+         }
+        },
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "d": "M7 11V7a5 5 0 0 1 10 0v4"
+         }
+        }
+       ]
+      },
+      {
+       "type": "element",
+       "name": "g",
+       "attributes": {
+        "transform": "translate(196 324) scale(0.865) translate(-256 -250)"
+       },
+       "children": [
+        {
+         "type": "component",
+         "name": "blush"
+        },
+        {
+         "type": "component",
+         "name": "eyes"
+        },
+        {
+         "type": "component",
+         "name": "mouth"
+        }
+       ]
+      }
+     ]
+    },
+    "leaf": {
+     "elements": [
+      {
+       "type": "element",
+       "name": "g",
+       "attributes": {
+        "transform": "translate(52 72) scale(17)",
+        "fill": "url(#kohBody)",
+        "stroke": "#16121f",
+        "stroke-width": "0.47",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round"
+       },
+       "children": [
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "d": "M11 20a10 10 0 0 0 10-10 25.9 25.9 0 0 0-1.04-7.281 1 1 0 0 0-1.755-.325C15.833 5.5 13 5.5 9.8 6.1A7 7 0 0 0 11 20"
+         }
+        },
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "d": "M2 21a5 5 0 0 1 2.911-4.544C7.613 15.212 8.351 15.24 11 13"
+         }
+        }
+       ]
+      },
+      {
+       "type": "element",
+       "name": "g",
+       "attributes": {
+        "transform": "translate(314 219) scale(0.865) translate(-256 -250)"
+       },
+       "children": [
+        {
+         "type": "component",
+         "name": "blush"
+        },
+        {
+         "type": "component",
+         "name": "eyes"
+        },
+        {
+         "type": "component",
+         "name": "mouth"
+        }
+       ]
+      }
+     ]
+    },
+    "warehouse": {
+     "elements": [
+      {
+       "type": "element",
+       "name": "g",
+       "attributes": {
+        "transform": "translate(52 72) scale(17)",
+        "fill": "url(#kohBody)",
+        "stroke": "#16121f",
+        "stroke-width": "0.47",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round"
+       },
+       "children": [
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "d": "M18 21V10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1v11"
+         }
+        },
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "d": "M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 1.132-1.803l7.95-3.974a2 2 0 0 1 1.837 0l7.948 3.974A2 2 0 0 1 22 8z"
+         }
+        },
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "d": "M6 13h12"
+         }
+        },
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "d": "M6 17h12"
+         }
+        }
+       ]
+      },
+      {
+       "type": "element",
+       "name": "g",
+       "attributes": {
+        "transform": "translate(255 172) scale(0.808) translate(-256 -250)"
+       },
+       "children": [
+        {
+         "type": "component",
+         "name": "blush"
+        },
+        {
+         "type": "component",
+         "name": "eyes"
+        },
+        {
+         "type": "component",
+         "name": "mouth"
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "eyes": {
+   "width": 512,
+   "height": 512,
+   "variants": {
+    "none": {
+     "elements": [],
+     "weight": 0
+    },
+    "dot": {
+     "elements": [
+      {
+       "type": "element",
+       "name": "circle",
+       "attributes": {
+        "cx": "204",
+        "cy": "250",
+        "r": "15",
+        "fill": "#16121f"
+       }
+      },
+      {
+       "type": "element",
+       "name": "circle",
+       "attributes": {
+        "cx": "308",
+        "cy": "250",
+        "r": "15",
+        "fill": "#16121f"
+       }
+      }
+     ]
+    },
+    "big": {
+     "elements": [
+      {
+       "type": "element",
+       "name": "circle",
+       "attributes": {
+        "cx": "204",
+        "cy": "250",
+        "r": "22",
+        "fill": "#fff",
+        "stroke": "#16121f",
+        "stroke-width": "6"
+       }
+      },
+      {
+       "type": "element",
+       "name": "circle",
+       "attributes": {
+        "cx": "207",
+        "cy": "252",
+        "r": "9",
+        "fill": "#16121f"
+       }
+      },
+      {
+       "type": "element",
+       "name": "circle",
+       "attributes": {
+        "cx": "308",
+        "cy": "250",
+        "r": "22",
+        "fill": "#fff",
+        "stroke": "#16121f",
+        "stroke-width": "6"
+       }
+      },
+      {
+       "type": "element",
+       "name": "circle",
+       "attributes": {
+        "cx": "311",
+        "cy": "252",
+        "r": "9",
+        "fill": "#16121f"
+       }
+      }
+     ]
+    },
+    "happy": {
+     "elements": [
+      {
+       "type": "element",
+       "name": "path",
+       "attributes": {
+        "d": "M187 257 Q204 234 221 257",
+        "fill": "none",
+        "stroke": "#16121f",
+        "stroke-width": "7",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round"
+       }
+      },
+      {
+       "type": "element",
+       "name": "path",
+       "attributes": {
+        "d": "M291 257 Q308 234 325 257",
+        "fill": "none",
+        "stroke": "#16121f",
+        "stroke-width": "7",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round"
+       }
+      }
+     ]
+    },
+    "closed": {
+     "elements": [
+      {
+       "type": "element",
+       "name": "path",
+       "attributes": {
+        "d": "M187 246 Q204 264 221 246",
+        "fill": "none",
+        "stroke": "#16121f",
+        "stroke-width": "7",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round"
+       }
+      },
+      {
+       "type": "element",
+       "name": "path",
+       "attributes": {
+        "d": "M291 246 Q308 264 325 246",
+        "fill": "none",
+        "stroke": "#16121f",
+        "stroke-width": "7",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round"
+       }
+      }
+     ]
+    },
+    "lid": {
+     "elements": [
+      {
+       "type": "element",
+       "name": "circle",
+       "attributes": {
+        "cx": "204",
+        "cy": "252",
+        "r": "14",
+        "fill": "#16121f"
+       }
+      },
+      {
+       "type": "element",
+       "name": "path",
+       "attributes": {
+        "d": "M183 240 H225",
+        "fill": "none",
+        "stroke": "#16121f",
+        "stroke-width": "6",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round"
+       }
+      },
+      {
+       "type": "element",
+       "name": "circle",
+       "attributes": {
+        "cx": "308",
+        "cy": "252",
+        "r": "14",
+        "fill": "#16121f"
+       }
+      },
+      {
+       "type": "element",
+       "name": "path",
+       "attributes": {
+        "d": "M287 240 H329",
+        "fill": "none",
+        "stroke": "#16121f",
+        "stroke-width": "6",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round"
+       }
+      }
+     ]
+    },
+    "slit": {
+     "elements": [
+      {
+       "type": "element",
+       "name": "rect",
+       "attributes": {
+        "x": "186",
+        "y": "246",
+        "width": "36",
+        "height": "9",
+        "rx": "4.5",
+        "fill": "#16121f"
+       }
+      },
+      {
+       "type": "element",
+       "name": "rect",
+       "attributes": {
+        "x": "290",
+        "y": "246",
+        "width": "36",
+        "height": "9",
+        "rx": "4.5",
+        "fill": "#16121f"
+       }
+      }
+     ]
+    },
+    "spiral": {
+     "elements": [
+      {
+       "type": "element",
+       "name": "path",
+       "attributes": {
+        "d": "M204.0 250.0 L204.4 250.2 L204.5 250.8 L204.1 251.5 L203.1 251.8 L202.0 251.5 L201.0 250.4 L200.7 248.7 L201.5 246.9 L203.2 245.6 L205.5 245.2 L208.0 246.2 L209.8 248.5 L210.3 251.6 L209.1 254.8 L206.3 257.1 L202.5 257.9 L198.6 256.5 L195.6 253.3 L194.6 248.8 L195.9 244.1 L199.5 240.5 L204.7 239.0 L210.2 240.3 L214.5 244.2 L216.5 250.0 L215.4 256.3 L211.2 261.4 L204.9 264.0 L197.8 263.1 L191.9 258.8 L188.6 251.9 L189.1 244.1 L193.5 237.3 L200.8 233.3 L209.4 233.4 L217.1 237.7 L221.9 245.4 L222.4 254.7 L218.2 263.3 L210.2 269.0",
+        "fill": "none",
+        "stroke": "#16121f",
+        "stroke-width": "4.5",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round"
+       }
+      },
+      {
+       "type": "element",
+       "name": "path",
+       "attributes": {
+        "d": "M308.0 250.0 L308.4 250.2 L308.5 250.8 L308.1 251.5 L307.1 251.8 L306.0 251.5 L305.0 250.4 L304.7 248.7 L305.5 246.9 L307.2 245.6 L309.5 245.2 L312.0 246.2 L313.8 248.5 L314.3 251.6 L313.1 254.8 L310.3 257.1 L306.5 257.9 L302.6 256.5 L299.6 253.3 L298.6 248.8 L299.9 244.1 L303.5 240.5 L308.7 239.0 L314.2 240.3 L318.5 244.2 L320.5 250.0 L319.4 256.3 L315.2 261.4 L308.9 264.0 L301.8 263.1 L295.9 258.8 L292.6 251.9 L293.1 244.1 L297.5 237.3 L304.8 233.3 L313.4 233.4 L321.1 237.7 L325.9 245.4 L326.4 254.7 L322.2 263.3 L314.2 269.0",
+        "fill": "none",
+        "stroke": "#16121f",
+        "stroke-width": "4.5",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round"
+       }
+      }
+     ]
+    },
+    "dash": {
+     "elements": [
+      {
+       "type": "element",
+       "name": "path",
+       "attributes": {
+        "d": "M188 250 H220",
+        "fill": "none",
+        "stroke": "#16121f",
+        "stroke-width": "8",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round"
+       }
+      },
+      {
+       "type": "element",
+       "name": "path",
+       "attributes": {
+        "d": "M292 250 H324",
+        "fill": "none",
+        "stroke": "#16121f",
+        "stroke-width": "8",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round"
+       }
+      }
+     ]
+    },
+    "wink": {
+     "elements": [
+      {
+       "type": "element",
+       "name": "circle",
+       "attributes": {
+        "cx": "204",
+        "cy": "250",
+        "r": "15",
+        "fill": "#16121f"
+       }
+      },
+      {
+       "type": "element",
+       "name": "path",
+       "attributes": {
+        "d": "M291 257 Q308 234 325 257",
+        "fill": "none",
+        "stroke": "#16121f",
+        "stroke-width": "7",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round"
+       }
+      }
+     ]
+    }
+   }
+  },
+  "mouth": {
+   "width": 512,
+   "height": 512,
+   "variants": {
+    "none": {
+     "elements": [],
+     "weight": 0
+    },
+    "smile": {
+     "elements": [
+      {
+       "type": "element",
+       "name": "path",
+       "attributes": {
+        "d": "M234 296 Q256 320 278 296",
+        "fill": "none",
+        "stroke": "#16121f",
+        "stroke-width": "7",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round"
+       }
+      }
+     ]
+    },
+    "flat": {
+     "elements": [
+      {
+       "type": "element",
+       "name": "path",
+       "attributes": {
+        "d": "M238 300 H274",
+        "fill": "none",
+        "stroke": "#16121f",
+        "stroke-width": "7",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round"
+       }
+      }
+     ]
+    },
+    "o": {
+     "elements": [
+      {
+       "type": "element",
+       "name": "ellipse",
+       "attributes": {
+        "cx": "256",
+        "cy": "302",
+        "rx": "9",
+        "ry": "11",
+        "fill": "#16121f"
+       }
+      }
+     ]
+    },
+    "grin": {
+     "elements": [
+      {
+       "type": "element",
+       "name": "path",
+       "attributes": {
+        "d": "M232 294 H280 Q276 318 256 318 Q236 318 232 294Z",
+        "fill": "#fff",
+        "stroke": "#16121f",
+        "stroke-width": "6",
+        "stroke-linejoin": "round"
+       }
+      },
+      {
+       "type": "element",
+       "name": "path",
+       "attributes": {
+        "d": "M256 294 V317",
+        "fill": "none",
+        "stroke": "#16121f",
+        "stroke-width": "4",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round"
+       }
+      }
+     ]
+    },
+    "smirk": {
+     "elements": [
+      {
+       "type": "element",
+       "name": "path",
+       "attributes": {
+        "d": "M238 304 Q260 312 278 294",
+        "fill": "none",
+        "stroke": "#16121f",
+        "stroke-width": "7",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round"
+       }
+      }
+     ]
+    },
+    "tongue": {
+     "elements": [
+      {
+       "type": "element",
+       "name": "path",
+       "attributes": {
+        "d": "M234 296 Q256 318 278 296",
+        "fill": "none",
+        "stroke": "#16121f",
+        "stroke-width": "7",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round"
+       }
+      },
+      {
+       "type": "element",
+       "name": "path",
+       "attributes": {
+        "d": "M254 310 V322 Q264 328 270 318 V306",
+        "fill": "#ff8aa8",
+        "stroke": "#16121f",
+        "stroke-width": "5",
+        "stroke-linejoin": "round"
+       }
+      }
+     ]
+    }
+   }
+  },
+  "blush": {
+   "width": 512,
+   "height": 512,
+   "variants": {
+    "none": {
+     "elements": [],
+     "weight": 1
+    },
+    "blush": {
+     "elements": [
+      {
+       "type": "element",
+       "name": "ellipse",
+       "attributes": {
+        "cx": "156",
+        "cy": "280",
+        "rx": "14",
+        "ry": "9",
+        "fill": "url(#htl)"
+       }
+      },
+      {
+       "type": "element",
+       "name": "ellipse",
+       "attributes": {
+        "cx": "356",
+        "cy": "280",
+        "rx": "14",
+        "ry": "9",
+        "fill": "url(#htl)"
+       }
+      }
+     ]
+    }
+   }
+  },
+  "extra": {
+   "width": 512,
+   "height": 512,
+   "variants": {
+    "none": {
+     "elements": [],
+     "weight": 7
+    },
+    "sparkle": {
+     "elements": [
+      {
+       "type": "element",
+       "name": "path",
+       "attributes": {
+        "d": "M0 -16 L5 -5 L16 0 L5 5 L0 16 L-5 5 L-16 0 L-5 -5Z",
+        "transform": "translate(442 96) scale(1.5)",
+        "fill": {
+         "type": "color",
+         "name": "accent"
+        },
+        "stroke": "#16121f",
+        "stroke-width": "2.6666666666666665",
+        "stroke-linejoin": "round",
+        "stroke-linecap": "round"
+       }
+      },
+      {
+       "type": "element",
+       "name": "path",
+       "attributes": {
+        "d": "M0 -16 L5 -5 L16 0 L5 5 L0 16 L-5 5 L-16 0 L-5 -5Z",
+        "transform": "translate(78 132) scale(1)",
+        "fill": {
+         "type": "color",
+         "name": "accent"
+        },
+        "stroke": "#16121f",
+        "stroke-width": "4",
+        "stroke-linejoin": "round",
+        "stroke-linecap": "round"
+       }
+      }
+     ]
+    },
+    "sweat": {
+     "elements": [
+      {
+       "type": "element",
+       "name": "path",
+       "attributes": {
+        "d": "M440 70 Q420 104 440 120 Q462 104 440 70Z",
+        "fill": "#fff",
+        "stroke": "#16121f",
+        "stroke-width": "7",
+        "stroke-linejoin": "round"
+       }
+      }
+     ]
+    },
+    "shadow": {
+     "elements": [
+      {
+       "type": "element",
+       "name": "ellipse",
+       "attributes": {
+        "cx": "256",
+        "cy": "476",
+        "rx": "130",
+        "ry": "12",
+        "fill": "url(#hs)"
+       }
+      }
+     ]
+    },
+    "hearts": {
+     "elements": [
+      {
+       "type": "element",
+       "name": "path",
+       "attributes": {
+        "d": "M0 18 C-34 -6 -22 -30 0 -14 C22 -30 34 -6 0 18Z",
+        "transform": "translate(440 100) scale(1.2)",
+        "fill": {
+         "type": "color",
+         "name": "accent"
+        },
+        "stroke": "#16121f",
+        "stroke-width": "6",
+        "stroke-linejoin": "round",
+        "stroke-linecap": "round"
+       }
+      },
+      {
+       "type": "element",
+       "name": "path",
+       "attributes": {
+        "d": "M0 18 C-34 -6 -22 -30 0 -14 C22 -30 34 -6 0 18Z",
+        "transform": "translate(76 130) scale(.8)",
+        "fill": {
+         "type": "color",
+         "name": "accent"
+        },
+        "stroke": "#16121f",
+        "stroke-width": "7",
+        "stroke-linejoin": "round",
+        "stroke-linecap": "round"
+       }
+      }
+     ]
+    },
+    "bubble": {
+     "elements": [
+      {
+       "type": "element",
+       "name": "g",
+       "attributes": {
+        "transform": "translate(430 96)"
+       },
+       "children": [
+        {
+         "type": "element",
+         "name": "rect",
+         "attributes": {
+          "x": "-44",
+          "y": "-30",
+          "width": "88",
+          "height": "58",
+          "rx": "22",
+          "fill": "#fff",
+          "stroke": "#16121f",
+          "stroke-width": "7"
+         }
+        },
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "d": "M-14 28 L-24 48 L8 28",
+          "fill": "#fff",
+          "stroke": "#16121f",
+          "stroke-width": "7",
+          "stroke-linejoin": "round"
+         }
+        },
+        {
+         "type": "element",
+         "name": "g",
+         "attributes": {
+          "fill": "#16121f"
+         },
+         "children": [
+          {
+           "type": "element",
+           "name": "circle",
+           "attributes": {
+            "cx": "-18",
+            "cy": "0",
+            "r": "5"
+           }
+          },
+          {
+           "type": "element",
+           "name": "circle",
+           "attributes": {
+            "cx": "0",
+            "cy": "0",
+            "r": "5"
+           }
+          },
+          {
+           "type": "element",
+           "name": "circle",
+           "attributes": {
+            "cx": "18",
+            "cy": "0",
+            "r": "5"
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    "snow": {
+     "elements": [
+      {
+       "type": "element",
+       "name": "g",
+       "attributes": {
+        "transform": "translate(442 96) scale(2)",
+        "fill": "none",
+        "stroke": "#16121f",
+        "stroke-width": "2",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round"
+       },
+       "children": [
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "transform": "rotate(0)",
+          "d": "M0 0 V-18 M-5 -15 L0 -10 L5 -15"
+         }
+        },
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "transform": "rotate(60)",
+          "d": "M0 0 V-18 M-5 -15 L0 -10 L5 -15"
+         }
+        },
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "transform": "rotate(120)",
+          "d": "M0 0 V-18 M-5 -15 L0 -10 L5 -15"
+         }
+        },
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "transform": "rotate(180)",
+          "d": "M0 0 V-18 M-5 -15 L0 -10 L5 -15"
+         }
+        },
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "transform": "rotate(240)",
+          "d": "M0 0 V-18 M-5 -15 L0 -10 L5 -15"
+         }
+        },
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "transform": "rotate(300)",
+          "d": "M0 0 V-18 M-5 -15 L0 -10 L5 -15"
+         }
+        }
+       ]
+      },
+      {
+       "type": "element",
+       "name": "g",
+       "attributes": {
+        "transform": "translate(76 132) scale(1.5)",
+        "fill": "none",
+        "stroke": "#16121f",
+        "stroke-width": "2.6666666666666665",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round"
+       },
+       "children": [
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "transform": "rotate(0)",
+          "d": "M0 0 V-18 M-5 -15 L0 -10 L5 -15"
+         }
+        },
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "transform": "rotate(60)",
+          "d": "M0 0 V-18 M-5 -15 L0 -10 L5 -15"
+         }
+        },
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "transform": "rotate(120)",
+          "d": "M0 0 V-18 M-5 -15 L0 -10 L5 -15"
+         }
+        },
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "transform": "rotate(180)",
+          "d": "M0 0 V-18 M-5 -15 L0 -10 L5 -15"
+         }
+        },
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "transform": "rotate(240)",
+          "d": "M0 0 V-18 M-5 -15 L0 -10 L5 -15"
+         }
+        },
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "transform": "rotate(300)",
+          "d": "M0 0 V-18 M-5 -15 L0 -10 L5 -15"
+         }
+        }
+       ]
+      },
+      {
+       "type": "element",
+       "name": "g",
+       "attributes": {
+        "transform": "translate(430 190) scale(1.1)",
+        "fill": "none",
+        "stroke": "#16121f",
+        "stroke-width": "3.6363636363636362",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round"
+       },
+       "children": [
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "transform": "rotate(0)",
+          "d": "M0 0 V-18 M-5 -15 L0 -10 L5 -15"
+         }
+        },
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "transform": "rotate(60)",
+          "d": "M0 0 V-18 M-5 -15 L0 -10 L5 -15"
+         }
+        },
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "transform": "rotate(120)",
+          "d": "M0 0 V-18 M-5 -15 L0 -10 L5 -15"
+         }
+        },
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "transform": "rotate(180)",
+          "d": "M0 0 V-18 M-5 -15 L0 -10 L5 -15"
+         }
+        },
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "transform": "rotate(240)",
+          "d": "M0 0 V-18 M-5 -15 L0 -10 L5 -15"
+         }
+        },
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "transform": "rotate(300)",
+          "d": "M0 0 V-18 M-5 -15 L0 -10 L5 -15"
+         }
+        }
+       ]
+      }
+     ]
+    },
+    "holly": {
+     "elements": [
+      {
+       "type": "element",
+       "name": "g",
+       "attributes": {
+        "transform": "translate(436 112)"
+       },
+       "children": [
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "d": "M0 0 C-28 -22 -22 -50 4 -54 C6 -28 22 -16 0 0Z",
+          "fill": "#1f9d55",
+          "stroke": "#16121f",
+          "stroke-width": "7",
+          "stroke-linejoin": "round"
+         }
+        },
+        {
+         "type": "element",
+         "name": "path",
+         "attributes": {
+          "d": "M0 0 C30 -8 46 -32 34 -52 C14 -46 -4 -28 0 0Z",
+          "fill": "#1f9d55",
+          "stroke": "#16121f",
+          "stroke-width": "7",
+          "stroke-linejoin": "round"
+         }
+        },
+        {
+         "type": "element",
+         "name": "g",
+         "attributes": {
+          "fill": "#e5303a",
+          "stroke": "#16121f",
+          "stroke-width": "6"
+         },
+         "children": [
+          {
+           "type": "element",
+           "name": "circle",
+           "attributes": {
+            "cx": "-10",
+            "cy": "8",
+            "r": "11"
+           }
+          },
+          {
+           "type": "element",
+           "name": "circle",
+           "attributes": {
+            "cx": "12",
+            "cy": "12",
+            "r": "11"
+           }
+          },
+          {
+           "type": "element",
+           "name": "circle",
+           "attributes": {
+            "cx": "2",
+            "cy": "-6",
+            "r": "11"
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   }
+  }
+ },
+ "colors": {
+  "accent": {
+   "values": [
+    "#f2b632",
+    "#e8553a",
+    "#59a5ff",
+    "#12c95c",
+    "#ff7aa8",
+    "#00c8e0",
+    "#ff9a3c",
+    "#b99cff",
+    "#c4f000",
+    "#7ee081",
+    "#ffb3c7",
+    "#a0e7e5"
+   ]
+  }
+ }
+}

@@ -11,7 +11,7 @@ const b64 = (u: Uint8Array) => {
 export const wantsPng = (msg: Rpc) => msg.method === "tools/call" && (msg.params?.arguments as Json | undefined)?.format === "png";
 
 export async function handleMcpAsync(msg: Rpc, origin: string, allowPng = true): Promise<Json | null> {
-  const res = handleMcp(msg, origin);
+  const res = await handleMcp(msg, origin);
   const args = (msg.params?.arguments ?? {}) as Json;
   if (!res || !wantsPng(msg)) return res;
   const r = res.result as { isError?: boolean; content: Json[] } | undefined;
