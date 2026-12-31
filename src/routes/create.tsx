@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { ORIGIN } from "../lib/site";
 import { presets } from "../lib/presets";
+import { ApiPanel } from "../components/api-panel";
 import { A6nMark, Icon, REDO, UNDO } from "../components/brand";
 import { PNG_SIZES, STYLE_IDS, checkPicks, draw, resolved, imagePath, isStyle, loadStyle, type Loaded, type Picks, type StyleId } from "../lib/avatar";
 
@@ -29,6 +30,7 @@ const crop = (svg: string, id: StyleId, key: string) => {
 };
 const LOOKS = "looks";
 const COLOURS = "colours";
+const API = "api";
 const randomSeed = () => Math.random().toString(36).slice(2, 10);
 
 function StyleMenu({ id, onPick }: { id: StyleId; onPick: (next: StyleId) => void }) {
@@ -148,19 +150,20 @@ function Editor() {
         <StyleMenu id={id} onPick={pickStyle} />
         {nav(LOOKS, "Looks")}
         {nav(COLOURS, "Colours")}
+        {nav(API, "API")}
         <h3>Parts</h3>
         {parts.map((p) => nav(p.key, label(p.key)))}
       </nav>
 
       <section className="panel">
         <header>
-          <h2>{label(tab)}</h2>
+          <h2>{tab === API ? "API" : label(tab)}</h2>
           {part && picks[part.key] !== undefined && (
             <button className="chip" onClick={() => unset(part.key)}>
               Reset
             </button>
           )}
-          {!part && changed && (
+          {!part && tab !== API && changed && (
             <button className="chip" onClick={() => commit(kept)}>
               Reset all
             </button>
@@ -177,6 +180,7 @@ function Editor() {
             ))}
           </div>
         )}
+        {style && tab === API && <ApiPanel id={id} style={style} picks={picks} />}
         {style && tab === COLOURS && (
           <div className="colours">
             {colors.map((c) => {

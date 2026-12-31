@@ -1,7 +1,9 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { A6nMark, SiteHead } from "../components/brand";
-import { PNG_SIZES, STYLE_IDS, type StyleId } from "../lib/avatar";
+import { PNG_SIZES, STYLE_IDS, isStyle, loadStyle, type StyleId } from "../lib/avatar";
 import { TOOLS } from "../lib/mcp";
+import { SHEET_MAX } from "../lib/sheet";
+import { snippets } from "../lib/snippets";
 import { ORIGIN } from "../lib/site";
 
 // What each style is, and whose art it is. A new style will not typecheck until it is listed.
@@ -25,8 +27,9 @@ const TOC: [string, string][] = [
   ["editor", "Editor"],
   ["seeds", "Seeds"],
   ["mcp", "MCP tools"],
-  ["images", "Images"],
+  ["images", "HTTP API"],
   ["styles", "Styles"],
+  ["reference", "Option reference"],
   ["limits", "Limits"],
 ];
 
@@ -40,6 +43,14 @@ const REQUEST = `curl -s ${ORIGIN}/mcp -H 'content-type: application/json' -d '{
 }'`;
 
 export const Route = createFileRoute("/docs")({
+  validateSearch: (s: Record<string, unknown>): { style?: StyleId } => (typeof s.style === "string" && isStyle(s.style) ? { style: s.style } : {}),
+  loaderDeps: ({ search }) => search,
+  // Only the option names and values travel to the page, not the artwork.
+  loader: async ({ deps }) => {
+    const id = deps.style ?? "folk";
+    const { parts, colors } = await loadStyle(id);
+    return { id, parts, colors };
+  },
   head: () => ({
     meta: [
       { title: "Docs: Personas by a6n" },
@@ -50,6 +61,8 @@ export const Route = createFileRoute("/docs")({
 });
 
 function Docs() {
+  const { id, parts, colors } = Route.useLoaderData();
+  const navigate = Route.useNavigate();
   return (
     <div className="land">
       <SiteHead>
@@ -107,20 +120,33 @@ function Docs() {
           <section key={t.name}>
             <h3>{t.name}</h3>
             <p>{t.description}</p>
-            <p>
-              Arguments:{" "}
-              {Object.keys(t.inputSchema.properties).map((k, i) => (
-                <span key={k}>
-                  {i > 0 && ", "}
-                  <code>{k}</code>
-                  {(t.inputSchema.required as string[]).includes(k) ? "*" : ""}
-                </span>
-              ))}
-            </p>
+            {Object.keys(t.inputSchema.properties).length > 0 && (
+              <table>
+                <thead>
+                  <tr>
+                    <th>Argument</th>
+                    <th>Type</th>
+                    <th>Required</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {Object.entries(t.inputSchema.properties as Record<string, { type: string }>).map(([k, v]) => (
+                    <tr key={k}>
+                      <td>
+                        <code>{k}</code>
+                      </td>
+                      <td>{v.type}</td>
+                      <td>{(t.inputSchema.required as string[]).includes(k) ? "yes" : "no"}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
           </section>
         ))}
 
-        <h2 id="images">Images</h2>
+        <h2 id="images">HTTP API</h2>
+        <p>Every endpoint is a <code>GET</code>, needs no key, and allows any origin.</p>
         <table>
           <thead>
             <tr>
@@ -151,9 +177,63 @@ function Docs() {
             </tr>
           </tbody>
         </table>
-        <p>
-          Add <code>part=value</code> or <code>nameColor=rrggbb</code> to change a part or colour. Sizes: {PNG_SIZES.join(", ")}. Images are open to any origin, so you can use them in <code>&lt;img&gt;</code> tags.
-        </p>
+        <h3>Query parameters</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Value</th>
+            </tr>
+          </thead>
+          <tbody>
+            {[
+              ["seed", "Any text up to 64 characters."],
+              ["size", `${PNG_SIZES.join(", ")}. Default 512.`],
+              ["animate", "1 adds movement to SVG. PNG is a still."],
+              ["<part>", "A variant name of that part, or none where the part is optional."],
+              ["<name>Color", "Six hex digits without #, such as ff0000. Any colour, not only the palette."],
+              ["seeds", `Sheet only: 1 to ${SHEET_MAX} seeds separated by commas.`],
+              ["cols", "Sheet only: 1 to 6 columns. Default up to 4."],
+            ].map(([name, value]) => (
+              <tr key={name}>
+                <td>
+                  <code>{name}</code>
+                </td>
+                <td>{value}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+
+        <h3>Responses</h3>
+        <table>
+          <tbody>
+            {[
+              ["200", "The image or schema, cached for one day."],
+              ["400", "An unknown option, a bad value, size or seed list. The body says which."],
+              ["404", "No such style."],
+              ["429", "Rate limited. Retry after 60 seconds."],
+            ].map(([code, meaning]) => (
+              <tr key={code}>
+                <td>
+                  <code>{code}</code>
+                </td>
+                <td>{meaning}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+
+        <h3>Examples</h3>
+        <p>The editor’s API tab writes these for the avatar you have open.</p>
+        {snippets("mood", { seed: "ana", mouth: "grin" }, { type: "svg", size: 256 }).map((e) => (
+          <div key={e.name}>
+            <p>{e.name}</p>
+            <pre>
+              <code>{e.code}</code>
+            </pre>
+          </div>
+        ))}
 
         <h2 id="styles">Styles</h2>
         <p>Each name links to the style’s options. Add <code>animate=1</code> to an SVG link for movement; PNG is a still.</p>
@@ -169,6 +249,56 @@ function Docs() {
             </figure>
           ))}
         </div>
+
+        <h2 id="reference">Option reference</h2>
+        <p>
+          <label>
+            Style{" "}
+            <select value={id} onChange={(e) => navigate({ search: { style: e.target.value as StyleId }, hash: "reference", replace: true, resetScroll: false })}>
+              {STYLE_IDS.map((s) => (
+                <option key={s} value={s}>
+                  {s}
+                </option>
+              ))}
+            </select>
+          </label>{" "}
+          <Link to="/create" search={{ style: id }}>
+            Open in the editor
+          </Link>
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th>Parameter</th>
+              <th>Values</th>
+            </tr>
+          </thead>
+          <tbody>
+            {parts.map((p) => (
+              <tr key={p.key}>
+                <td>
+                  <code>{p.key}</code>
+                </td>
+                <td>{[...(p.optional ? ["none"] : []), ...p.variants.filter((v) => v !== "none")].join(", ")}</td>
+              </tr>
+            ))}
+            {colors.map((c) => (
+              <tr key={c.key}>
+                <td>
+                  <code>{c.key}</code>
+                </td>
+                <td>
+                  {c.palette.map((hex) => (
+                    <span key={hex} className="hex">
+                      <i style={{ background: hex }} />
+                      {hex.slice(1)}
+                    </span>
+                  ))}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
 
         <h2 id="limits">Limits</h2>
         <ul>

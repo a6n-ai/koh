@@ -19,6 +19,10 @@ own renderer.
 /create?style=<style>&seed=ana   the editor
 ```
 
+The full API and every option of every style are at
+[koh.a6n.ai/docs](https://koh.a6n.ai/docs); the editor’s API tab writes the
+snippets for the avatar you have open.
+
 ## Use it from an AI agent
 ```sh
 claude mcp add --transport http koh https://koh.a6n.ai/mcp
