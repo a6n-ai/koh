@@ -134,7 +134,7 @@ function Docs() {
           <li>Rate limits answer 429 with <code>retry-after: 60</code>.</li>
         </ul>
         <p>
-          Source on <a href="https://github.com/spark/koh">GitHub</a>, AGPL-3.0.
+          Source on <a href="https://github.com/a6n-ai/koh">GitHub</a>, AGPL-3.0.
         </p>
       </main>
       <footer className="land-foot">

@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { ORIGIN } from "../lib/site";
 import { presets } from "../lib/presets";
 import { A6nMark, Icon, REDO, UNDO } from "../components/brand";
-import { PNG_SIZES, STYLE_IDS, checkPicks, draw, resolved, withPaint, imagePath, isStyle, loadStyle, type Loaded, type Picks, type StyleId } from "../lib/avatar";
+import { PNG_SIZES, STYLE_IDS, checkPicks, draw, resolved, imagePath, isStyle, loadStyle, type Loaded, type Picks, type StyleId } from "../lib/avatar";
 
 export const Route = createFileRoute("/create")({
   validateSearch: (s: Record<string, unknown>) => Object.fromEntries(Object.entries(s).map(([k, v]) => [k, String(v)])) as Record<string, string>,
@@ -23,15 +23,10 @@ const uri = (svg: string) => `data:image/svg+xml,${encodeURIComponent(svg)}`;
 // folk thumbnails zoom to the part, so eyes and noses are big enough to tell apart.
 // Zoomed to the part, so eyes and noses are big enough to tell apart. Folk draws on a 200 box.
 const CROPS: Record<string, string> = { eyes: "50 52 70 70", eyebrows: "50 40 70 70", nose: "60 72 50 50", mouth: "54 82 64 64", glasses: "42 45 86 86", facialHair: "40 65 90 90" };
-// Objects put their faces at different heights, so tool thumbnails zoom less.
-const TOOL_CROPS: Record<string, string> = { eyes: "128 128 256 256", mouth: "128 144 256 256", blush: "128 128 256 256" };
 const crop = (svg: string, id: StyleId, key: string) => {
-  const box = id === "folk" ? CROPS[key] : id === "kit" ? TOOL_CROPS[key] : undefined;
+  const box = id === "folk" ? CROPS[key] : undefined;
   return box ? svg.replace(/viewBox="[^"]*"/, `viewBox="${box}"`) : svg;
 };
-// A fill sits with its colour in the Colours tab.
-const PAINT_OF: Record<string, string> = { accentColor: "fill" };
-const PAINTS = Object.values(PAINT_OF);
 const LOOKS = "looks";
 const COLOURS = "colours";
 const randomSeed = () => Math.random().toString(36).slice(2, 10);
@@ -117,11 +112,7 @@ function Editor() {
     history.replaceState(null, "", `?style=${id}&${query}`);
   }, [id, query]);
 
-  // A newly picked colour switches its paint on, even if another paint was chosen before.
-  const set = (k: string, v: string) => {
-    const rest = Object.fromEntries(Object.entries(picks).filter(([p]) => p !== PAINT_OF[k]));
-    commit(style ? withPaint(style, { ...rest, [k]: v }) : { ...rest, [k]: v });
-  };
+  const set = (k: string, v: string) => commit({ ...picks, [k]: v });
   // What a new look or a reset carries over.
   const kept: Picks = { seed: picks.seed ?? "koh", ...(picks.animate && { animate: picks.animate }) };
   const unset = (...keys: string[]) => commit(Object.fromEntries(Object.entries(picks).filter(([k]) => !keys.includes(k))));
@@ -132,7 +123,7 @@ function Editor() {
     setHist({ past: [], now: kept, future: [] });
   };
 
-  const parts = style?.parts.filter((p) => !PAINTS.includes(p.key)) ?? [];
+  const parts = style?.parts ?? [];
   const colors = style?.colors.filter((c) => c.palette.length > 1) ?? [];
   const part = parts.find((p) => p.key === tab);
   const shown = style ? resolved(style, picks) : {};
@@ -179,7 +170,7 @@ function Editor() {
         {style && tab === LOOKS && (
           <div className="grid">
             {presets(id, style).map((p) => (
-              <button key={p.name} className="tile look" title={p.name} onClick={() => commit({ ...kept, ...withPaint(style, p.picks) })}>
+              <button key={p.name} className="tile look" title={p.name} onClick={() => commit({ ...kept, ...p.picks })}>
                 <img src={thumb({ seed: picks.seed ?? "koh", ...p.picks })} alt="" loading="lazy" />
                 <span>{p.name}</span>
               </button>
@@ -189,20 +180,10 @@ function Editor() {
         {style && tab === COLOURS && (
           <div className="colours">
             {colors.map((c) => {
-              const paint = style.parts.find((p) => p.key === PAINT_OF[c.key]);
               const value = picks[c.key] ? `#${picks[c.key]}` : undefined;
               return (
                 <fieldset key={c.key}>
                   <legend>{label(c.key.replace(/Color$/, ""))}</legend>
-                  {paint && (
-                    <div className="paints">
-                      {paint.variants.map((v) => (
-                        <button key={v} className={"chip" + (shown[paint.key] === v ? " on" : "")} onClick={() => set(paint.key, v)}>
-                          {label(v)}
-                        </button>
-                      ))}
-                    </div>
-                  )}
                   <div className="swatches">
                     {c.palette.map((hex) => (
                       <button key={hex} title={hex} aria-label={`${label(c.key)} ${hex}`} className={"bgdot" + (value === hex ? " on" : "")} style={{ background: hex }} onClick={() => set(c.key, hex.slice(1))} />

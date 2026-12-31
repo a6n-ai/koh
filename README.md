@@ -41,13 +41,13 @@ pnpm build
 - `src/lib/styles/`: the style definitions.
 - `src/lib/avatar.ts`: the style list, option checks and schemas.
 - `src/lib/render.ts`: turns a definition into SVG.
+- `scripts/build-kit.ts`: writes `kit.json` from Lucide icons.
 - `src/lib/mcp.ts`, `src/routes/mcp.ts`: the MCP server.
 - `src/routes/create.tsx`: the editor, built from each style's definition.
 
 ## Art
 Folk and Spark are based on "Jonna" and "Gaze" by
-[DiceBear](https://www.dicebear.com/styles/), both CC0 1.0. Kit is original
-to this repo, except bodies derived from [Lucide](https://lucide.dev/license)
+[DiceBear](https://www.dicebear.com/styles/), both CC0 1.0. Kit is built from [Lucide](https://lucide.dev/license)
 icons (ISC, Copyright (c) Lucide Contributors). The other styles are CC0 artwork
 from DiceBear.
 

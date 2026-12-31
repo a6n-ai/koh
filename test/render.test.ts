@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { STYLE_IDS, draw, loadStyle } from "../src/lib/avatar";
 
 const DIR = new URL("../src/lib/styles/", import.meta.url);
-const ELEMENTS = ["circle", "clipPath", "defs", "ellipse", "g", "line", "linearGradient", "mask", "path", "pattern", "polyline", "rect", "stop"];
+const ELEMENTS = ["circle", "clipPath", "defs", "ellipse", "g", "line", "linearGradient", "mask", "path", "pattern", "polygon", "polyline", "rect", "stop"];
 const only = (value: object | undefined, allowed: string[], where: string) => expect(Object.keys(value ?? {}).filter((k) => !allowed.includes(k)), where).toEqual([]);
 
 describe("renderer", () => {
@@ -52,7 +52,7 @@ describe("renderer", () => {
         "crew": "9eab4cae9b0e1050",
         "folk": "1d25a13b28a84c22",
         "ink": "78fac6c1351a991f",
-        "kit": "7d79dde5cc23f26f",
+        "kit": "e809a9cfa0231125",
         "pebble": "21163c5d22216480",
         "sketch": "4003fb0a2f771db8",
         "spark": "9c3a818f66332c05",

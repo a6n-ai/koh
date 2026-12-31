@@ -20,15 +20,9 @@ const CURATED: Partial<Record<StyleId, Preset[]>> = {
     look("Cool", { glasses: "shades", clothes: "hoodie", mouth: "smirk" }),
   ],
   "kit": [
-    look("Classic", { accentColor: "f2b632", eyes: "dot", mouth: "smile", extra: "none", backgroundColor: "ffffff" }),
-    look("Gradient", { fill: "grad0", eyes: "dot", mouth: "smile", blush: "none", extra: "none", backgroundColor: "ffffff" }),
-    look("Happy", { accentColor: "ff7aa8", eyes: "happy", mouth: "grin", blush: "blush", backgroundColor: "ffd5dc" }),
-    look("Wink", { accentColor: "59a5ff", eyes: "wink", mouth: "tongue", backgroundColor: "b6e3f4" }),
-    look("Calm", { accentColor: "7ee081", eyes: "closed", mouth: "smile", extra: "none", backgroundColor: "d1d4f9" }),
-    look("Surprised", { accentColor: "ff9a3c", eyes: "big", mouth: "o", backgroundColor: "ffdfbf" }),
-    look("Sparkle", { accentColor: "b99cff", eyes: "happy", mouth: "smile", extra: "sparkle", backgroundColor: "c0aede" }),
-    look("Plain", { eyes: "none", mouth: "none", blush: "none", extra: "none", backgroundColor: "ffffff" }),
-  ],
+    ["Indigo", "4f46e5"], ["Violet", "7c3aed"], ["Pink", "db2777"], ["Rose", "e11d48"], ["Orange", "ea580c"], ["Amber", "d97706"],
+    ["Green", "16a34a"], ["Teal", "0d9488"], ["Sky", "0284c7"], ["Blue", "2563eb"], ["Slate", "475569"], ["Ink", "16121f"],
+  ].map(([name, tileColor]) => look(name, { tileColor })),
 };
 
 export function presets(id: StyleId, s: Loaded): Preset[] {

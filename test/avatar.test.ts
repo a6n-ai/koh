@@ -43,7 +43,7 @@ describe("avatar styles", () => {
   }, 30000);
 
   it("shows a picked colour whatever paint the seed chose", async () => {
-    for (const [id, key] of [["folk", "skinColor"], ["folk", "hairColor"], ["kit", "accentColor"]] as const) {
+    for (const [id, key] of [["folk", "skinColor"], ["folk", "hairColor"], ["kit", "tileColor"]] as const) {
       const s = await loadStyle(id);
       for (let i = 0; i < 10; i++) {
         const base = { seed: `c${i}`, hair: "curtains" };
@@ -56,7 +56,7 @@ describe("avatar styles", () => {
   it("gives different drawings different ids", async () => {
     const s = await loadStyle("kit");
     const ids = (v: string) => [...v.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]);
-    const a = draw(s, { seed: "a", accentColor: "ff0000" }), b = draw(s, { seed: "a", accentColor: "00ff00" });
+    const a = draw(s, { seed: "a", tileColor: "ff0000" }), b = draw(s, { seed: "a", tileColor: "00ff00" });
     expect(ids(a).filter((i) => ids(b).includes(i))).toEqual([]);
   });
 

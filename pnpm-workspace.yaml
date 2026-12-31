@@ -3,3 +3,10 @@ allowBuilds:
   workerd: true
   "@tanstack/react-router": false
   "@tanstack/react-start": false
+
+# Dependabot: ws DoS fixes, until miniflare asks for it itself.
+minimumReleaseAgeExclude:
+  - lucide-static@1.98.0
+
+overrides:
+  ws@8: ^8.23.4

@@ -20,7 +20,7 @@ describe("mcp", () => {
   });
 
   it("lists options, variants and a team sheet", async () => {
-    expect((await body("list_options", { style: "kit" })).properties.object.enum).toContain("bell");
+    expect((await body("list_options", { style: "kit" })).properties.icon.enum).toContain("bell");
     expect((await body("avatar_variants", { style: "spark", count: 3, seed: "v" })).avatars).toHaveLength(3);
     expect((await body("team_sheet", { style: "spark", seeds: ["ana", "bo"] })).sheetUrl).toBe("https://x/sheet/spark.png?seeds=ana%2Cbo&cols=2");
   });

@@ -51,15 +51,6 @@ export function checkPicks(s: Loaded, picks: Picks): string | null {
   return null;
 }
 
-// kit's accent only shows on its solid paint, so picking a colour picks that paint too.
-const PAINT: Record<string, [part: string, variant: string]> = { accentColor: ["fill", "accent"] };
-
-export function withPaint(s: Loaded, picks: Picks): Picks {
-  const out = { ...picks };
-  for (const [color, [part, variant]] of Object.entries(PAINT)) if (color in out && !(part in out) && s.parts.some((p) => p.key === part)) out[part] = variant;
-  return out;
-}
-
 // SVGs inlined on one page share ids, so each drawing gets its own.
 function ownIds(svg: string): string {
   let h = 2166136261;
@@ -71,7 +62,7 @@ function ownIds(svg: string): string {
 function options(s: Loaded, picks: Picks): Options {
   const variants: Record<string, string | null> = {};
   const colors: Record<string, string> = {};
-  for (const [k, v] of Object.entries(withPaint(s, picks))) {
+  for (const [k, v] of Object.entries(picks)) {
     const part = s.parts.find((p) => p.key === k);
     if (part) variants[k] = v === "none" && part.optional ? null : v;
     else if (s.colors.some((c) => c.key === k)) colors[k.slice(0, -5)] = `#${v}`;
