@@ -2,6 +2,7 @@
 import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
 import "@fontsource-variable/geist";
 import css from "../styles.css?url";
+import { Providers } from "../components/providers";
 
 export const Route = createRootRoute({
   head: () => ({
@@ -38,7 +39,9 @@ export const Route = createRootRoute({
         <HeadContent />
       </head>
       <body>
-        <Outlet />
+        <Providers>
+          <Outlet />
+        </Providers>
         <Scripts />
       </body>
     </html>

@@ -1,80 +1,49 @@
-import { Link } from "@tanstack/react-router";
+import { CodeBlock } from "@astryxdesign/core/CodeBlock";
+import { HStack } from "@astryxdesign/core/HStack";
+import { Link } from "@astryxdesign/core/Link";
+import { SegmentedControl, SegmentedControlItem } from "@astryxdesign/core/SegmentedControl";
+import { Selector } from "@astryxdesign/core/Selector";
+import { Code } from "@astryxdesign/core/Code";
+import { Heading } from "@astryxdesign/core/Heading";
+import { Text } from "@astryxdesign/core/Text";
+import { VStack } from "@astryxdesign/core/VStack";
 import { useState } from "react";
 import { PNG_SIZES, type Loaded, type Picks, type StyleId } from "../lib/avatar";
 import { snippets, type Output } from "../lib/snippets";
+import { Rows } from "./rows";
 
 export function ApiPanel({ id, style, picks }: { id: StyleId; style: Loaded; picks: Picks }) {
   const [out, setOut] = useState<Output>({ type: "svg", size: 256 });
-  const [copied, setCopied] = useState("");
-  const rows: [string, number][] = [...style.parts.map((p): [string, number] => [p.key, p.variants.length]), ...style.colors.map((c): [string, number] => [c.key, c.palette.length])];
+  const keys: [string, number][] = [...style.parts.map((p): [string, number] => [p.key, p.variants.length]), ...style.colors.map((c): [string, number] => [c.key, c.palette.length])];
+  const value = (set: string | undefined, fallback: string) => set ?? <Text color="secondary">{fallback}</Text>;
   return (
-    <div className="api">
-      <div className="chips-row">
-        {(["svg", "png"] as const).map((type) => (
-          <button key={type} className={"chip" + (out.type === type ? " on" : "")} aria-pressed={out.type === type} onClick={() => setOut({ ...out, type })}>
-            {type.toUpperCase()}
-          </button>
-        ))}
-        <select aria-label="Size in pixels" value={out.size} onChange={(e) => setOut({ ...out, size: Number(e.target.value) })}>
-          {PNG_SIZES.map((n) => (
-            <option key={n} value={n}>
-              {n} px
-            </option>
-          ))}
-        </select>
-      </div>
-      {out.type === "png" && picks.animate && <p>PNG is a still. Use SVG to keep the movement, or add t=seconds for one frame of it.</p>}
+    <VStack gap={4}>
+      <HStack gap={2} justify="between" align="center">
+        <SegmentedControl label="Image type" size="sm" value={out.type} onChange={(type) => setOut({ ...out, type: type as Output["type"] })}>
+          <SegmentedControlItem value="svg" label="SVG" />
+          <SegmentedControlItem value="png" label="PNG" />
+        </SegmentedControl>
+        <Selector label="Size in pixels" isLabelHidden size="sm" options={PNG_SIZES.map((n) => ({ value: String(n), label: `${n} px` }))} value={String(out.size)} onChange={(n) => setOut({ ...out, size: Number(n) })} />
+      </HStack>
+      {out.type === "png" && picks.animate && <Text color="secondary">PNG is a still. Use SVG to keep the movement, or add t=seconds for one frame of it.</Text>}
       {snippets(id, picks, out).map((s) => (
-        <section key={s.name}>
-          <header>
-            <h3>{s.name}</h3>
-            <button
-              className="chip"
-              onClick={() => {
-                navigator.clipboard.writeText(s.code);
-                setCopied(s.name);
-                setTimeout(() => setCopied(""), 1200);
-              }}
-            >
-              {copied === s.name ? "Copied ✓" : "Copy"}
-            </button>
-          </header>
-          <pre>
-            <code>{s.code}</code>
-          </pre>
-        </section>
+        <CodeBlock key={s.name} title={s.name} code={s.code} size="sm" width="100%" isWrapped hasLanguageLabel={false} />
       ))}
-      <h3>Options</h3>
-      <table>
-        <tbody>
-          <tr>
-            <td>
-              <code>seed</code>
-            </td>
-            <td>{picks.seed}</td>
-          </tr>
-          {rows.map(([key, n]) => (
-            <tr key={key}>
-              <td>
-                <code>{key}</code>
-              </td>
-              <td>{picks[key] ?? <span>from seed · {n} choices</span>}</td>
-            </tr>
-          ))}
-          <tr>
-            <td>
-              <code>animate</code>
-            </td>
-            <td>{picks.animate ?? <span>off</span>}</td>
-          </tr>
-        </tbody>
-      </table>
-      <p>
-        <Link to="/docs" search={{ style: id }} hash="reference">
-          Every value
-        </Link>{" "}
-        · <a href={`/s/${id}.json`}>JSON Schema</a>
-      </p>
-    </div>
+      <Heading level={3}>Options</Heading>
+      <Rows
+        head={["Option", "Value"]}
+        rows={[
+          [<Code>seed</Code>, picks.seed],
+          ...keys.map(([key, n]) => [<Code>{key}</Code>, value(picks[key], `from seed · ${n} choices`)]),
+          [<Code>animate</Code>, value(picks.animate, "off")],
+        ]}
+      />
+      <HStack gap={2}>
+        <Link href={`/docs?style=${id}#reference`}>Every value</Link>
+        <Link href={`/s/${id}.json`} target="_blank">
+          JSON Schema
+        </Link>
+      </HStack>
+    </VStack>
   );
 }

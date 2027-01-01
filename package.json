@@ -12,8 +12,11 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@astryxdesign/core": "^0.7.36",
+    "@astryxdesign/theme-neutral": "^0.7.36",
     "@fontsource-variable/geist": "^5.3.1",
     "@resvg/resvg-wasm": "^2.6.2",
+    "@stylexjs/stylex": "^0.19.2",
     "@tanstack/react-router": "~1.170.46",
     "@tanstack/react-start": "~1.169.7",
     "mediabunny": "^1.66.8",
@@ -21,6 +24,7 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@astryxdesign/cli": "^0.7.36",
     "@cloudflare/vite-plugin": "^1.72.1",
     "@resvg/resvg-js": "^2.6.2",
     "@types/react": "^19.3.3",

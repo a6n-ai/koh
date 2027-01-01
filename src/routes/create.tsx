@@ -1,9 +1,28 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { AppShell } from "@astryxdesign/core/AppShell";
+import { Button } from "@astryxdesign/core/Button";
+import { Center } from "@astryxdesign/core/Center";
+import { ClickableCard } from "@astryxdesign/core/ClickableCard";
+import { DropdownMenu } from "@astryxdesign/core/DropdownMenu";
+import { Grid } from "@astryxdesign/core/Grid";
+import { HStack } from "@astryxdesign/core/HStack";
+import { Heading } from "@astryxdesign/core/Heading";
+import { IconButton } from "@astryxdesign/core/IconButton";
+import { Layout, LayoutContent, LayoutPanel } from "@astryxdesign/core/Layout";
+import { SelectableCard } from "@astryxdesign/core/SelectableCard";
+import { Selector } from "@astryxdesign/core/Selector";
+import { SideNav, SideNavItem, SideNavSection } from "@astryxdesign/core/SideNav";
+import { StatusDot } from "@astryxdesign/core/StatusDot";
+import { Text } from "@astryxdesign/core/Text";
+import { TextInput } from "@astryxdesign/core/TextInput";
+import { ToggleButton } from "@astryxdesign/core/ToggleButton";
+import { VStack } from "@astryxdesign/core/VStack";
+import { useMediaQuery } from "@astryxdesign/core/hooks";
+import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { ORIGIN } from "../lib/site";
 import { presets } from "../lib/presets";
 import { ApiPanel } from "../components/api-panel";
-import { A6nMark, Icon, REDO, UNDO } from "../components/brand";
+import { Brand, CLOSE, Icon, REDO, UNDO } from "../components/brand";
 import { PNG_SIZES, STYLE_IDS, checkPicks, draw, resolved, imagePath, isStyle, loadStyle, type Loaded, type Picks, type StyleId } from "../lib/avatar";
 import { KINDS, exportVideo, type Kind } from "../lib/video";
 
@@ -34,42 +53,22 @@ const COLOURS = "colours";
 const API = "api";
 const randomSeed = () => Math.random().toString(36).slice(2, 10);
 
-function StyleMenu({ id, onPick }: { id: StyleId; onPick: (next: StyleId) => void }) {
-  const [open, setOpen] = useState(false);
+function StylePicker({ id, onPick }: { id: StyleId; onPick: (next: StyleId) => void }) {
   const [thumbs, setThumbs] = useState<Partial<Record<StyleId, string>>>({});
+  // Only the open style is loaded until the list is reached for.
+  const [all, setAll] = useState(false);
   useEffect(() => {
-    for (const s of open ? STYLE_IDS : [id]) loadStyle(s).then((l) => setThumbs((t) => ({ ...t, [s]: uri(draw(l, { seed: "koh" })) })));
-  }, [open, id]);
+    for (const s of all ? STYLE_IDS : [id]) loadStyle(s).then((l) => setThumbs((t) => ({ ...t, [s]: uri(draw(l, { seed: "koh" })) })));
+  }, [all, id]);
+  const options = STYLE_IDS.map((s) => ({ value: s, label: label(s), icon: thumbs[s] ? <img className="style-thumb" src={thumbs[s]} alt="" /> : undefined }));
   return (
-    <div className="style-menu">
-      <button className="style-current" aria-expanded={open} aria-label="Avatar style" onClick={() => setOpen((o) => !o)}>
-        {thumbs[id] ? <img src={thumbs[id]} alt="" /> : <i />}
-        <span>{label(id)}</span>
-        <b aria-hidden="true">▾</b>
-      </button>
-      {open && (
-        <>
-          <button className="scrim" aria-label="Close style list" onClick={() => setOpen(false)} />
-          <div className="style-list">
-            {STYLE_IDS.map((s) => (
-              <button
-                key={s}
-                className={s === id ? "on" : ""}
-                onClick={() => {
-                  setOpen(false);
-                  onPick(s);
-                }}
-              >
-                {thumbs[s] ? <img src={thumbs[s]} alt="" /> : <i />}
-                <span>{label(s)}</span>
-              </button>
-            ))}
-          </div>
-        </>
-      )}
-    </div>
+    <VStack onPointerEnter={() => setAll(true)} onFocus={() => setAll(true)}>
+      <Selector label="Avatar style" isLabelHidden options={options} value={id} onChange={(s) => s && isStyle(s) && onPick(s)} />
+    </VStack>
   );
 }
+
+const download = (href: string, name: string) => Object.assign(document.createElement("a"), { href, download: name }).click();
 
 function Editor() {
   // A frame time freezes the picture, which an editor never wants.
@@ -80,7 +79,7 @@ function Editor() {
   const [loaded, setLoaded] = useState<{ id: StyleId; style: Loaded } | null>(null);
   const style = loaded?.id === id ? loaded.style : null;
   const [tab, setTab] = useState(LOOKS);
-  const [menu, setMenu] = useState(false);
+  const phone = useMediaQuery("(max-width: 880px)");
   // What a video export is doing, or why it failed.
   const [video, setVideo] = useState("");
   const [copied, setCopied] = useState(false);
@@ -104,7 +103,7 @@ function Editor() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (!(e.metaKey || e.ctrlKey) || e.key.toLowerCase() !== "z" || e.target instanceof HTMLInputElement) return;
+      if (!(e.metaKey || e.ctrlKey) || e.key.toLowerCase() !== "z" || (e.target instanceof HTMLInputElement && e.target.type === "text")) return;
       e.preventDefault();
       if (e.shiftKey) redo();
       else undo();
@@ -149,152 +148,163 @@ function Editor() {
   const changed = Object.keys(picks).some((k) => k !== "seed" && k !== "animate");
   const thumb = ({ animate: _still, ...next }: Picks, key = "") => uri(crop(draw(style!, next), id, key));
   const nav = (key: string, text: string) => (
-    <button key={key} className={"cat" + (tab === key ? " on" : "")} aria-current={tab === key} onClick={() => setTab(key)}>
-      {text}
-      {picks[key] !== undefined && <i className="dot" title="Changed" />}
-    </button>
+    <SideNavItem key={key} label={text} isSelected={tab === key} onClick={() => setTab(key)} endContent={picks[key] === undefined ? undefined : <StatusDot variant="accent" label="Changed" />} />
   );
 
-  return (
-    <div className="app">
-      <nav className="rail">
-        <Link to="/" className="brand" aria-label="a6n koh home">
-          <A6nMark size={26} />
-          <span className="brand-name">a6n</span>
-          <span className="brand-sep" />
-          <span className="brand-product">koh</span>
-        </Link>
-        <StyleMenu id={id} onPick={pickStyle} />
+  const sideNav = (
+    <SideNav header={<Brand href="/" label="a6n koh home" />} topContent={<StylePicker id={id} onPick={pickStyle} />}>
+      <SideNavSection title="Avatar" isHeaderHidden>
         {nav(LOOKS, "Looks")}
         {nav(COLOURS, "Colours")}
         {nav(API, "API")}
-        <h3>Parts</h3>
-        {parts.map((p) => nav(p.key, label(p.key)))}
-      </nav>
+      </SideNavSection>
+      <SideNavSection title="Parts">{parts.map((p) => nav(p.key, label(p.key)))}</SideNavSection>
+    </SideNav>
+  );
 
-      <section className="panel">
-        <header>
-          <h2>{tab === API ? "API" : label(tab)}</h2>
-          {part && picks[part.key] !== undefined && (
-            <button className="chip" onClick={() => unset(part.key)}>
-              Reset
-            </button>
-          )}
-          {!part && tab !== API && changed && (
-            <button className="chip" onClick={() => commit(kept)}>
-              Reset all
-            </button>
-          )}
-        </header>
-        {!style && <p className="loading">Loading…</p>}
-        {style && tab === LOOKS && (
-          <div className="grid">
-            {presets(id, style).map((p) => (
-              <button key={p.name} className="tile look" title={p.name} onClick={() => commit({ ...kept, ...p.picks })}>
-                <img src={thumb({ seed: picks.seed ?? "koh", ...p.picks })} alt="" loading="lazy" />
-                <span>{p.name}</span>
-              </button>
-            ))}
-          </div>
-        )}
-        {style && tab === API && <ApiPanel id={id} style={style} picks={picks} />}
-        {style && tab === COLOURS && (
-          <div className="colours">
-            {colors.map((c) => {
-              const value = picks[c.key] ? `#${picks[c.key]}` : undefined;
-              return (
-                <fieldset key={c.key}>
-                  <legend>{label(c.key.replace(/Color$/, ""))}</legend>
-                  <div className="swatches">
-                    {c.palette.map((hex) => (
-                      <button key={hex} title={hex} aria-label={`${label(c.key)} ${hex}`} className={"bgdot" + (value === hex ? " on" : "")} style={{ background: hex }} onClick={() => set(c.key, hex.slice(1))} />
-                    ))}
-                    <label className={"bgdot custom" + (value && !c.palette.includes(value) ? " on" : "")} title="Any colour" style={value && !c.palette.includes(value) ? { background: value } : undefined}>
-                      <input type="color" aria-label={`Any ${label(c.key)}`} value={value ?? c.palette[0]} onChange={(e) => set(c.key, e.target.value.slice(1))} />
-                    </label>
-                  </div>
-                </fieldset>
-              );
-            })}
-          </div>
-        )}
-        {style && part && (
-          <div className="grid">
-            {[...(part.optional ? ["none"] : []), ...part.variants.filter((v) => !(part.optional && v === "none"))].map((v) => (
-              <button key={v} title={label(v)} aria-label={`${part.key} ${v}`} aria-pressed={shown[part.key] === v} className={"tile" + (shown[part.key] === v ? " on" : "")} onClick={() => set(part.key, v)}>
-                {v === "none" ? <span className="none">None</span> : <img src={thumb({ ...picks, ...(id === "folk" && part.key === "eyes" ? { glasses: "none" } : {}), [part.key]: v }, part.key)} alt="" loading="lazy" />}
-              </button>
-            ))}
-          </div>
-        )}
-      </section>
-
-      <main className="stage">
-        <Link to="/" className="close-btn" aria-label="Close editor" title="Close">
-          ×
-        </Link>
-        <div className="save">
-          <button className="btn primary" aria-expanded={menu} onClick={() => setMenu((m) => !m)}>
-            Save ›
-          </button>
-          {menu && (
-            <div className="menu" onClick={() => setMenu(false)}>
-              <div className="menu-label">PNG</div>
-              <div className="sizes">
-                {PNG_SIZES.map((n) => (
-                  <a key={n} href={imagePath(id, picks, "png", n)} download={`${id}-${n}.png`}>
-                    {n}
-                  </a>
+  const options = (
+    <VStack gap={4}>
+      <HStack justify="between" align="center">
+        <Heading level={2}>{tab === API ? "API" : label(tab)}</Heading>
+        {part && picks[part.key] !== undefined && <Button label="Reset" size="sm" onClick={() => unset(part.key)} />}
+        {!part && tab !== API && changed && <Button label="Reset all" size="sm" onClick={() => commit(kept)} />}
+      </HStack>
+      {!style && <Text color="secondary">Loading…</Text>}
+      {style && tab === LOOKS && (
+        <Grid columns={3} gap={2}>
+          {presets(id, style).map((p) => (
+            <ClickableCard key={p.name} label={p.name} padding={2} onClick={() => commit({ ...kept, ...p.picks })}>
+              <VStack gap={1} align="center">
+                <img className="tile-art" src={thumb({ seed: picks.seed ?? "koh", ...p.picks })} alt="" loading="lazy" />
+                <Text type="supporting">{p.name}</Text>
+              </VStack>
+            </ClickableCard>
+          ))}
+        </Grid>
+      )}
+      {style && tab === API && <ApiPanel id={id} style={style} picks={picks} />}
+      {style && tab === COLOURS &&
+        colors.map((c) => {
+          const value = picks[c.key] ? `#${picks[c.key]}` : undefined;
+          const custom = value && !c.palette.includes(value);
+          return (
+            <VStack key={c.key} gap={2}>
+              <Text type="label">{label(c.key.replace(/Color$/, ""))}</Text>
+              <HStack gap={2} wrap="wrap">
+                {/* Swatches show avatar colour data, which no design token covers. */}
+                {c.palette.map((hex) => (
+                  <button key={hex} title={hex} aria-label={`${label(c.key)} ${hex}`} aria-pressed={value === hex} className="bgdot" style={{ background: hex }} onClick={() => set(c.key, hex.slice(1))} />
                 ))}
-              </div>
-              <a href={imagePath(id, picks)} download={`${id}.svg`}>
-                Download SVG
-              </a>
-              <div className="menu-label">Animation, 1024 px</div>
-              {(Object.keys(KINDS) as Kind[]).map((kind) => (
-                <button key={kind} onClick={() => save(kind)}>
-                  {KINDS[kind].label}
-                </button>
-              ))}
-            </div>
-          )}
-          {video && <p role="status">{video}</p>}
-        </div>
-        <div className="circle">
-          <div className="disc" />
-          <div className="art">{style && <img src={uri(draw(style, picks))} alt={`${label(id)} avatar`} />}</div>
-        </div>
-        <div className="actions">
-          <button className="btn primary big" onClick={() => commit({ ...picks, seed: randomSeed() })} title="Same look, new person">
-            Shuffle
-          </button>
-          <button
-            className="btn big"
-            onClick={() => {
-              navigator.clipboard.writeText(location.href);
-              setCopied(true);
-              setTimeout(() => setCopied(false), 1200);
-            }}
-          >
-            {copied ? "Copied ✓" : "Copy link"}
-          </button>
-          <button className={"btn big" + (picks.animate ? " on" : "")} aria-pressed={!!picks.animate} onClick={() => (picks.animate ? unset("animate") : commit({ ...picks, animate: "1" }))}>
-            Animate
-          </button>
-        </div>
-        <label className="seed-field">
-          Name or seed
-          <input className="seed" value={picks.seed ?? ""} maxLength={64} onChange={(e) => commit({ ...picks, seed: e.target.value })} />
-        </label>
-        <div className="history">
-          <button className="icon-btn" title="Undo" aria-label="Undo" disabled={!hist.past.length} onClick={undo}>
-            <Icon d={UNDO} />
-          </button>
-          <button className="icon-btn" title="Redo" aria-label="Redo" disabled={!hist.future.length} onClick={redo}>
-            <Icon d={REDO} />
-          </button>
-        </div>
-      </main>
-    </div>
+                <label className="bgdot custom" title="Any colour" data-on={custom || undefined} style={custom ? { background: value } : undefined}>
+                  <input type="color" aria-label={`Any ${label(c.key)}`} value={value ?? c.palette[0]} onChange={(e) => set(c.key, e.target.value.slice(1))} />
+                </label>
+              </HStack>
+            </VStack>
+          );
+        })}
+      {style && part && (
+        <Grid columns={3} gap={2}>
+          {[...(part.optional ? ["none"] : []), ...part.variants.filter((v) => !(part.optional && v === "none"))].map((v) => (
+            <SelectableCard key={v} label={`${part.key} ${v}`} padding={2} isSelected={shown[part.key] === v} onChange={() => set(part.key, v)}>
+              {v === "none" ? (
+                <Center className="tile-art">
+                  <Text color="secondary">None</Text>
+                </Center>
+              ) : (
+                <img className="tile-art" title={label(v)} src={thumb({ ...picks, ...(id === "folk" && part.key === "eyes" ? { glasses: "none" } : {}), [part.key]: v }, part.key)} alt="" loading="lazy" />
+              )}
+            </SelectableCard>
+          ))}
+        </Grid>
+      )}
+    </VStack>
+  );
+
+  const saveItems = [
+    {
+      type: "section" as const,
+      title: "Still",
+      items: [
+        ...PNG_SIZES.map((n) => ({ label: `PNG ${n} px`, onClick: () => download(imagePath(id, picks, "png", n), `${id}-${n}.png`) })),
+        { label: "SVG", onClick: () => download(imagePath(id, picks), `${id}.svg`) },
+      ],
+    },
+    { type: "section" as const, title: "Animation, 1024 px", items: (Object.keys(KINDS) as Kind[]).map((kind) => ({ label: KINDS[kind].label, onClick: () => save(kind) })) },
+  ];
+
+  const toolbar = (
+    <>
+      <HStack justify="between" align="center" width="100%">
+        <IconButton label="Close editor" tooltip="Close" variant="ghost" href="/" icon={<Icon d={CLOSE} />} />
+        <DropdownMenu button={{ label: "Save", variant: "primary" }} items={saveItems} />
+      </HStack>
+      {video && (
+        <Text role="status" color="secondary">
+          {video}
+        </Text>
+      )}
+    </>
+  );
+  const art = (
+      <Center className="circle">{style && <img src={uri(draw(style, picks))} alt={`${label(id)} avatar`} />}</Center>
+  );
+  const controls = (
+    <>
+      <HStack gap={2}>
+        <Button label="Shuffle" variant="primary" size="lg" tooltip="Same look, new person" onClick={() => commit({ ...picks, seed: randomSeed() })} />
+        <Button
+          label={copied ? "Copied ✓" : "Copy link"}
+          size="lg"
+          onClick={() => {
+            navigator.clipboard.writeText(location.href);
+            setCopied(true);
+            setTimeout(() => setCopied(false), 1200);
+          }}
+        />
+        <ToggleButton label="Animate" size="lg" isPressed={!!picks.animate} onPressedChange={(on) => (on ? commit({ ...picks, animate: "1" }) : unset("animate"))} />
+      </HStack>
+      <TextInput label="Name or seed" value={picks.seed ?? ""} onChange={(v) => commit({ ...picks, seed: v.slice(0, 64) })} />
+      <HStack gap={1}>
+        <IconButton label="Undo" tooltip="Undo" variant="ghost" isDisabled={!hist.past.length} onClick={undo} icon={<Icon d={UNDO} />} />
+        <IconButton label="Redo" tooltip="Redo" variant="ghost" isDisabled={!hist.future.length} onClick={redo} icon={<Icon d={REDO} />} />
+      </HStack>
+    </>
+  );
+
+  return (
+    <AppShell sideNav={sideNav} contentPadding={4} height={phone ? "auto" : "fill"}>
+      {phone ? (
+        <VStack gap={4} align="center">
+          {toolbar}
+          <div className="sticky-art">{art}</div>
+          {controls}
+          <Selector
+            label="Edit"
+            options={[{ value: LOOKS, label: "Looks" }, { value: COLOURS, label: "Colours" }, { value: API, label: "API" }, ...parts.map((p) => ({ value: p.key, label: label(p.key) }))]}
+            value={tab}
+            onChange={(t) => t && setTab(t)}
+            width="100%"
+          />
+          <VStack width="100%">{options}</VStack>
+        </VStack>
+      ) : (
+        <Layout
+          start={
+            <LayoutPanel width={380} hasDivider label="Options">
+              {options}
+            </LayoutPanel>
+          }
+          content={
+            <LayoutContent>
+              <VStack gap={4} align="center">
+                {toolbar}
+                {art}
+                {controls}
+              </VStack>
+            </LayoutContent>
+          }
+        />
+      )}
+    </AppShell>
   );
 }

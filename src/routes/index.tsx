@@ -1,6 +1,10 @@
+import { Button } from "@astryxdesign/core/Button";
+import { Heading } from "@astryxdesign/core/Heading";
+import { Text } from "@astryxdesign/core/Text";
+import { VStack } from "@astryxdesign/core/VStack";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { type CSSProperties, useEffect, useState } from "react";
-import { A6nMark, SiteHead } from "../components/brand";
+import { SiteFoot, SiteHead } from "../components/brand";
 import { draw, loadStyle, type Loaded, type StyleId } from "../lib/avatar";
 
 export const Route = createFileRoute("/")({ component: Landing });
@@ -29,22 +33,20 @@ function Landing() {
   }, []);
 
   return (
-    <div className="land">
+    <VStack>
       <SiteHead>
-        <Link to="/docs" className="btn">
-          Docs
-        </Link>
-        <Link to="/create" search={{}} className="btn primary">
-          Create yours
-        </Link>
+        <Button label="Docs" href="/docs" variant="ghost" />
+        <Button label="Create yours" href="/create" variant="primary" />
       </SiteHead>
-      <section className="hero">
-        <h1>Personas</h1>
-        <p>Hand-drawn avatars you build in a minute. Give your customers a face, a tool or a mascot that stands for the help a6n gives their business. Download it or share a link.</p>
-        <Link to="/create" search={{}} className="btn primary big">
-          Make your persona
-        </Link>
-      </section>
+      <VStack gap={4} align="center" className="hero">
+        <Heading level={1} type="display-1" justify="center">
+          Personas
+        </Heading>
+        <Text type="large" color="secondary" justify="center" display="block">
+          Hand-drawn avatars you build in a minute. Give your customers a face, a tool or a mascot that stands for the help a6n gives their business. Download it or share a link.
+        </Text>
+        <Button label="Make your persona" href="/create" variant="primary" size="lg" />
+      </VStack>
       <div className="wall" aria-label="Sample avatars">
         {Array.from({ length: COUNT }, (_, k) => {
           if (!styles || !seeds[k]) return <i key={k} className="cell" />;
@@ -57,10 +59,7 @@ function Landing() {
           );
         })}
       </div>
-      <footer className="land-foot">
-        <A6nMark size={18} />
-        <span>Made by a6n</span>
-      </footer>
-    </div>
+      <SiteFoot />
+    </VStack>
   );
 }
