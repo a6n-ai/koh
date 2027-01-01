@@ -1,32 +1,24 @@
 @import "@astryxdesign/core/reset.css";
 @import "@astryxdesign/core/astryx.css";
-@import "@astryxdesign/theme-neutral/theme.css";
+@import "./theme/koh.css";
 
-/* Only what Astryx has no component for: the brand, the avatar art and the landing wall. */
+/* Only what Astryx has no component for: the brand and the avatar art. */
 /* koh has no dark design yet, and the OS setting must not half-apply one. */
 :where(html:not([data-theme])){color-scheme:light}
-body{margin:0;font-family:"Geist Variable",Geist,ui-sans-serif,system-ui,sans-serif}
+body{margin:0;background:var(--color-background-body)}
 
 .brand{display:flex;align-items:center;gap:var(--spacing-2);color:var(--color-text-primary);text-decoration:none}
-.brand svg,.foot svg{display:block;flex:none}
-.brand-name{font-weight:700;font-size:18px;letter-spacing:-.03em}
-.brand-sep{width:1px;height:18px;background:var(--color-border);transform:rotate(18deg)}
-.brand-product{font-size:17px;color:var(--color-text-secondary)}
-.foot{padding:var(--spacing-6)}
+.brand svg{display:block;flex:none}
+/* The drawing has wide margins; scaled so the mark reads at header size. */
+.koh-mark{scale:1.35}
+.brand-name{font-weight:700;font-size:20px;letter-spacing:-.03em}
 
-.hero{max-width:720px;margin:0 auto;padding:var(--spacing-10) var(--spacing-5) var(--spacing-8)}
-.wall{display:grid;grid-template-columns:repeat(11,1fr);gap:10px;max-width:1280px;width:100%;box-sizing:border-box;margin:0 auto;padding:20px 24px 48px}
-.cell{display:block;aspect-ratio:1;border-radius:var(--radius-container)}
-.cell.face{overflow:hidden;background:var(--color-background-muted);animation:pop .5s var(--d,0s) both cubic-bezier(.2,.8,.2,1),bob 6s calc(var(--d,0s) + .5s) ease-in-out infinite;transition:transform .2s}
-.cell.face:hover{transform:scale(1.07) rotate(-2deg)}
-.cell img{width:100%;height:100%;display:block}
-@keyframes pop{from{opacity:0;transform:scale(.8) translateY(8px)}to{opacity:1;transform:none}}
-@keyframes bob{50%{translate:0 -5px}}
 
-.circle{width:min(48vh,100%);aspect-ratio:1;flex:none;border-radius:50%;border:1px solid var(--color-border);overflow:hidden}
-.circle img{width:100%;height:100%;display:block}
+.stage{width:min(48vh,100%);aspect-ratio:1;flex:none;border-radius:var(--radius-container);border:1px solid var(--color-border);overflow:hidden}
+.stage img{width:100%;height:100%;display:block}
+.seed-art{width:48px;height:48px;display:block;border-radius:var(--radius-inner)}
 .sticky-art{position:sticky;top:48px;z-index:2;background:var(--color-background-surface);padding:var(--spacing-2);width:100%;display:flex;justify-content:center}
-.sticky-art .circle{width:min(48vw,30vh)}
+.sticky-art .stage{width:min(48vw,30vh)}
 .tile-art{width:100%;max-width:160px;aspect-ratio:1;height:auto;display:block}
 .style-thumb{width:24px;height:24px;display:block}
 .bgdot{width:32px;height:32px;border-radius:50%;border:1px solid var(--color-border);padding:0;cursor:pointer}
@@ -35,5 +27,11 @@ body{margin:0;font-family:"Geist Variable",Geist,ui-sans-serif,system-ui,sans-se
 .bgdot.custom input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 .hex{width:14px;height:14px;border-radius:var(--radius-inner);border:1px solid var(--color-border)}
 
-@media(prefers-reduced-motion:reduce){.cell.face{animation:none}}
-@media(max-width:880px){.wall{grid-template-columns:repeat(5,1fr);gap:8px;padding:12px}.wall>*:nth-child(n+36){display:none}}
+.to-top{position:fixed;right:var(--spacing-5);bottom:var(--spacing-5);z-index:20;width:48px;height:48px;display:grid;place-items:center;border:1px solid var(--color-border);border-radius:50%;background:var(--color-background-surface);color:var(--color-text-primary);box-shadow:0 4px 16px rgb(0 0 0 / .18);cursor:pointer}
+.brand .koh-mark{transition:rotate .3s}
+.brand:hover .koh-mark{rotate:-14deg}
+.skip-link{position:absolute;left:-9999px}
+.skip-link:focus-visible{left:var(--spacing-3);top:var(--spacing-3);z-index:30;background:var(--color-background-surface);padding:var(--spacing-2) var(--spacing-4)}
+/* Both outlines are in the HTML and CSS picks one, so nothing jumps when the page loads. */
+.outline-top{display:none}
+@media(max-width:880px){.outline-top{display:block}.outline-side{display:none!important}}

@@ -112,3 +112,19 @@ export function optionsSchema(id: StyleId, s: Loaded) {
     ]),
   };
 }
+
+// What each style is, and whose art it is. A new style will not typecheck until it is listed.
+export const ABOUT: Record<StyleId, [string, string]> = {
+  folk: ["People with hair, glasses and clothes", "DiceBear “Jonna”, CC0"],
+  kit: ["Soft icons for tools and teams", "Lucide, ISC"],
+  spark: ["Mascots for AI agents", "DiceBear “Gaze”, CC0"],
+  ink: ["Black line portraits", "DiceBear, CC0"],
+  crew: ["Hand-drawn people", "DiceBear, CC0"],
+  sketch: ["Editorial line people", "DiceBear, CC0"],
+  sprite: ["Small creatures", "DiceBear, CC0"],
+  pebble: ["Thumb characters", "DiceBear, CC0"],
+  blob: ["Flat shapes with faces", "DiceBear “Shape Face”, CC0"],
+  orb: ["Turning 3D shapes that move", "DiceBear “Gaze 3D”, CC0"],
+  mood: ["Round faces with expressions", "DiceBear, CC0"],
+  mono: ["Initials from a name or email", "DiceBear, CC0; set in Geist, OFL"],
+};

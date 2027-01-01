@@ -14,6 +14,7 @@
   "dependencies": {
     "@astryxdesign/core": "^0.7.36",
     "@astryxdesign/theme-neutral": "^0.7.36",
+    "@fontsource-variable/bricolage-grotesque": "^6.0.3",
     "@fontsource-variable/geist": "^5.3.1",
     "@resvg/resvg-wasm": "^2.6.2",
     "@stylexjs/stylex": "^0.19.2",

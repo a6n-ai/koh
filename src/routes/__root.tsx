@@ -1,8 +1,13 @@
 /// <reference types="vite/client" />
 import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
 import "@fontsource-variable/geist";
+import "@fontsource-variable/bricolage-grotesque";
+import display from "@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2?url";
+import { NotFound } from "../components/not-found";
+import { ORIGIN } from "../lib/site";
 import css from "../styles.css?url";
 import { Providers } from "../components/providers";
+import { ToTop } from "../components/to-top";
 
 export const Route = createRootRoute({
   head: () => ({
@@ -10,11 +15,16 @@ export const Route = createRootRoute({
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width,initial-scale=1" },
       { title: "Personas by a6n" },
+      { property: "og:title", content: "Personas by a6n" },
+      { property: "og:description", content: "Every name has a face. Hand-drawn avatars from one URL." },
+      { property: "og:image", content: `${ORIGIN}/s/folk.png?seed=koh&size=512` },
+      { name: "twitter:card", content: "summary" },
       { name: "description", content: "Build hand-drawn avatars: faces, AI mascots and tool icons. Free, with an MCP server and llms.txt for AI agents." },
     ],
     links: [
+      { rel: "preload", as: "font", type: "font/woff2", href: display, crossOrigin: "anonymous" },
       { rel: "stylesheet", href: css },
-      { rel: "icon", type: "image/svg+xml", href: "/a6n.svg" },
+      { rel: "icon", type: "image/svg+xml", href: "/s/spark.svg?seed=koh" },
       { rel: "alternate", type: "text/plain", href: "/llms.txt", title: "For AI agents" },
       { rel: "mcp-server", href: "/.well-known/mcp/server-card.json" },
     ],
@@ -33,6 +43,7 @@ export const Route = createRootRoute({
       },
     ],
   }),
+  notFoundComponent: NotFound,
   component: () => (
     <html lang="en">
       <head>
@@ -41,6 +52,7 @@ export const Route = createRootRoute({
       <body>
         <Providers>
           <Outlet />
+          <ToTop />
         </Providers>
         <Scripts />
       </body>

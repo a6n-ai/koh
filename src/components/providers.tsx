@@ -1,6 +1,6 @@
 import { LinkProvider } from "@astryxdesign/core/Link";
 import { Theme } from "@astryxdesign/core/theme";
-import { neutralTheme } from "@astryxdesign/theme-neutral/built";
+import { kohTheme } from "../theme/koh.js";
 import { useRouter } from "@tanstack/react-router";
 import { type AnchorHTMLAttributes, forwardRef, type MouseEvent, type ReactNode } from "react";
 
@@ -21,7 +21,7 @@ const RouterLink = forwardRef<HTMLAnchorElement, AnchorHTMLAttributes<HTMLAnchor
 });
 
 export const Providers = ({ children }: { children: ReactNode }) => (
-  <Theme theme={neutralTheme} mode="light">
+  <Theme theme={kohTheme} mode="light">
     <LinkProvider component={RouterLink}>{children}</LinkProvider>
   </Theme>
 );

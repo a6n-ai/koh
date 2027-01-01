@@ -2,20 +2,21 @@ import { AppShell } from "@astryxdesign/core/AppShell";
 import { Button } from "@astryxdesign/core/Button";
 import { Center } from "@astryxdesign/core/Center";
 import { ClickableCard } from "@astryxdesign/core/ClickableCard";
-import { DropdownMenu } from "@astryxdesign/core/DropdownMenu";
 import { Grid } from "@astryxdesign/core/Grid";
 import { HStack } from "@astryxdesign/core/HStack";
 import { Heading } from "@astryxdesign/core/Heading";
 import { IconButton } from "@astryxdesign/core/IconButton";
-import { Layout, LayoutContent, LayoutPanel } from "@astryxdesign/core/Layout";
+import { Layout, LayoutContent, LayoutHeader, LayoutPanel } from "@astryxdesign/core/Layout";
 import { SelectableCard } from "@astryxdesign/core/SelectableCard";
 import { Selector } from "@astryxdesign/core/Selector";
+import { StackItem } from "@astryxdesign/core/Stack";
 import { SideNav, SideNavItem, SideNavSection } from "@astryxdesign/core/SideNav";
 import { StatusDot } from "@astryxdesign/core/StatusDot";
 import { Text } from "@astryxdesign/core/Text";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { ToggleButton } from "@astryxdesign/core/ToggleButton";
 import { VStack } from "@astryxdesign/core/VStack";
+import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden";
 import { useMediaQuery } from "@astryxdesign/core/hooks";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
@@ -33,7 +34,7 @@ export const Route = createFileRoute("/create")({
   head: ({ match }) => {
     const { style = "folk", face: _old, ...picks } = match.search;
     const image = isStyle(style) ? `${ORIGIN}${imagePath(style, picks, "png", 1024)}` : undefined;
-    return { meta: [{ title: "Editor - Personas by a6n" }, ...(image ? [{ property: "og:image", content: image }, { name: "twitter:image", content: image }, { name: "twitter:card", content: "summary_large_image" }] : [])] };
+    return { links: [{ rel: "canonical", href: `${ORIGIN}/create` }], meta: [{ title: "Editor - Personas by a6n" }, { property: "og:title", content: "Editor - Personas by a6n" }, ...(image ? [{ property: "og:image", content: image }, { name: "twitter:image", content: image }, { name: "twitter:card", content: "summary_large_image" }] : [])] };
   },
   component: Editor,
 });
@@ -48,9 +49,14 @@ const crop = (svg: string, id: StyleId, key: string) => {
   const box = id === "folk" ? CROPS[key] : undefined;
   return box ? svg.replace(/viewBox="[^"]*"/, `viewBox="${box}"`) : svg;
 };
+// Fixed, so the server and the browser draw the same row.
+const SEEDS = ["Felix", "Aneka", "Milo", "Zara", "Ravi", "Nia"];
 const LOOKS = "looks";
 const COLOURS = "colours";
 const API = "api";
+const FORMATS = [{ value: "png", label: "PNG" }, { value: "svg", label: "SVG" }, ...Object.entries(KINDS).map(([value, k]) => ({ value, label: k.label }))];
+// Video encoding above 1024 px is not offered.
+const VIDEO_SIZES = [256, 512, 1024];
 const randomSeed = () => Math.random().toString(36).slice(2, 10);
 
 function StylePicker({ id, onPick }: { id: StyleId; onPick: (next: StyleId) => void }) {
@@ -83,6 +89,8 @@ function Editor() {
   // What a video export is doing, or why it failed.
   const [video, setVideo] = useState("");
   const [copied, setCopied] = useState(false);
+  const [format, setFormat] = useState("png");
+  const [wanted, setSize] = useState(1024);
   const picks = hist.now;
   const commit = (now: Picks) => setHist((h) => ({ past: [...h.past, h.now].slice(-50), now, future: [] }));
   const undo = () => setHist((h) => (h.past.length ? { past: h.past.slice(0, -1), now: h.past[h.past.length - 1], future: [h.now, ...h.future] } : h));
@@ -117,11 +125,11 @@ function Editor() {
     history.replaceState(null, "", `?style=${id}&${query}`);
   }, [id, query]);
 
-  const save = async (kind: Kind) => {
+  const save = async (kind: Kind, size: number) => {
     if (!style || video.endsWith("%")) return;
     try {
       setVideo("Making 0%");
-      const file = await exportVideo(style, picks, kind, 1024, (done) => setVideo(`Making ${Math.floor(done * 100)}%`));
+      const file = await exportVideo(style, picks, kind, size, (done) => setVideo(`Making ${Math.floor(done * 100)}%`));
       const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(file), download: `${id}.${KINDS[kind].ext}` });
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 60000);
@@ -152,13 +160,13 @@ function Editor() {
   );
 
   const sideNav = (
-    <SideNav header={<Brand href="/" label="a6n koh home" />} topContent={<StylePicker id={id} onPick={pickStyle} />}>
+    <SideNav header={<Brand />} topContent={<StylePicker id={id} onPick={pickStyle} />}>
       <SideNavSection title="Avatar" isHeaderHidden>
         {nav(LOOKS, "Looks")}
-        {nav(COLOURS, "Colours")}
+        {(!style || colors.length > 0) && nav(COLOURS, "Colours")}
         {nav(API, "API")}
       </SideNavSection>
-      <SideNavSection title="Parts">{parts.map((p) => nav(p.key, label(p.key)))}</SideNavSection>
+      {parts.length > 0 && <SideNavSection title="Parts">{parts.map((p) => nav(p.key, label(p.key)))}</SideNavSection>}
     </SideNav>
   );
 
@@ -167,7 +175,6 @@ function Editor() {
       <HStack justify="between" align="center">
         <Heading level={2}>{tab === API ? "API" : label(tab)}</Heading>
         {part && picks[part.key] !== undefined && <Button label="Reset" size="sm" onClick={() => unset(part.key)} />}
-        {!part && tab !== API && changed && <Button label="Reset all" size="sm" onClick={() => commit(kept)} />}
       </HStack>
       {!style && <Text color="secondary">Loading…</Text>}
       {style && tab === LOOKS && (
@@ -220,67 +227,89 @@ function Editor() {
     </VStack>
   );
 
-  const saveItems = [
-    {
-      type: "section" as const,
-      title: "Still",
-      items: [
-        ...PNG_SIZES.map((n) => ({ label: `PNG ${n} px`, onClick: () => download(imagePath(id, picks, "png", n), `${id}-${n}.png`) })),
-        { label: "SVG", onClick: () => download(imagePath(id, picks), `${id}.svg`) },
-      ],
-    },
-    { type: "section" as const, title: "Animation, 1024 px", items: (Object.keys(KINDS) as Kind[]).map((kind) => ({ label: KINDS[kind].label, onClick: () => save(kind) })) },
-  ];
+  const sizes = format === "png" ? PNG_SIZES : VIDEO_SIZES;
+  const size = sizes.includes(wanted) ? wanted : 1024;
+  const get = () => {
+    if (format === "svg") download(imagePath(id, picks), `${id}.svg`);
+    else if (format === "png") download(imagePath(id, picks, "png", size), `${id}-${size}.png`);
+    else save(format as Kind, size);
+  };
 
+  const exports = (
+    <HStack gap={2} align="center" wrap="wrap" justify="center">
+      <Selector label="Format" isLabelHidden options={FORMATS} value={format} onChange={(f) => f && setFormat(f)} width={170} />
+      {/* SVG scales to any size. */}
+      <Selector label="Size" isLabelHidden isDisabled={format === "svg"} options={sizes.map((n) => ({ value: String(n), label: `${n} px` }))} value={String(size)} onChange={(n) => n && setSize(Number(n))} width={110} />
+      <Button label="Download" variant="primary" onClick={get} />
+    </HStack>
+  );
   const toolbar = (
-    <>
-      <HStack justify="between" align="center" width="100%">
-        <IconButton label="Close editor" tooltip="Close" variant="ghost" href="/" icon={<Icon d={CLOSE} />} />
-        <DropdownMenu button={{ label: "Save", variant: "primary" }} items={saveItems} />
+    <VStack gap={2} width="100%">
+      <HStack justify="between" align="center" gap={2} wrap="wrap" width="100%">
+        <HStack gap={1} align="center">
+          <IconButton label="Close editor" tooltip="Close" variant="ghost" href="/" icon={<Icon d={CLOSE} />} />
+          <IconButton label="Undo" tooltip="Undo" variant="ghost" isDisabled={!hist.past.length} onClick={undo} icon={<Icon d={UNDO} />} />
+          <IconButton label="Redo" tooltip="Redo" variant="ghost" isDisabled={!hist.future.length} onClick={redo} icon={<Icon d={REDO} />} />
+          <Button label="Reset all" variant="ghost" isDisabled={!changed} onClick={() => commit(kept)} />
+        </HStack>
+        <HStack gap={2} align="center" wrap="wrap">
+          <ToggleButton label="Animate" isPressed={!!picks.animate} onPressedChange={(on) => (on ? commit({ ...picks, animate: "1" }) : unset("animate"))} />
+          <Button
+            label={copied ? "Copied ✓" : "Copy link"}
+            onClick={() => {
+              navigator.clipboard.writeText(location.href);
+              setCopied(true);
+              setTimeout(() => setCopied(false), 1200);
+            }}
+          />
+          {!phone && exports}
+        </HStack>
       </HStack>
       {video && (
         <Text role="status" color="secondary">
           {video}
         </Text>
       )}
-    </>
+    </VStack>
   );
-  const art = (
-      <Center className="circle">{style && <img src={uri(draw(style, picks))} alt={`${label(id)} avatar`} />}</Center>
-  );
-  const controls = (
-    <>
-      <HStack gap={2}>
-        <Button label="Shuffle" variant="primary" size="lg" tooltip="Same look, new person" onClick={() => commit({ ...picks, seed: randomSeed() })} />
-        <Button
-          label={copied ? "Copied ✓" : "Copy link"}
-          size="lg"
-          onClick={() => {
-            navigator.clipboard.writeText(location.href);
-            setCopied(true);
-            setTimeout(() => setCopied(false), 1200);
-          }}
-        />
-        <ToggleButton label="Animate" size="lg" isPressed={!!picks.animate} onPressedChange={(on) => (on ? commit({ ...picks, animate: "1" }) : unset("animate"))} />
+  const art = <Center className="stage">
+      {/* Before the style loads, the server draws the same picture. */}
+      <img src={style ? uri(draw(style, picks)) : imagePath(id, picks)} alt={`${label(id)} avatar`} width={512} height={512} />
+    </Center>;
+  const seeds = (
+    <VStack gap={3} align="center" width="100%" maxWidth={440}>
+      <HStack gap={2} align="end" width="100%">
+        <StackItem size="fill">
+          <TextInput label="Name or seed" value={picks.seed ?? ""} onChange={(v) => commit({ ...picks, seed: v.slice(0, 64) })} width="100%" />
+        </StackItem>
+        <Button label="Shuffle" tooltip="Same look, new person" onClick={() => commit({ ...picks, seed: randomSeed() })} />
       </HStack>
-      <TextInput label="Name or seed" value={picks.seed ?? ""} onChange={(v) => commit({ ...picks, seed: v.slice(0, 64) })} />
-      <HStack gap={1}>
-        <IconButton label="Undo" tooltip="Undo" variant="ghost" isDisabled={!hist.past.length} onClick={undo} icon={<Icon d={UNDO} />} />
-        <IconButton label="Redo" tooltip="Redo" variant="ghost" isDisabled={!hist.future.length} onClick={redo} icon={<Icon d={REDO} />} />
+      <HStack gap={1} wrap="wrap" justify="center">
+        {style &&
+          SEEDS.map((seed) => (
+            <ClickableCard key={seed} label={`Seed ${seed}`} padding={1} onClick={() => commit({ ...picks, seed })}>
+              <img className="seed-art" src={thumb({ ...picks, seed })} alt="" title={seed} />
+            </ClickableCard>
+          ))}
       </HStack>
-    </>
+    </VStack>
   );
 
   return (
     <AppShell sideNav={sideNav} contentPadding={4} height={phone ? "auto" : "fill"}>
+      <VStack as="main" height="100%">
+      <VisuallyHidden>
+        <h1>Avatar editor</h1>
+      </VisuallyHidden>
       {phone ? (
         <VStack gap={4} align="center">
           {toolbar}
           <div className="sticky-art">{art}</div>
-          {controls}
+          {seeds}
+          {exports}
           <Selector
             label="Edit"
-            options={[{ value: LOOKS, label: "Looks" }, { value: COLOURS, label: "Colours" }, { value: API, label: "API" }, ...parts.map((p) => ({ value: p.key, label: label(p.key) }))]}
+            options={[{ value: LOOKS, label: "Looks" }, ...(!style || colors.length ? [{ value: COLOURS, label: "Colours" }] : []), { value: API, label: "API" }, ...parts.map((p) => ({ value: p.key, label: label(p.key) }))]}
             value={tab}
             onChange={(t) => t && setTab(t)}
             width="100%"
@@ -289,22 +318,23 @@ function Editor() {
         </VStack>
       ) : (
         <Layout
-          start={
+          header={<LayoutHeader hasDivider>{toolbar}</LayoutHeader>}
+          content={
+            <LayoutContent>
+              <VStack gap={4} align="center">
+                {art}
+                {seeds}
+              </VStack>
+            </LayoutContent>
+          }
+          end={
             <LayoutPanel width={380} hasDivider label="Options">
               {options}
             </LayoutPanel>
           }
-          content={
-            <LayoutContent>
-              <VStack gap={4} align="center">
-                {toolbar}
-                {art}
-                {controls}
-              </VStack>
-            </LayoutContent>
-          }
         />
       )}
+      </VStack>
     </AppShell>
   );
 }

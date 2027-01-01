@@ -1,41 +1,33 @@
 import { Button } from "@astryxdesign/core/Button";
+import { Card } from "@astryxdesign/core/Card";
+import { Center } from "@astryxdesign/core/Center";
+import { Divider } from "@astryxdesign/core/Divider";
 import { Code } from "@astryxdesign/core/Code";
 import { CodeBlock } from "@astryxdesign/core/CodeBlock";
 import { Grid } from "@astryxdesign/core/Grid";
 import { HStack } from "@astryxdesign/core/HStack";
 import { Heading } from "@astryxdesign/core/Heading";
-import { Layout, LayoutContent } from "@astryxdesign/core/Layout";
+import { Layout, LayoutContent, LayoutPanel } from "@astryxdesign/core/Layout";
 import { Link } from "@astryxdesign/core/Link";
 import { List, ListItem } from "@astryxdesign/core/List";
 import { Selector } from "@astryxdesign/core/Selector";
+import { Outline, type OutlineItem } from "@astryxdesign/core/Outline";
+import { Tab, TabList } from "@astryxdesign/core/TabList";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { createFileRoute } from "@tanstack/react-router";
-import { SiteFoot, SiteHead } from "../components/brand";
-import { PNG_SIZES, STYLE_IDS, isStyle, loadStyle, type StyleId } from "../lib/avatar";
+import { useState } from "react";
+import { SiteHead } from "../components/brand";
+import { SiteFooter } from "../components/site-footer";
+import landing from "../landing.css?url";
+import { ABOUT, PNG_SIZES, STYLE_IDS, isStyle, loadStyle, type StyleId } from "../lib/avatar";
 import { TOOLS } from "../lib/mcp";
 import { SHEET_MAX } from "../lib/sheet";
 import { snippets } from "../lib/snippets";
 import { ORIGIN } from "../lib/site";
 import { Rows } from "../components/rows";
 
-// What each style is, and whose art it is. A new style will not typecheck until it is listed.
-const ABOUT: Record<StyleId, [string, string]> = {
-  folk: ["People with hair, glasses and clothes", "DiceBear “Jonna”, CC0"],
-  kit: ["Soft icons for tools and teams", "Lucide, ISC"],
-  spark: ["Mascots for AI agents", "DiceBear “Gaze”, CC0"],
-  ink: ["Black line portraits", "DiceBear, CC0"],
-  crew: ["Hand-drawn people", "DiceBear, CC0"],
-  sketch: ["Editorial line people", "DiceBear, CC0"],
-  sprite: ["Small creatures", "DiceBear, CC0"],
-  pebble: ["Thumb characters", "DiceBear, CC0"],
-  blob: ["Flat shapes with faces", "DiceBear “Shape Face”, CC0"],
-  orb: ["Turning 3D shapes that move", "DiceBear “Gaze 3D”, CC0"],
-  mood: ["Round faces with expressions", "DiceBear, CC0"],
-  mono: ["Initials from a name or email", "DiceBear, CC0; set in Geist, OFL"],
-};
-
-const TOC: [string, string][] = [
+const OUTLINE: OutlineItem[] = [
   ["start", "Quick start"],
   ["editor", "Editor"],
   ["seeds", "Seeds"],
@@ -44,7 +36,12 @@ const TOC: [string, string][] = [
   ["styles", "Styles"],
   ["reference", "Option reference"],
   ["limits", "Limits"],
-];
+].map(([id, label]) => ({ id, label, level: 2 }));
+
+// The outline stays put while the article scrolls.
+const OUTLINE_PANEL = { position: "sticky", top: 0, alignSelf: "start" } as const;
+const ADD = `claude mcp add --transport http koh ${ORIGIN}/mcp`;
+const PROMPT = `Add the koh avatar MCP server (${ADD}), read ${ORIGIN}/llms.txt, then give every user in this project an avatar, seeded with their user id.`;
 
 const REQUEST = `curl -s ${ORIGIN}/mcp -H 'content-type: application/json' -d '{
   "jsonrpc": "2.0", "id": 1, "method": "tools/call",
@@ -65,7 +62,9 @@ export const Route = createFileRoute("/docs")({
     return { id, parts, colors };
   },
   head: () => ({
+    links: [{ rel: "stylesheet", href: landing }, { rel: "canonical", href: `${ORIGIN}/docs` }],
     meta: [
+      { property: "og:title", content: "Docs: Personas by a6n" },
       { title: "Docs: Personas by a6n" },
       { name: "description", content: "How to make avatars with the koh MCP server and plain image URLs: tools, SVG and PNG links, styles and limits." },
     ],
@@ -73,44 +72,102 @@ export const Route = createFileRoute("/docs")({
   component: Docs,
 });
 
+function StyleCard({ id }: { id: StyleId }) {
+  const [tab, setTab] = useState("description");
+  return (
+    <Card padding={0}>
+      <VStack gap={0}>
+        <Center height={200}>
+          <img className="tile-art" src={`/s/${id}.svg?seed=koh`} alt={`${id} avatar`} width={160} height={160} loading="lazy" />
+        </Center>
+        <Divider />
+        <VStack gap={2} padding={3}>
+          <HStack justify="between" align="center">
+            <Text type="label">{id}</Text>
+            <Link href={`/create?style=${id}`}>Open</Link>
+          </HStack>
+          <TabList aria-label={`${id} details`} value={tab} onChange={setTab} size="sm">
+            <Tab value="description" label="Description" />
+            <Tab value="code" label="Code" />
+          </TabList>
+          {tab === "description" ? (
+            <VStack gap={1}>
+              <Text type="supporting">{ABOUT[id][0]}</Text>
+              <Text type="supporting" color="secondary">
+                {ABOUT[id][1]}
+              </Text>
+            </VStack>
+          ) : (
+            <CodeBlock width="100%" isWrapped code={`<img src="${ORIGIN}/s/${id}.svg?seed=ana">`} />
+          )}
+        </VStack>
+      </VStack>
+    </Card>
+  );
+}
+
 function Docs() {
   const { id, parts, colors } = Route.useLoaderData();
   const navigate = Route.useNavigate();
   return (
     <VStack>
+      <a className="skip-link" href="#start">
+        Skip to content
+      </a>
       <SiteHead>
         <Button label="Create yours" href="/create" variant="primary" />
       </SiteHead>
-      <Layout height="auto" contentWidth={760} padding={6} content={<LayoutContent>
-        <VStack gap={4}>
-          <Heading level={1}>Docs</Heading>
+      <Layout
+        height="auto"
+        contentWidth={960}
+        end={
+          <LayoutPanel className="outline-side" isScrollable={false} label="On this page" role="complementary" style={OUTLINE_PANEL}>
+            <Outline items={OUTLINE} />
+          </LayoutPanel>
+        }
+        content={
+          <LayoutContent role="main" isScrollable={false} padding={4}>
+        <VStack as="main" gap={4}>
+          <Text as="h1" type="display-1">
+            Docs
+          </Text>
           <Text type="large" color="secondary">Make faces, initials, icons, mascots and more from an AI agent or a plain URL. Free, no sign-up, no key.</Text>
-          <HStack as="nav" gap={4} wrap="wrap" aria-label="On this page">
-            {TOC.map(([id, label]) => (
-              <Link key={id} href={`#${id}`}>{label}</Link>
-            ))}
-          </HStack>
+          <div className="outline-top">
+            <Outline items={OUTLINE} />
+          </div>
+          <Card variant="muted">
+            <VStack gap={2}>
+              <Text type="label">Set it up with your agent</Text>
+              <CodeBlock width="100%" isWrapped hasLanguageLabel={false} code={PROMPT} />
+            </VStack>
+          </Card>
 
           <Heading level={2} id="start">Quick start</Heading>
-          <Text>Add the server to your agent. It speaks stateless JSON-RPC over POST at <Code>{ORIGIN}/mcp</Code>.</Text>
-          <CodeBlock width="100%" code={`claude mcp add --transport http koh ${ORIGIN}/mcp`} />
-          <Text>Or call it directly. This returns links, the SVG and an inline PNG:</Text>
+          <Text type="body" weight="bold">Step 1: Add the server to your agent</Text>
+          <Text color="secondary">It speaks stateless JSON-RPC over POST at <Code>{ORIGIN}/mcp</Code>.</Text>
+          <CodeBlock width="100%" isWrapped code={ADD} />
+          <Text type="body" weight="bold">Step 2: Or call it directly</Text>
+          <Text color="secondary">This returns links, the SVG and an inline PNG.</Text>
           <CodeBlock width="100%" code={REQUEST} />
+          <Text type="body" weight="bold">Step 3: Or just use an image URL</Text>
+          <CodeBlock width="100%" isWrapped code={`<img src="${ORIGIN}/s/folk.svg?seed=ana">`} />
           <Text>
             Agents can also read <Link hasUnderline href="/llms.txt" target="_blank">/llms.txt</Link> and the <Link hasUnderline href="/.well-known/mcp/server-card.json" target="_blank">server card</Link>.
           </Text>
 
+          <Divider />
           <Heading level={2} id="editor">Editor</Heading>
           <List listStyle="disc">
             <ListItem label={<Text display="block" textWrap="wrap">Pick a style at the top left.</Text>} />
             <ListItem label={<Text display="block" textWrap="wrap">Looks are presets. They change the expression or colours and keep your seed.</Text>} />
             <ListItem label={<Text display="block" textWrap="wrap">Colours and Parts change one thing at a time. Reset returns to what the seed chose.</Text>} />
             <ListItem label={<Text display="block" textWrap="wrap">Shuffle picks a new seed. Name or seed takes your own.</Text>} />
-            <ListItem label={<Text display="block" textWrap="wrap">Animate moves the eyes, mouth and head. Copy link shares the exact avatar. Save downloads PNG or SVG.</Text>} />
-            <ListItem label={<Text display="block" textWrap="wrap">For video editors, Save also makes one seamless loop: PNG frames (.zip) for Premiere, DaVinci Resolve or After Effects, transparent WebM for HyperFrames, and MP4 for everything else. PNG frames and WebM are transparent, except Kit and Mono, which keep their background. MP4 always has one.</Text>} />
+            <ListItem label={<Text display="block" textWrap="wrap">Animate moves the eyes, mouth and head. Copy link shares the exact avatar. Pick a format and a size, then Download.</Text>} />
+            <ListItem label={<Text display="block" textWrap="wrap">For video editors, the video formats make one seamless loop: PNG frames (.zip) for Premiere, DaVinci Resolve or After Effects, transparent WebM for HyperFrames, and MP4 for everything else. PNG frames and WebM are transparent, except Kit and Mono, which keep their background. MP4 always has one.</Text>} />
             <ListItem label={<Text display="block" textWrap="wrap">Cmd or Ctrl with Z undoes.</Text>} />
           </List>
 
+          <Divider />
           <Heading level={2} id="seeds">Seeds</Heading>
           <Text>
             A seed is any text up to 64 characters, such as a name, an email or a user id. The same style and seed always draw the same avatar, so you can store the URL and nothing else. <Code>mono</Code> writes the seed’s initials. To fix one thing and let the seed choose the rest, add it to the URL:
@@ -118,6 +175,7 @@ function Docs() {
           <CodeBlock width="100%" isWrapped code={`<img src="${ORIGIN}/s/mood.svg?seed=ana&mouth=grin&animate=1">`} />
           <Text>A seed is visible in the URL, so pass an id if you would rather not share a name or email.</Text>
 
+          <Divider />
           <Heading level={2} id="mcp">MCP tools</Heading>
           <Text>Parts you leave out follow the seed, so the same seed repeats an avatar.</Text>
           {TOOLS.map((t) => (
@@ -133,6 +191,7 @@ function Docs() {
             </VStack>
           ))}
 
+          <Divider />
           <Heading level={2} id="images">HTTP API</Heading>
           <Text>Every endpoint is a <Code>GET</Code>, needs no key, and allows any origin.</Text>
           <Rows
@@ -175,19 +234,16 @@ function Docs() {
             <CodeBlock key={e.name} title={e.name} width="100%" isWrapped hasLanguageLabel={false} code={e.code} />
           ))}
 
+          <Divider />
           <Heading level={2} id="styles">Styles</Heading>
-          <Text>Each name links to the style’s options. Add <Code>animate=1</Code> to an SVG link for movement; PNG is a still.</Text>
-          <Grid columns={{ minWidth: 150 }} gap={4}>
+          <Text>Open a style in the editor, or take its code. Add <Code>animate=1</Code> to an SVG link for movement; PNG is a still.</Text>
+          <Grid columns={{ minWidth: 240 }} gap={4}>
             {STYLE_IDS.map((id) => (
-              <VStack key={id} gap={1}>
-                <img className="tile-art" src={`/s/${id}.svg?seed=koh`} alt="" width={96} height={96} loading="lazy" />
-                <Link hasUnderline href={`/s/${id}.json`} target="_blank">{id}</Link>
-                <Text type="supporting">{ABOUT[id][0]}</Text>
-                <Text type="supporting" color="secondary">{ABOUT[id][1]}</Text>
-              </VStack>
+              <StyleCard key={id} id={id} />
             ))}
           </Grid>
 
+          <Divider />
           <Heading level={2} id="reference">Option reference</Heading>
           <HStack gap={3} align="center">
             <Selector label="Style" isLabelHidden options={[...STYLE_IDS]} value={id} onChange={(s) => navigate({ search: { style: s as StyleId }, hash: "reference", replace: true, resetScroll: false })} />
@@ -211,6 +267,7 @@ function Docs() {
             ]}
           />
 
+          <Divider />
           <Heading level={2} id="limits">Limits</Heading>
           <List listStyle="disc">
             <ListItem label={<Text display="block" textWrap="wrap">MCP: 60 requests a minute per IP, 16 KB per request, 10 messages per batch.</Text>} />
@@ -221,8 +278,14 @@ function Docs() {
             Source on <Link hasUnderline href="https://github.com/a6n-ai/koh">GitHub</Link>, AGPL-3.0.
           </Text>
         </VStack>
-      </LayoutContent>} />
-      <SiteFoot />
+          </LayoutContent>
+        }
+      />
+      <div className="land">
+        <div className="take slim">
+          <SiteFooter />
+        </div>
+      </div>
     </VStack>
   );
 }

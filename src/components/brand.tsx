@@ -2,6 +2,7 @@ import { Link } from "@astryxdesign/core/Link";
 import { HStack } from "@astryxdesign/core/HStack";
 import { Text } from "@astryxdesign/core/Text";
 import { TopNav } from "@astryxdesign/core/TopNav";
+import { useEffect, useState } from "react";
 // The a6n mark from the a6n site (aether/src/components/Mark.astro): three nested rings.
 export function A6nMark({ size = 28 }: { size?: number }) {
   return (
@@ -15,13 +16,24 @@ export function A6nMark({ size = 28 }: { size?: number }) {
   );
 }
 
-export const Brand = ({ href = "https://a6n.ai", label = "a6n" }: { href?: string; label?: string }) => (
-  <Link href={href} label={label} className="brand">
+// koh's mark is a Spark avatar, a new one each visit. The seed is kept while you move between pages.
+let visit: string | undefined;
+const markUrl = (seed: string) => `/s/spark.svg?seed=${seed}`;
+export function KohMark({ size = 32 }: { size?: number }) {
+  const [seed, setSeed] = useState(visit ?? "koh");
+  useEffect(() => {
+    visit ??= Math.random().toString(36).slice(2, 8);
+    setSeed(visit);
+    document.querySelector('link[rel="icon"]')?.setAttribute("href", markUrl(visit));
+  }, []);
+  return <img className="koh-mark" src={markUrl(seed)} width={size} height={size} alt="" />;
+}
+
+export const Brand = () => (
+  <Link href="/" label="a6n koh home" className="brand">
     <HStack as="span" gap={2} align="center">
-      <A6nMark />
-      <span className="brand-name">a6n</span>
-      <span className="brand-sep" />
-      <span className="brand-product">koh</span>
+      <KohMark />
+      <span className="brand-name">koh</span>
     </HStack>
   </Link>
 );
@@ -29,7 +41,7 @@ export const Brand = ({ href = "https://a6n.ai", label = "a6n" }: { href?: strin
 export const SiteHead = ({ children }: { children?: React.ReactNode }) => <TopNav label="Site" heading={<Brand />} endContent={children} />;
 
 export const SiteFoot = () => (
-  <HStack gap={2} justify="center" align="center" className="foot">
+  <HStack gap={2} justify="center" align="center" padding={6}>
     <A6nMark size={18} />
     <Text type="supporting" color="secondary">
       Made by a6n

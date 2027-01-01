@@ -1,0 +1,114 @@
+/* koh landing: the page is the avatar's background. Marketing surface, so plain CSS rather than Astryx layout. */
+.land {
+  --ground: #cfefe9;
+  --ink: #17141f;
+  --paper: #fffdf8;
+  --soft: color-mix(in srgb, var(--ink) 72%, var(--ground));
+  --rule: color-mix(in srgb, var(--ink) 18%, transparent);
+  --display: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
+  --gutter: clamp(20px, 5vw, 72px);
+  --out: cubic-bezier(0.16, 1, 0.3, 1);
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--display);
+  overflow-x: clip;
+  transition: background-color 0.6s var(--out);
+}
+.land :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.land h1, .land h2, .land p { margin: 0; }
+.land p, .land label, .land input, .land a, .land span, .land strong { font-family: var(--display); }
+.land h1, .land h2 { color: inherit; font-family: var(--display); font-weight: 800; letter-spacing: -0.04em; text-wrap: balance; overflow-wrap: break-word; }
+.land h2 { font-size: clamp(2.4rem, 6vw, 5.5rem); line-height: 0.95; }
+.land a { color: inherit; }
+
+.hero { min-height: 100svh; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: 24px; padding: 0 var(--gutter); box-sizing: border-box; max-width: 1600px; margin: 0 auto; }
+.skip { position: absolute; left: -9999px; }
+.land .skip:focus-visible { left: 12px; top: 12px; z-index: 30; background: var(--paper); padding: 10px 16px; border-radius: 999px; }
+.bar nav a:not(.pill):hover { text-decoration: underline; text-underline-offset: 6px; }
+.bar { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 20px 0; }
+.bar nav { display: flex; align-items: center; gap: 20px; }
+.bar nav a { text-decoration: none; font-weight: 600; padding-block: 10px; }
+.land .brand { color: var(--ink); }
+
+.pill { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 24px; border: 2px solid var(--ink); border-radius: 999px; background: transparent; color: var(--ink); font: inherit; font-weight: 700; text-decoration: none; cursor: pointer; transition: translate 0.25s var(--out), background-color 0.25s, color 0.25s; }
+.bar .pill { min-height: 40px; padding: 0 18px; }
+.pill:hover { translate: 0 -3px; background: var(--ink); color: var(--paper); }
+.pill:active { translate: 0; }
+.land .pill.solid { background: var(--ink); color: var(--paper); }
+.land .pill.solid:hover { background: transparent; color: var(--ink); }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; }
+
+.hero-copy { align-self: center; display: grid; gap: 28px; padding-bottom: 48px; justify-items: start; }
+.hero h1 { font-size: clamp(3.2rem, 8.4vw, 8.5rem); line-height: 0.9; animation: rise 0.9s var(--out) both; }
+.hero p { font-size: clamp(1.1rem, 1.6vw, 1.4rem); color: var(--soft); max-width: 30ch; }
+.name { display: grid; gap: 4px; width: min(100%, 520px); }
+.name span { font-weight: 600; font-size: 0.95rem; }
+.name input { font: inherit; font-size: clamp(2.2rem, 4vw, 3.6rem); font-weight: 700; letter-spacing: -0.02em; color: var(--ink); background: transparent; border: 0; border-bottom: 3px solid var(--ink); padding: 0 0 6px; min-width: 0; width: 100%; caret-color: var(--ink); }
+.land .name input:focus-visible { outline: none; border-bottom-width: 7px; padding-bottom: 2px; }
+.hero-face { align-self: end; display: flex; justify-content: center; }
+.hero-face img { width: min(100%, 82svh); aspect-ratio: 1; display: block; animation: pop 0.6s var(--out) both; }
+
+.cast { background: var(--paper); border-radius: 40px 40px 0 0; padding: clamp(64px, 10vw, 140px) var(--gutter); }
+.cast h2 { max-width: 14ch; margin-bottom: 56px; }
+.cast-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 48px; }
+.cast ul { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); }
+.cast li a { display: grid; grid-template-columns: 56px minmax(0, 1fr) minmax(0, 1.2fr); align-items: center; gap: 20px; padding: 14px 0; border-bottom: 1px solid var(--rule); text-decoration: none; }
+.cast li img { border-radius: 14px; }
+.cast li a { transition: background-color 0.25s; }
+.cast li a:hover { background: color-mix(in srgb, var(--ground) 60%, transparent); }
+.cast li strong { font-size: clamp(1.8rem, 3.4vw, 3.2rem); font-weight: 800; letter-spacing: -0.035em; transition: translate 0.35s var(--out); }
+.cast li a[aria-current] strong, .cast li a:hover strong { translate: 16px 0; }
+.cast li span { color: color-mix(in srgb, var(--ink) 68%, var(--paper)); }
+.preview { position: sticky; top: 10svh; align-self: start; aspect-ratio: 1; background: var(--ground); border-radius: 32px; overflow: hidden; }
+.preview img { width: 100%; height: 100%; display: block; animation: pop 0.45s var(--out) both; }
+
+.marquee { background: var(--paper); display: grid; gap: 16px; padding-bottom: clamp(64px, 10vw, 140px); overflow: clip; }
+.run { display: flex; width: max-content; animation: run 60s linear infinite; }
+.run.back { animation-direction: reverse; }
+.run span { width: clamp(120px, 14vw, 220px); aspect-ratio: 1; margin-right: 16px; border-radius: 28px; overflow: hidden; background: color-mix(in srgb, var(--ground) 55%, var(--paper)); }
+.run img { width: 100%; height: 100%; display: block; }
+.marquee:hover .run { animation-play-state: paused; }
+
+.take { background: var(--ink); color: var(--paper); padding: clamp(72px, 11vw, 160px) var(--gutter) 0; display: grid; gap: 32px; justify-items: start; }
+.take h2 { max-width: 14ch; }
+.take > code { font-size: clamp(1rem, 2.6vw, 2rem); color: var(--ground); overflow-wrap: anywhere; border-bottom: 2px solid currentColor; padding-bottom: 8px; }
+.take .pill { color: var(--paper); border-color: var(--paper); }
+.take .pill:hover { background: var(--paper); color: var(--ink); }
+.take .pill.solid { background: var(--ground); border-color: var(--ground); color: var(--ink); }
+.take .pill.solid:hover { background: transparent; color: var(--ground); }
+.take :focus-visible { outline-color: var(--paper); }
+.take p { color: color-mix(in srgb, var(--paper) 72%, var(--ink)); overflow-wrap: anywhere; }
+.take footer { justify-self: stretch; display: grid; gap: 56px; margin-top: 64px; padding-top: 40px; border-top: 1px solid color-mix(in srgb, var(--paper) 22%, transparent); }
+.take footer nav { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 32px; }
+.take footer nav div { display: grid; gap: 4px; align-content: start; justify-items: start; }
+.take footer h3 { margin: 0 0 8px; font-family: var(--display); font-size: 0.95rem; font-weight: 500; color: color-mix(in srgb, var(--paper) 62%, var(--ink)); }
+.take footer a { padding-block: 6px; font-weight: 600; text-decoration: none; }
+.take footer a:hover { color: var(--ground); text-decoration: underline; text-underline-offset: 4px; }
+/* The wordmark's glyphs overhang their line box; clipped so they add no blank scroll below the page. */
+.sign { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; overflow: clip; padding-right: 8px; }
+@media (max-width: 880px) { .sign { padding-right: 60px; } }
+.sign span { font-size: clamp(7rem, 24vw, 22rem); font-weight: 800; letter-spacing: -0.07em; line-height: 0.8; padding-top: 0.05em; color: var(--ground); }
+.sign img { background: var(--ground); width: clamp(110px, 24vw, 340px); aspect-ratio: 1; border-radius: 32px 32px 0 0; display: block; }
+/* Rubber-band scrolling shows the footer's colour, not a white strip. */
+html:has(.take:not(.slim)) { background: #17141f; }
+
+@keyframes rise { from { translate: 0 24px; opacity: 0; } }
+@keyframes pop { from { scale: 0.94; opacity: 0; } }
+@keyframes run { to { translate: -50% 0; } }
+
+@media (max-width: 880px) {
+  .hero { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto 1fr; }
+  .hero-copy { padding: 24px 0; gap: 20px; }
+  .cast-grid { grid-template-columns: minmax(0, 1fr); }
+  .preview { display: none; }
+  .cast li a { grid-template-columns: 56px minmax(0, 1fr); row-gap: 0; }
+  .cast li img { grid-row: span 2; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .land, .land *, .land *::before { animation: none !important; transition: none !important; }
+  .run { flex-wrap: wrap; width: auto; justify-content: center; row-gap: 16px; }
+  .run.back, .run span:nth-child(n + 13) { display: none; }
+}
+/* The shared footer on an Astryx page. */
+.take.slim { padding-top: 0; }
+.take.slim footer { margin-top: 0; }
