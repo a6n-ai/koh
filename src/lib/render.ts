@@ -150,31 +150,33 @@ function freeze(animation: Animation, duration: number, t: number, markup: strin
 // Parts that sit on a face.
 const FEATURES = new Set(["eyes", "eyebrows", "mouth", "nose", "glasses", "freckles", "cheeks", "details", "expression", "beard", "facialHair", "mask", "accessories"]);
 
-// What a face does in eight seconds: look about, turn and tilt the head, talk, hop.
+// What a face does in eight seconds. The eyes jump first and the head follows, a few frames late.
 function livelyMoves(width: number, height: number) {
   const track = (...frames: [number, number][]) => ({ keyframes: frames.map(([at, value]) => ({ at, value: round(value) })) });
   const make = (name: string, tracks: Animation["tracks"], more: Partial<Animation> = {}): Animation => ({ name, duration: 8, easing: "easeInOut", tracks, ...more });
-  const side = width * 0.022;
+  // Small on purpose: features slide over a head that stays put, and much further walks them off it.
+  const side = width * 0.012;
+  const glance = width * 0.007;
   return {
     turn: make("turn", {
-      translateX: track([0, 0], [12, 0], [20, -side], [34, -side], [52, side], [68, side], [78, 0], [100, 0]),
-      translateY: track([0, 0], [34, 0], [44, height * 0.015], [52, 0], [100, 0]),
+      translateX: track([0, 0], [17, 0], [25, -side], [42, -side], [52, side], [68, side], [77, 0], [100, 0]),
+      translateY: track([0, 0], [76, 0], [81, height * 0.012], [86, -height * 0.003], [91, 0], [100, 0]),
     }),
-    // Pivots at the neck end and sits a little low and large, so tilting shows no edge below and the top stays in.
+    // Breathes and leans from the bottom edge, held a little large and low so no edge ever shows.
     head: make(
       "head",
       {
-        rotate: track([0, 0], [12, 0], [20, -4], [34, -4], [52, 4], [68, 4], [80, 0], [100, 0]),
-        translateY: track([0, height * 0.05], [80, height * 0.05], [84, height * 0.06], [89, height * 0.035], [94, height * 0.05], [100, height * 0.05]),
-        scaleX: track([0, 1.05], [80, 1.05], [84, 1.075], [89, 1.04], [94, 1.05], [100, 1.05]),
-        scaleY: track([0, 1.05], [80, 1.05], [84, 1.025], [89, 1.045], [94, 1.05], [100, 1.05]),
+        rotate: track([0, 0], [17, 0], [27, -1.8], [43, -1.6], [54, 1.8], [69, 1.6], [79, 0], [100, 0]),
+        translateY: track([0, height * 0.025], [25, height * 0.02], [50, height * 0.025], [75, height * 0.02], [100, height * 0.025]),
+        scaleX: track([0, 1.03], [100, 1.03]),
+        scaleY: track([0, 1.03], [25, 1.04], [50, 1.03], [75, 1.04], [100, 1.03]),
       },
       { origin: { x: width / 2, y: height } },
     ),
-    look: make("look", { translateX: track([0, 0], [38, 0], [41, width * 0.018], [48, width * 0.018], [51, -width * 0.018], [58, -width * 0.018], [61, 0], [100, 0]) }),
-    blink: make("blink", { scaleY: track([0, 1], [90, 1], [94, 0.1], [98, 1], [100, 1]) }, { duration: 4, easing: "ease" }),
-    talk: make("talk", { scaleX: track([0, 1], [58, 1], [62, 1.12], [66, 0.96], [70, 1.1], [76, 1], [100, 1]), scaleY: track([0, 1], [58, 1], [62, 1.4], [66, 0.85], [70, 1.3], [76, 1], [100, 1]) }),
-    brows: make("brows", { translateY: track([0, 0], [18, 0], [24, -height * 0.022], [34, -height * 0.022], [42, 0], [100, 0]) }),
+    look: make("look", { translateX: track([0, 0], [15, 0], [17, -glance], [42, -glance], [44, glance], [68, glance], [70, 0], [100, 0]) }),
+    blink: make("blink", { scaleY: track([0, 1], [92, 1], [94, 0.1], [96, 1], [100, 1]) }, { duration: 4 }),
+    talk: make("talk", { scaleX: track([0, 1], [56, 1], [59, 1.05], [62, 0.98], [65, 1.04], [69, 1], [100, 1]), scaleY: track([0, 1], [56, 1], [59, 1.14], [62, 0.94], [65, 1.1], [69, 1], [100, 1]) }),
+    brows: make("brows", { translateY: track([0, 0], [15, 0], [19, -height * 0.012], [28, -height * 0.012], [34, 0], [78, 0], [81, -height * 0.012], [88, 0], [100, 0]) }),
   };
 }
 

@@ -92,7 +92,7 @@ describe("avatar styles", () => {
     const face = await loadStyle("folk");
     expect(draw(face, { seed: "a", animate: "1" })).toContain("scale(1,0.1)");
     // Heads and faces move, not only eyelids.
-    expect(draw(face, { seed: "a", animate: "1" })).toContain("rotate(-4deg)");
+    expect(draw(face, { seed: "a", animate: "1" })).toContain("rotate(-1.8deg)");
     expect(checkPicks(face, { animate: "yes" })).not.toBeNull();
   });
 });
