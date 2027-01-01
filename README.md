@@ -1,4 +1,4 @@
-# koh: Personas by a6n
+# koh
 
 Hand-drawn line-and-halftone avatars. Build a face, an AI mascot or a tool icon
 in a minute, save it as PNG (16 to 2048) or SVG, or share a link that restores

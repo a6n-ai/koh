@@ -19,7 +19,7 @@ import { VStack } from "@astryxdesign/core/VStack";
 import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden";
 import { useMediaQuery } from "@astryxdesign/core/hooks";
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { ORIGIN } from "../lib/site";
 import { isPhone } from "../lib/phone";
 import { presets } from "../lib/presets";
@@ -37,17 +37,19 @@ export const Route = createFileRoute("/create")({
     const id = isStyle(style) ? style : "folk";
     const loaded = await loadStyle(id);
     const valid = Object.fromEntries(Object.entries({ seed: "koh", ...picks }).filter(([k, v]) => !checkPicks(loaded, { [k]: v })));
-    return { phone: isPhone(), art: uri(draw(loaded, valid)) };
+    return { phone: isPhone(), art: uri(draw(loaded, valid)), ground: resolvedGround(loaded, valid) };
   },
   // A shared link previews as the avatar it opens.
   head: ({ match }) => {
     const { style = "folk", face: _old, ...picks } = match.search;
     const image = isStyle(style) ? `${ORIGIN}${imagePath(style, picks, "png", 1024)}` : undefined;
-    return { links: [{ rel: "canonical", href: `${ORIGIN}/create` }], meta: [{ title: "Editor - Personas by a6n" }, { property: "og:title", content: "Editor - Personas by a6n" }, ...(image ? [{ property: "og:image", content: image }, { name: "twitter:image", content: image }, { name: "twitter:card", content: "summary_large_image" }] : [])] };
+    return { links: [{ rel: "canonical", href: `${ORIGIN}/create` }], meta: [{ title: "Editor: koh" }, { property: "og:title", content: "Editor: koh" }, ...(image ? [{ property: "og:image", content: image }, { name: "twitter:image", content: image }, { name: "twitter:card", content: "summary_large_image" }] : [])] };
   },
   component: Editor,
 });
 
+// The canvas behind the picture takes the avatar's own background colour.
+const resolvedGround = (style: Loaded, picks: Picks) => draw(style, picks).match(/<rect width="\d+" height="\d+" fill="(#[0-9a-f]{6})"/)?.[1];
 const label = (k: string) => k.replace(/Color$/, " colour").replace(/([a-z])([A-Z])/g, "$1 $2").replace(/-/g, " ").replace(/^./, (c) => c.toUpperCase());
 // Data URIs keep each thumbnail's SVG ids apart.
 const uri = (svg: string) => `data:image/svg+xml,${encodeURIComponent(svg)}`;
@@ -159,6 +161,7 @@ function Editor() {
     setHist({ past: [], now: kept, future: [] });
   };
 
+  const ground = (style ? resolvedGround(style, picks) : first.ground) ?? "transparent";
   const parts = style?.parts ?? [];
   const colors = style?.colors.filter((c) => c.palette.length > 1) ?? [];
   const part = parts.find((p) => p.key === tab);
@@ -330,10 +333,12 @@ function Editor() {
           header={<LayoutHeader hasDivider>{toolbar}</LayoutHeader>}
           content={
             <LayoutContent>
-              <VStack gap={4} align="center">
-                {art}
-                {seeds}
-              </VStack>
+              <div className="editor-ground" style={{ "--ground": ground } as CSSProperties}>
+                <VStack gap={4} align="center">
+                  {art}
+                  {seeds}
+                </VStack>
+              </div>
             </LayoutContent>
           }
           end={

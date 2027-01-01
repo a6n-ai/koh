@@ -14,11 +14,13 @@ export const Route = createRootRoute({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width,initial-scale=1" },
-      { title: "Personas by a6n" },
-      { property: "og:title", content: "Personas by a6n" },
+      { title: "koh: every name has a face" },
+      { property: "og:title", content: "koh: every name has a face" },
       { property: "og:description", content: "Every name has a face. Hand-drawn avatars from one URL." },
-      { property: "og:image", content: `${ORIGIN}/s/folk.png?seed=koh&size=512` },
-      { name: "twitter:card", content: "summary" },
+      { property: "og:image", content: `${ORIGIN}/og.png` },
+      { property: "og:image:width", content: "1200" },
+      { property: "og:image:height", content: "630" },
+      { name: "twitter:card", content: "summary_large_image" },
       { name: "description", content: "Build hand-drawn avatars: faces, AI mascots and tool icons. Free, with an MCP server and llms.txt for AI agents." },
     ],
     links: [
@@ -34,7 +36,7 @@ export const Route = createRootRoute({
         children: JSON.stringify({
           "@context": "https://schema.org",
           "@type": "WebApplication",
-          name: "Personas by a6n",
+          name: "koh",
           url: "https://koh.a6n.ai",
           applicationCategory: "DesignApplication",
           description: "Build hand-drawn avatars: faces, AI mascots and tool icons. Free, with an MCP server for AI agents.",

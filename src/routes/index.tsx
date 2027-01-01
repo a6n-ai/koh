@@ -4,17 +4,9 @@ import { Brand } from "../components/brand";
 import { useMediaQuery } from "@astryxdesign/core/hooks";
 import { SiteFooter } from "../components/site-footer";
 import { ABOUT, STYLE_IDS, draw, imagePath, loadStyle, type Loaded, type Picks, type StyleId } from "../lib/avatar";
+import { NAMES, groundOf, portrait, randomName } from "../lib/face";
 import { ORIGIN } from "../lib/site";
 import landing from "../landing.css?url";
-
-const randomName = () => NAMES[Math.floor(Math.random() * NAMES.length)];
-const groundOf = (folk: Loaded | undefined, seed: string) => {
-  const grounds = folk?.colors.find((c) => c.key === "backgroundColor")?.palette;
-  return grounds?.[sum(seed) % grounds.length];
-};
-// Extra room above the head, so a moving face is not cut flat at the top.
-const roomy = (svg: string) => svg.replace(/viewBox="0 0 (\d+) (\d+)"/, (_, w, h) => `viewBox="0 ${-h * 0.06} ${w} ${h * 1.06}"`);
-const portrait = (folk: Loaded, picks: Picks) => `data:image/svg+xml,${encodeURIComponent(roomy(draw(folk, picks)))}`;
 
 export const Route = createFileRoute("/")({
   // The name is picked on the server, so the first HTML already has the face and its colour.
@@ -29,11 +21,9 @@ export const Route = createFileRoute("/")({
   component: Landing,
 });
 
-const NAMES = ["ana", "ravi", "milo", "zara", "noor", "felix", "ines", "kofi"];
 const WALL: StyleId[] = ["folk", "spark", "folk", "orb", "folk", "mood"];
 const uri = (svg: string) => `data:image/svg+xml,${encodeURIComponent(svg)}`;
 const cap = (id: string) => id.replace(/^./, (c) => c.toUpperCase());
-const sum = (s: string) => [...s].reduce((n, c) => n + c.charCodeAt(0), 0);
 
 function useStyles(ids: StyleId[]) {
   const [loaded, setLoaded] = useState<Partial<Record<StyleId, Loaded>>>({});

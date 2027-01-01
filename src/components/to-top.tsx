@@ -1,11 +1,15 @@
 import { useEffect, useState } from "react";
 
-// Appears once a screen's worth has scrolled by, on every page.
+// Appears when the reader scrolls back up, so it never sits on text being read downwards.
 export function ToTop() {
   const [shown, setShown] = useState(false);
   useEffect(() => {
-    const check = () => setShown(scrollY > innerHeight * 0.8);
-    check();
+    let last = scrollY;
+    const check = () => {
+      if (Math.abs(scrollY - last) < 4 && scrollY > 0) return;
+      setShown(scrollY < last && scrollY > innerHeight * 0.8);
+      last = scrollY;
+    };
     addEventListener("scroll", check, { passive: true });
     return () => removeEventListener("scroll", check);
   }, []);

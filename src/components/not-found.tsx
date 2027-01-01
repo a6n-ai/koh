@@ -3,9 +3,13 @@ import { Heading } from "@astryxdesign/core/Heading";
 import { HStack } from "@astryxdesign/core/HStack";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
+import { useEffect } from "react";
 import { SiteHead } from "./brand";
 
 export function NotFound() {
+  useEffect(() => {
+    document.title = "Page not found: koh";
+  }, []);
   return (
     <VStack>
       <SiteHead />

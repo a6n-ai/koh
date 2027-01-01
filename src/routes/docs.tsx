@@ -16,7 +16,7 @@ import { Tab, TabList } from "@astryxdesign/core/TabList";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { SiteHead } from "../components/brand";
 import { SiteFooter } from "../components/site-footer";
 import landing from "../landing.css?url";
@@ -24,6 +24,7 @@ import { ABOUT, PNG_SIZES, STYLE_IDS, isStyle, loadStyle, type StyleId } from ".
 import { TOOLS } from "../lib/mcp";
 import { SHEET_MAX } from "../lib/sheet";
 import { snippets } from "../lib/snippets";
+import { groundOf, portrait, randomName } from "../lib/face";
 import { ORIGIN } from "../lib/site";
 import { Rows } from "../components/rows";
 
@@ -59,13 +60,16 @@ export const Route = createFileRoute("/docs")({
   loader: async ({ deps }) => {
     const id = deps.style ?? "folk";
     const { parts, colors } = await loadStyle(id);
-    return { id, parts, colors };
+    const folk = await loadStyle("folk");
+    const name = randomName();
+    const ground = groundOf(folk, name);
+    return { id, parts, colors, ground, art: portrait(folk, { seed: name, ...(ground && { backgroundColor: ground.slice(1) }) }) };
   },
   head: () => ({
     links: [{ rel: "stylesheet", href: landing }, { rel: "canonical", href: `${ORIGIN}/docs` }],
     meta: [
-      { property: "og:title", content: "Docs: Personas by a6n" },
-      { title: "Docs: Personas by a6n" },
+      { property: "og:title", content: "Docs: koh" },
+      { title: "Docs: koh" },
       { name: "description", content: "How to make avatars with the koh MCP server and plain image URLs: tools, SVG and PNG links, styles and limits." },
     ],
   }),
@@ -107,7 +111,7 @@ function StyleCard({ id }: { id: StyleId }) {
 }
 
 function Docs() {
-  const { id, parts, colors } = Route.useLoaderData();
+  const { id, parts, colors, ground, art } = Route.useLoaderData();
   const navigate = Route.useNavigate();
   return (
     <VStack>
@@ -128,10 +132,13 @@ function Docs() {
         content={
           <LayoutContent role="main" isScrollable={false} padding={4}>
         <VStack as="main" gap={4}>
-          <Text as="h1" type="display-1">
-            Docs
-          </Text>
-          <Text type="large" color="secondary">Make faces, initials, icons, mascots and more from an AI agent or a plain URL. Free, no sign-up, no key.</Text>
+          <div className="docs-hero" style={{ "--ground": ground } as CSSProperties}>
+            <div>
+              <h1>Docs</h1>
+              <Text type="large" display="block">Make faces, initials, icons, mascots and more from an AI agent or a plain URL. Free, no sign-up, no key.</Text>
+            </div>
+            <img src={art} alt="" width={240} height={240} />
+          </div>
           <div className="outline-top">
             <Outline items={OUTLINE} />
           </div>
@@ -281,9 +288,9 @@ function Docs() {
           </LayoutContent>
         }
       />
-      <div className="land">
+      <div className="land" style={{ "--ground": ground } as CSSProperties}>
         <div className="take slim">
-          <SiteFooter />
+          <SiteFooter art={art} />
         </div>
       </div>
     </VStack>

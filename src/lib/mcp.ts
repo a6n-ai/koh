@@ -92,7 +92,7 @@ export async function handleMcp(msg: Rpc, origin: string, measure?: () => Promis
   if (msg.id === undefined) return null;
   switch (msg.method) {
     case "initialize":
-      return ok({ protocolVersion: "2025-03-26", capabilities: { tools: {} }, serverInfo: { name: "koh", title: "koh: Personas by a6n", version: "0.2.0" }, instructions: INSTRUCTIONS });
+      return ok({ protocolVersion: "2025-03-26", capabilities: { tools: {} }, serverInfo: { name: "koh", title: "koh", version: "0.2.0" }, instructions: INSTRUCTIONS });
     case "ping":
       return ok({});
     case "tools/list":

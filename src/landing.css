@@ -44,7 +44,7 @@
 .name { display: grid; gap: 4px; width: min(100%, 520px); }
 .name span { font-weight: 600; font-size: 0.95rem; }
 .name input { font: inherit; font-size: clamp(2.2rem, 4vw, 3.6rem); font-weight: 700; letter-spacing: -0.02em; color: var(--ink); background: transparent; border: 0; border-bottom: 3px solid var(--ink); padding: 0 0 6px; min-width: 0; width: 100%; caret-color: var(--ink); }
-.land .name input:focus-visible { outline: none; border-bottom-width: 7px; padding-bottom: 2px; }
+.land .name input:focus-visible { outline: 3px solid var(--ink); outline-offset: 6px; border-radius: 4px; background: var(--paper); }
 .hero-face { align-self: end; display: flex; justify-content: center; }
 .hero-face img { width: min(100%, 82svh); aspect-ratio: 1; display: block; animation: pop 0.6s var(--out) both; }
 

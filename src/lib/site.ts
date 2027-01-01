@@ -5,7 +5,7 @@ export const ORIGIN = "https://koh.a6n.ai";
 
 export function llmsTxt(): string {
   const tools = TOOLS.map((t) => `- ${t.name}: ${t.description}`).join("\n");
-  return `# koh: Personas by a6n
+  return `# koh: every name has a face
 
 > Build avatars: faces, tool icons, mascots and more. Free, no sign-up. An agent can make one with the MCP server or a plain URL.
 
@@ -36,7 +36,7 @@ export function serverCard() {
   return {
     $schema: "https://static.modelcontextprotocol.io/schemas/2025-12-11/server-card.schema.json",
     name: "ai.a6n.koh/personas",
-    title: "koh: Personas by a6n",
+    title: "koh",
     description: "Create hand-drawn avatars (faces, tool icons, mascots and more) and get image URLs, editor links and SVGs.",
     version: "0.2.0",
     websiteUrl: ORIGIN,

@@ -6,6 +6,7 @@ export function getRouter() {
   return createRouter({
     routeTree,
     scrollRestoration: true,
+    defaultViewTransition: true,
     parseSearch: (q) => Object.fromEntries(new URLSearchParams(q)),
     stringifySearch: (o) => {
       const q = new URLSearchParams(JSON.parse(JSON.stringify(o))).toString();
