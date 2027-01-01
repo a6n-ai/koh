@@ -21,6 +21,7 @@ import { useMediaQuery } from "@astryxdesign/core/hooks";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { ORIGIN } from "../lib/site";
+import { isPhone } from "../lib/phone";
 import { presets } from "../lib/presets";
 import { ApiPanel } from "../components/api-panel";
 import { Brand, CLOSE, Icon, REDO, UNDO } from "../components/brand";
@@ -30,6 +31,14 @@ import { KINDS, exportVideo, type Kind } from "../lib/video";
 export const Route = createFileRoute("/create")({
   validateSearch: (s: Record<string, unknown>) => Object.fromEntries(Object.entries(s).map(([k, v]) => [k, String(v)])) as Record<string, string>,
   loaderDeps: ({ search }) => search,
+  // The picture is drawn here, so it arrives inside the first HTML.
+  loader: async ({ deps }) => {
+    const { style = "folk", face: _old, t: _frame, ...picks } = deps;
+    const id = isStyle(style) ? style : "folk";
+    const loaded = await loadStyle(id);
+    const valid = Object.fromEntries(Object.entries({ seed: "koh", ...picks }).filter(([k, v]) => !checkPicks(loaded, { [k]: v })));
+    return { phone: isPhone(), art: uri(draw(loaded, valid)) };
+  },
   // A shared link previews as the avatar it opens.
   head: ({ match }) => {
     const { style = "folk", face: _old, ...picks } = match.search;
@@ -85,7 +94,8 @@ function Editor() {
   const [loaded, setLoaded] = useState<{ id: StyleId; style: Loaded } | null>(null);
   const style = loaded?.id === id ? loaded.style : null;
   const [tab, setTab] = useState(LOOKS);
-  const phone = useMediaQuery("(max-width: 880px)");
+  const first = Route.useLoaderData();
+  const phone = useMediaQuery("(max-width: 880px)", first.phone);
   // What a video export is doing, or why it failed.
   const [video, setVideo] = useState("");
   const [copied, setCopied] = useState(false);
@@ -273,8 +283,7 @@ function Editor() {
     </VStack>
   );
   const art = <Center className="stage">
-      {/* Before the style loads, the server draws the same picture. */}
-      <img src={style ? uri(draw(style, picks)) : imagePath(id, picks)} alt={`${label(id)} avatar`} width={512} height={512} />
+      <img src={style ? uri(draw(style, picks)) : first.art} alt={`${label(id)} avatar`} width={512} height={512} />
     </Center>;
   const seeds = (
     <VStack gap={3} align="center" width="100%" maxWidth={440}>
@@ -284,7 +293,7 @@ function Editor() {
         </StackItem>
         <Button label="Shuffle" tooltip="Same look, new person" onClick={() => commit({ ...picks, seed: randomSeed() })} />
       </HStack>
-      <HStack gap={1} wrap="wrap" justify="center">
+      <HStack gap={1} wrap="wrap" justify="center" minHeight={58}>
         {style &&
           SEEDS.map((seed) => (
             <ClickableCard key={seed} label={`Seed ${seed}`} padding={1} onClick={() => commit({ ...picks, seed })}>
@@ -296,7 +305,7 @@ function Editor() {
   );
 
   return (
-    <AppShell sideNav={sideNav} contentPadding={4} height={phone ? "auto" : "fill"}>
+    <AppShell sideNav={sideNav} mobileNav={{ defaultIsMobile: first.phone }} contentPadding={4} height={phone ? "auto" : "fill"}>
       <VStack as="main" height="100%">
       <VisuallyHidden>
         <h1>Avatar editor</h1>

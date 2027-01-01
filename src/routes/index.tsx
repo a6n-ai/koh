@@ -14,12 +14,16 @@ const groundOf = (folk: Loaded | undefined, seed: string) => {
 };
 // Extra room above the head, so a moving face is not cut flat at the top.
 const roomy = (svg: string) => svg.replace(/viewBox="0 0 (\d+) (\d+)"/, (_, w, h) => `viewBox="0 ${-h * 0.06} ${w} ${h * 1.06}"`);
+const portrait = (folk: Loaded, picks: Picks) => `data:image/svg+xml,${encodeURIComponent(roomy(draw(folk, picks)))}`;
 
 export const Route = createFileRoute("/")({
   // The name is picked on the server, so the first HTML already has the face and its colour.
   loader: async () => {
     const name = randomName();
-    return { name, ground: groundOf(await loadStyle("folk"), name) };
+    const folk = await loadStyle("folk");
+    const ground = groundOf(folk, name);
+    // The face travels inside the first HTML, so it needs no second request.
+    return { name, ground, art: portrait(folk, { seed: name, ...(ground && { backgroundColor: ground.slice(1) }), animate: "1" }) };
   },
   head: () => ({ links: [{ rel: "stylesheet", href: landing }, { rel: "canonical", href: `${ORIGIN}/` }] }),
   component: Landing,
@@ -53,7 +57,7 @@ function Landing() {
   const [copied, setCopied] = useState(false);
   // A media query inside an <img> does not always see the setting, so ask the page.
   const motion: Picks = useMediaQuery("(prefers-reduced-motion: reduce)", false) ? {} : { animate: "1" };
-  const art = styles.folk && uri(roomy(draw(styles.folk, { ...face, ...motion })));
+  const art = styles.folk && portrait(styles.folk, { ...face, ...motion });
 
   return (
     <main className="land" style={(ground ? { "--ground": ground } : {}) as CSSProperties}>
@@ -88,7 +92,7 @@ function Landing() {
         </div>
         <div className="hero-face">
           {/* Before the style loads, the same face comes as an image from the server. */}
-          <img key={seed} src={art ?? imagePath("folk", { ...face, ...motion })} alt={`Avatar for ${seed}`} width={512} height={512} fetchPriority="high" />
+          <img key={seed} src={art ?? (seed === first.name ? first.art : imagePath("folk", { ...face, ...motion }))} alt={`Avatar for ${seed}`} width={512} height={512} fetchPriority="high" />
         </div>
       </section>
 

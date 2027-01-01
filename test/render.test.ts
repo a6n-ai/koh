@@ -85,3 +85,11 @@ it("writes a name's initials, escaped", async () => {
   expect(draw(s, { seed: "bo@example.com" })).toContain(">BO</text>");
   expect(draw(s, { seed: "<b> &" })).toContain(">B</text>");
 });
+
+it("a Kit icon draws itself, and a still stays whole", async () => {
+  const kit = await loadStyle("kit");
+  const still = draw(kit, { seed: "a", icon: "bot" });
+  expect(still).not.toContain("stroke-dash");
+  expect(draw(kit, { seed: "a", icon: "bot", animate: "1" })).toContain("stroke-dashoffset:104");
+  expect(draw(kit, { seed: "a", icon: "bot", t: "0" })).toContain('stroke-dashoffset="0"');
+});

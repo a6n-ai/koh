@@ -10,3 +10,5 @@ minimumReleaseAgeExclude:
 
 overrides:
   ws@8: ^8.23.4
+  # Dependabot: domutils DoS fixes, until htmlparser2 in the Astryx CLI asks for it itself.
+  domutils@3: ^4.1.0

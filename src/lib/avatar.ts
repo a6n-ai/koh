@@ -1,3 +1,4 @@
+import { kitMotion } from "./kit-motion";
 import { render, type Definition, type Measure, type Options } from "./render";
 
 export const PNG_SIZES = [16, 32, 64, 128, 256, 512, 1024, 2048];
@@ -27,7 +28,8 @@ export type Picks = Record<string, string>;
 export type Loaded = Awaited<ReturnType<typeof loadStyle>>;
 
 export async function loadStyle(id: StyleId) {
-  const def = (await LOADERS[id]()).default as unknown as Definition;
+  const file = (await LOADERS[id]()).default as unknown as Definition;
+  const def = id === "kit" ? kitMotion(file) : file;
   const parts = Object.entries(def.components).map(([key, c]) => ({ key, variants: Object.keys(c.variants).sort(), optional: (c.probability ?? 100) < 100 }));
   const colors = Object.entries(def.colors ?? {}).map(([name, c]) => ({ key: `${name}Color`, palette: c.values }));
   // Some styles bring their own backgrounds.

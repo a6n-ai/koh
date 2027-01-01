@@ -14,7 +14,7 @@ type Variable = { type: "variable"; name: string };
 export type Animation = { name: string; duration: number; easing?: string; origin?: { x: number; y: number }; tracks: Partial<Record<Track, { keyframes: Frame[] }>> };
 export type Element = { type: "element" | "component" | "text"; name: string; value?: Variable; attributes?: Record<string, string | Ref | Variable>; children?: Element[]; animations?: Animation[] };
 type Frame = { at: number; value: number; easing?: string };
-type Track = "translateX" | "translateY" | "rotate" | "scaleX" | "scaleY" | "opacity";
+type Track = "translateX" | "translateY" | "rotate" | "scaleX" | "scaleY" | "opacity" | "draw";
 type Variant = { elements: Element[]; weight?: number; hides?: string[] };
 type Component = {
   width: number;
@@ -109,19 +109,25 @@ function timeline({ easing = "linear", tracks }: Animation) {
   return stops.map((at) => ({
     at,
     easing: Object.values(tracks).flatMap((t) => t.keyframes).find((k) => k.at === at && k.easing)?.easing ?? easing,
-    values: { translateX: valueAt("translateX", at), translateY: valueAt("translateY", at), rotate: valueAt("rotate", at), scaleX: valueAt("scaleX", at), scaleY: valueAt("scaleY", at), opacity: valueAt("opacity", at) },
+    values: { translateX: valueAt("translateX", at), translateY: valueAt("translateY", at), rotate: valueAt("rotate", at), scaleX: valueAt("scaleX", at), scaleY: valueAt("scaleY", at), opacity: valueAt("opacity", at), draw: valueAt("draw", at) },
   }));
 }
+
+// `draw` hides that fraction of every stroke. Longer than any Kit icon's longest path, with a wider
+// gap, so no round cap shows as a dot when hidden.
+const DASH = 100;
+const dashed = `${DASH} ${DASH * 2}`;
+const offset = (hidden: number) => round(hidden * (DASH + 4));
 
 // One CSS rule per distinct movement, named by its content so two avatars on a page cannot clash.
 function movement(animation: Animation, duration: number) {
   const { easing = "linear", origin, tracks } = animation;
   const frames = timeline(animation).map(({ at, easing: own, values: v }) => {
     const move = `transform:translate(${v.translateX}px,${v.translateY}px) rotate(${v.rotate}deg) scale(${v.scaleX},${v.scaleY})`;
-    return `${at}%{${move}${tracks.opacity ? `;opacity:${v.opacity}` : ""}${own !== easing ? `;animation-timing-function:${EASING[own] ?? "linear"}` : ""}}`;
+    return `${at}%{${move}${tracks.draw ? `;stroke-dashoffset:${offset(v.draw)}` : ""}${tracks.opacity ? `;opacity:${v.opacity}` : ""}${own !== easing ? `;animation-timing-function:${EASING[own] ?? "linear"}` : ""}}`;
   });
   const pivot = origin ? `transform-box:view-box;transform-origin:${origin.x}px ${origin.y}px` : "transform-box:fill-box;transform-origin:center";
-  const body = `animation-duration:${round(duration)}s;animation-timing-function:${EASING[easing] ?? "linear"};animation-iteration-count:infinite;${pivot}`;
+  const body = `animation-duration:${round(duration)}s;animation-timing-function:${EASING[easing] ?? "linear"};animation-iteration-count:infinite;${pivot}${tracks.draw ? `;stroke-dasharray:${dashed}` : ""}`;
   const name = `koh-${Math.floor(chance(body + frames.join("")) * 2 ** 32).toString(36)}`;
   return { name, css: `.${name}{animation-name:${name};${body}}@keyframes ${name}{${frames.join("")}}` };
 }
@@ -143,7 +149,7 @@ function freeze(animation: Animation, duration: number, t: number, markup: strin
     const oy = animation.origin?.y ?? (found ? found.y + found.height / 2 : canvas.height / 2);
     transform = `translate(${round(x + ox)} ${round(y + oy)}) rotate(${turn}) scale(${sx} ${sy}) translate(${round(-ox)} ${round(-oy)})`;
   }
-  const attrs = (transform && ` transform="${transform}"`) + (animation.tracks.opacity ? ` opacity="${opacity}"` : "");
+  const attrs = (transform && ` transform="${transform}"`) + (animation.tracks.opacity ? ` opacity="${opacity}"` : "") + (animation.tracks.draw ? ` stroke-dasharray="${dashed}" stroke-dashoffset="${offset(value("draw"))}"` : "");
   return attrs ? `<g${attrs}>${markup}</g>` : markup;
 }
 
